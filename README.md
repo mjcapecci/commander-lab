@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Commander Lab
 
-## Getting Started
+Import, analyze and goldfish Magic: The Gathering Commander decks.
 
-First, run the development server:
+- **Import**: paste a list from Moxfield, Archidekt, MTGO/Arena, TappedOut, EDHREC or plain text, or upload screenshots/photos and Claude transcribes them. Names are resolved via Scryfall (batch lookup + fuzzy matching for typos), and the card data is cached in the database.
+- **Analyze**: mana curve, color demand vs. land sources, role counts (ramp, draw, removal, wipes, …) with typical targets, legality checks (singleton, color identity, banned cards), opening-hand land odds, plus an on-demand AI coach (gameplan, mulligan guide, key cards, suggested swaps).
+- **Goldfish**: a solo table that keeps the bookkeeping (London mulligan with a free first mull, turns, draws, land drops, tapping, commander tax, undo) while you move the cards. An AI coach can suggest a line for the current turn.
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| App | Next.js 16 (App Router, Cache Components, Server Actions), React 19, Tailwind 4 |
+| DB | Postgres via Drizzle ORM: **PGlite** (embedded, no server) locally, **Neon** in production |
+| Auth | Better Auth (email/password; Google/Discord OAuth when configured) |
+| Card data | Scryfall API, cached in the `card` table (refreshed after 14 days) |
+| AI | Anthropic API (`claude-opus-5-5`) with structured outputs |
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+nvm use                 # Node 24 (see .nvmrc)
+npm install
+cp .env.example .env.local
+# set BETTER_AUTH_SECRET (openssl rand -base64 32) and ANTHROPIC_API_KEY
+npm run dev             # applies migrations, then starts http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Everything except the AI features works without an API key.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Local database notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The dev database is a PGlite data directory at `./.data/pglite`. PGlite is single-process, so only one process can have it open at a time. A lockfile enforces this for every script below, so stop `npm run dev` before using them. To reset, delete `./.data`.
 
-## Learn More
+To browse the data:
 
-To learn more about Next.js, take a look at the following resources:
+- **Drizzle Studio** (simplest): `npm run db:studio`, then open https://local.drizzle.studio.
+- **pgAdmin / TablePlus / DBeaver / psql**: `npm run db:serve` exposes the database over the Postgres protocol at `127.0.0.1:5432` (database `postgres`, user `postgres`, any password). It multiplexes connections over PGlite's single connection, so some tool features may misbehave. Use it for browsing and ad-hoc queries.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Script | |
+|---|---|
+| `npm run dev` | migrate + dev server |
+| `npm run db:generate` | generate a SQL migration after editing `src/db/schema.ts` |
+| `npm run db:migrate` | apply migrations (PGlite, or Neon when `DATABASE_URL` is set) |
+| `npm run db:studio` | browse the local DB in Drizzle Studio |
+| `npm run db:serve` | serve the local DB on port 5432 for pgAdmin etc. |
+| `npm test` | unit tests (parser, analysis, goldfish engine) |
+| `npm run typecheck` / `npm run lint` | |
 
-## Deploy on Vercel
+## Deploying (Vercel + Neon)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Create a Neon project and copy its pooled connection string.
+2. In Vercel, set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your production URL), `ANTHROPIC_API_KEY`, and optionally `AI_DAILY_LIMIT` and the OAuth client IDs/secrets.
+3. Run migrations against Neon: `DATABASE_URL=… npm run db:migrate` (or add it as a deploy step).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+OAuth callback URLs are `https://<your-domain>/api/auth/callback/google` and `/api/auth/callback/discord`.
+
+## Project layout
+
+```
+src/
+  app/                    routes (landing, auth, decks, deck detail, goldfish)
+    decks/actions.ts      all server actions (auth-checked, user-scoped)
+  db/                     Drizzle schema + driver selection (PGlite / Neon)
+  lib/
+    decklist/parse.ts     decklist text parser
+    scryfall.ts           name resolution + card cache
+    analysis.ts           deterministic deck analysis
+    goldfish/engine.ts    pure, seeded game-state reducer
+    ai.ts                 Claude calls (image import, deck analysis, turn advice) + per-user daily quota
+  proxy.ts                optimistic auth redirect for /decks/*
+```

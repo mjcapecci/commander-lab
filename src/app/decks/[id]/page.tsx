@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { ColorBalanceChart, ManaCurveChart, OpeningHandChart } from "@/components/charts";
+import { ColorIdentity } from "@/components/mana";
+import { analyzeDeck, LAND_TARGET, ROLE_LABELS, ROLE_TARGETS } from "@/lib/analysis";
+import { getDeck } from "@/lib/decks";
+import { requireUser } from "@/lib/session";
+
+import { AiPanel } from "./ai-panel";
+import { CardList } from "./card-list";
+import { DeckTitle, DeleteDeckButton } from "./deck-actions";
+
+export const metadata: Metadata = { title: "Deck" };
+
+export default function DeckPage({ params }: PageProps<"/decks/[id]">) {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8 text-muted">Loading deck…</div>}>
+      <DeckView params={params} />
+    </Suspense>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
+  return (
+    <div className="card p-4">
+      <div className="text-xs text-muted">{label}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
+      {hint && <div className="mt-0.5 text-xs text-faint">{hint}</div>}
+    </div>
+  );
+}
+
+async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"] }) {
+  const { id } = await params;
+  const user = await requireUser();
+  const deck = await getDeck(user.id, id);
+  if (!deck) notFound();
+  const report = analyzeDeck(deck.entries);
+  const commander = deck.entries.find((e) => e.isCommander);
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <DeckTitle deckId={deck.id} name={deck.name} />
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+            <ColorIdentity colors={report.colorIdentity} />
+            {report.commanders.join(" & ") || "No commander set"}
+            {report.totalPriceUsd > 0 && <span className="text-faint">· ~${Math.round(report.totalPriceUsd)}</span>}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link href={`/decks/${deck.id}/goldfish`} className="btn btn-primary">
+            Goldfish this deck
+          </Link>
+          <DeleteDeckButton deckId={deck.id} />
+        </div>
+      </div>
+
+      {report.issues.length > 0 && (
+        <ul className="card divide-y divide-border text-sm">
+          {report.issues.map((issue, i) => (
+            <li key={i} className="flex gap-2 px-4 py-2">
+              <span
+                className={`font-semibold ${issue.severity === "error" ? "text-danger" : issue.severity === "warning" ? "text-warning" : "text-muted"}`}
+              >
+                {issue.severity === "error" ? "✕ Error" : issue.severity === "warning" ? "! Warning" : "ⓘ Note"}
+              </span>
+              <span>{issue.message}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <Stat label="Cards" value={report.totalCards} hint="Commander decks have 100" />
+        <Stat
+          label="Lands"
+          value={report.landCount}
+          hint={`Typical ${LAND_TARGET[0]}–${LAND_TARGET[1]}${report.mdfcLandCount ? ` · +${report.mdfcLandCount} MDFC` : ""}`}
+        />
+        <Stat label="Avg. mana value" value={report.averageCmc.toFixed(2)} hint="Nonland cards" />
+        <Stat
+          label="Keepable openers"
+          value={`${Math.round(report.openingHand.keepable * 100)}%`}
+          hint={`${Math.round(report.openingHand.rampInOpener * 100)}% include ramp`}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="card p-5"><ManaCurveChart curve={report.curve} /></div>
+        <div className="card p-5"><ColorBalanceChart report={report} /></div>
+        <div className="card p-5"><OpeningHandChart report={report} /></div>
+      </div>
+
+      <section className="card p-5">
+        <h2 className="mb-1 font-medium">Deck roles</h2>
+        <p className="mb-4 text-xs text-muted">Detected from card text. Heuristic, so use it as a checklist rather than gospel.</p>
+        <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+          {report.roles.map((r) => {
+            const target = ROLE_TARGETS[r.role];
+            const low = target && r.count < target[0];
+            return (
+              <details key={r.role} className="group">
+                <summary className="flex cursor-pointer list-none items-baseline justify-between text-sm">
+                  <span>{ROLE_LABELS[r.role]}</span>
+                  <span className="tabular-nums">
+                    <span className={low ? "text-warning" : ""}>{r.count}</span>
+                    {target && <span className="text-xs text-faint"> / {target[0]}–{target[1]}</span>}
+                  </span>
+                </summary>
+                <p className="mt-1 text-xs text-muted">{r.cards.join(", ") || "None detected"}</p>
+              </details>
+            );
+          })}
+        </div>
+      </section>
+
+      <AiPanel
+        deckId={deck.id}
+        analysis={deck.aiAnalysis ?? null}
+        analyzedAt={deck.aiAnalyzedAt?.toISOString() ?? null}
+        canAnalyze={!!commander}
+      />
+
+      <section className="card p-5">
+        <h2 className="mb-4 font-medium">Decklist</h2>
+        <CardList deckId={deck.id} entries={deck.entries} />
+      </section>
+    </div>
+  );
+}

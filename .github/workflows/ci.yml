@@ -1,0 +1,44 @@
+name: CI
+
+# Checks every ready pull request and every push to dev. Branch rules on dev
+# and main require the "check" job to pass before a pull request can merge.
+# Draft pull requests skip the job; marking one ready runs it.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # A skipped job reports success, but a draft can't merge, so this never
+    # lets anything through.
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    # Job-level, so a skipped draft run never cancels a real one.
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    env:
+      # Placeholder so the build can construct the auth config. Not a real secret.
+      BETTER_AUTH_SECRET: ci-placeholder-secret-not-used-at-runtime
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      # Actions are pinned to commit SHAs so a moved tag can't change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

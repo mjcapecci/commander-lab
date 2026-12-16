@@ -1,0 +1,207 @@
+import "server-only";
+
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { sql } from "drizzle-orm";
+import { z } from "zod";
+
+import { db } from "@/db";
+import { aiUsage, type DeckAnalysisAI } from "@/db/schema";
+
+import type { DeckReport } from "./analysis";
+import type { DeckEntry } from "./deck-types";
+
+const MODEL = "claude-opus-5-5";
+
+let client: Anthropic | undefined;
+const anthropic = () => (client ??= new Anthropic());
+
+export class AiError extends Error {}
+
+// ---------------------------------------------------------------------------
+// Quota: a simple per-user daily cap so a public deployment can't run up a bill.
+// ---------------------------------------------------------------------------
+
+export async function consumeAiQuota(userId: string) {
+  const limit = Number(process.env.AI_DAILY_LIMIT ?? 25);
+  const day = new Date().toISOString().slice(0, 10);
+  const [row] = await db
+    .insert(aiUsage)
+    .values({ userId, day, count: 1 })
+    .onConflictDoUpdate({
+      target: [aiUsage.userId, aiUsage.day],
+      set: { count: sql`${aiUsage.count} + 1` },
+    })
+    .returning({ count: aiUsage.count });
+  if (row.count > limit) {
+    throw new AiError(`Daily AI limit reached (${limit} requests). It resets at midnight UTC.`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Shared request helper: structured output + server-side refusal fallback.
+// ---------------------------------------------------------------------------
+
+async function structured<T extends z.ZodType>(opts: {
+  schema: T;
+  system: string;
+  content: Anthropic.Beta.BetaContentBlockParam[];
+  effort: "low" | "medium" | "high";
+}): Promise<z.infer<T>> {
+  if (!process.env.ANTHROPIC_API_KEY) throw new AiError("AI features are not configured (missing ANTHROPIC_API_KEY).");
+  try {
+    const response = await anthropic().beta.messages.parse({
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: opts.effort, format: betaZodOutputFormat(opts.schema) },
+      system: opts.system,
+      messages: [{ role: "user", content: opts.content }],
+    });
+    if (response.stop_reason === "refusal") throw new AiError("The AI declined this request.");
+    if (response.stop_reason === "max_tokens") throw new AiError("The AI response was cut off. Try again.");
+    if (!response.parsed_output) throw new AiError("The AI returned an unexpected response. Try again.");
+    return response.parsed_output;
+  } catch (err) {
+    if (err instanceof AiError) throw err;
+    if (err instanceof Anthropic.RateLimitError) throw new AiError("The AI service is busy. Try again in a minute.");
+    if (err instanceof Anthropic.AuthenticationError) throw new AiError("AI is misconfigured (invalid API key).");
+    if (err instanceof Anthropic.APIError) throw new AiError(`AI request failed (${err.status ?? "network"}).`);
+    throw err;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 1) Decklist image -> structured list
+// ---------------------------------------------------------------------------
+
+const ExtractedDeck = z.object({
+  deckName: z.string().nullable().describe("Deck title if visible, else null"),
+  commanders: z.array(z.string()).describe("Commander card name(s), if identifiable"),
+  cards: z.array(z.object({ name: z.string(), quantity: z.number().int() })),
+  uncertain: z.array(z.string()).describe("Names you could not read confidently, as best guesses"),
+});
+export type ExtractedDeck = z.infer<typeof ExtractedDeck>;
+
+export type ImageInput = { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" };
+
+export async function extractDecklistFromImages(images: ImageInput[]): Promise<ExtractedDeck> {
+  return structured({
+    schema: ExtractedDeck,
+    effort: "medium",
+    system:
+      "You transcribe Magic: The Gathering Commander decklists from images: screenshots of deckbuilding sites, photos of printed or handwritten lists, or photos of physical cards laid out on a table. Use exact, official English card names with correct spelling and punctuation. Put the commander(s) in `commanders` and not in `cards`. Include basic lands with their quantities. If the images are photos of physical cards, list each distinct card you can identify. Do not invent cards that are not shown.",
+    content: [
+      ...images.map(
+        (img): Anthropic.Beta.BetaImageBlockParam => ({
+          type: "image",
+          source: { type: "base64", media_type: img.mediaType, data: img.data },
+        }),
+      ),
+      {
+        type: "text",
+        text:
+          images.length > 1
+            ? `These ${images.length} images are parts of one decklist. Combine them without duplicating entries.`
+            : "Transcribe this decklist.",
+      },
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 2) Whole-deck strategic analysis
+// ---------------------------------------------------------------------------
+
+const DeckAnalysisSchema = z.object({
+  archetype: z.string().describe("Short archetype label, e.g. 'Go-wide tokens' or 'Voltron'"),
+  gameplan: z.string().describe("2-4 sentences: how this deck wants to win and how a typical game unfolds"),
+  winConditions: z.array(z.string()),
+  strengths: z.array(z.string()),
+  weaknesses: z.array(z.string()),
+  mulliganGuide: z.string().describe("What a keepable 7 looks like for this specific deck"),
+  earlyTurns: z.string().describe("Priorities and sequencing advice for turns 1-4"),
+  keyCards: z.array(z.object({ name: z.string(), why: z.string() })).describe("5-10 most important cards"),
+  suggestions: z
+    .array(z.object({ action: z.enum(["add", "cut"]), card: z.string(), reason: z.string() }))
+    .describe("Up to 8 concrete swaps within the commander's color identity"),
+}) satisfies z.ZodType<DeckAnalysisAI>;
+
+export function decklistForPrompt(entries: DeckEntry[]): string {
+  return entries
+    .map((e) => `${e.quantity} ${e.name}${e.isCommander ? " [COMMANDER]" : ""} | ${e.manaCost ?? ""} | ${e.typeLine}`)
+    .join("\n");
+}
+
+export async function analyzeDeckWithAI(entries: DeckEntry[], report: DeckReport): Promise<DeckAnalysisAI> {
+  const stats = {
+    totalCards: report.totalCards,
+    lands: report.landCount,
+    averageManaValue: Number(report.averageCmc.toFixed(2)),
+    curve: report.curve.map((c) => c.permanents + c.spells),
+    detectedRoles: Object.fromEntries(report.roles.map((r) => [r.role, r.count])),
+    keepableOpeners: `${Math.round(report.openingHand.keepable * 100)}%`,
+    issues: report.issues.map((i) => i.message),
+  };
+  return structured({
+    schema: DeckAnalysisSchema,
+    effort: "high",
+    system:
+      "You are an expert Commander (EDH) deck coach helping a player learn to pilot their deck. Be specific to this list: reference actual cards in the deck, explain synergies, and give practical play advice. Assume a casual-to-focused multiplayer table unless the list is clearly cEDH. The heuristic stats provided may miscount roles; trust the decklist over the stats.",
+    content: [
+      {
+        type: "text",
+        text: `Decklist (quantity name | mana cost | type):\n${decklistForPrompt(entries)}\n\nComputed stats:\n${JSON.stringify(stats, null, 2)}`,
+      },
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 3) Goldfish coaching: "what should I do this turn?"
+// ---------------------------------------------------------------------------
+
+const TurnAdvice = z.object({
+  assessment: z.string().describe("One or two sentences on the state of the game"),
+  recommendedLine: z.array(z.string()).describe("Ordered steps for this turn, e.g. 'Play Forest', 'Cast Cultivate'"),
+  reasoning: z.string(),
+  mistakesToAvoid: z.array(z.string()),
+});
+export type TurnAdvice = z.infer<typeof TurnAdvice>;
+
+export async function adviseTurn(input: {
+  entries: DeckEntry[];
+  turn: number;
+  life: number;
+  landsPlayed: number;
+  hand: string[];
+  battlefield: { name: string; tapped: boolean }[];
+  graveyard: string[];
+  command: { name: string; tax: number }[];
+  libraryCount: number;
+  phase: "mulligan" | "bottoming" | "playing";
+  mulligans: number;
+  question?: string;
+}): Promise<TurnAdvice> {
+  const board = [
+    `Phase: ${input.phase === "playing" ? `turn ${input.turn}` : `deciding on opening hand (mulligans so far: ${input.mulligans})`}`,
+    `Life: ${input.life}. Lands played this turn: ${input.landsPlayed}. Cards in library: ${input.libraryCount}.`,
+    `Hand: ${input.hand.join("; ") || "(empty)"}`,
+    `Battlefield: ${input.battlefield.map((p) => `${p.name}${p.tapped ? " (tapped)" : ""}`).join("; ") || "(empty)"}`,
+    `Graveyard: ${input.graveyard.join("; ") || "(empty)"}`,
+    `Command zone: ${input.command.map((c) => `${c.name} (tax +${c.tax})`).join("; ") || "(empty)"}`,
+  ].join("\n");
+  return structured({
+    schema: TurnAdvice,
+    effort: "medium",
+    system:
+      "You are coaching a player who is goldfishing (playing solo, no opponents' interaction) their Commander deck to learn it. Give the strongest line for developing the board and advancing this deck's gameplan, using exact card names from the hand and battlefield. If they are deciding on a mulligan, say keep or mulligan and why. Be concise.",
+    content: [
+      {
+        type: "text",
+        text: `Deck:\n${input.entries.map((e) => `${e.quantity} ${e.name}${e.isCommander ? " [COMMANDER]" : ""}`).join("\n")}\n\nCurrent state:\n${board}${input.question ? `\n\nPlayer's question: ${input.question}` : ""}`,
+      },
+    ],
+  });
+}

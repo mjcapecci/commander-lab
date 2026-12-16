@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+
+import { analyzeDeck, cardRoles, countPips, hypergeometric, hypergeometricAtLeast } from "../analysis";
+import type { DeckEntry } from "../deck-types";
+
+const entry = (over: Partial<DeckEntry>): DeckEntry => ({
+  oracleId: over.name ?? "x",
+  name: "Card",
+  quantity: 1,
+  isCommander: false,
+  manaCost: null,
+  cmc: 0,
+  typeLine: "Artifact",
+  oracleText: "",
+  colorIdentity: [],
+  producedMana: [],
+  keywords: [],
+  imageNormal: null,
+  backImageNormal: null,
+  commanderLegal: true,
+  priceUsd: null,
+  ...over,
+});
+
+describe("countPips", () => {
+  it("counts colored and hybrid pips", () => {
+    expect(countPips("{2}{G}{G}")).toMatchObject({ G: 2, W: 0 });
+    expect(countPips("{W/U}{B/P}")).toMatchObject({ W: 0.5, U: 0.5, B: 1 });
+  });
+});
+
+describe("cardRoles", () => {
+  it("tags common staples", () => {
+    expect(cardRoles({ typeLine: "Artifact", oracleText: "{T}: Add {C}{C}." })).toContain("ramp");
+    expect(cardRoles({ typeLine: "Sorcery", oracleText: "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle." })).toContain("ramp");
+    expect(cardRoles({ typeLine: "Instant", oracleText: "Exile target creature. Its controller gains life equal to its power." })).toEqual(["removal"]);
+    expect(cardRoles({ typeLine: "Sorcery", oracleText: "Destroy all creatures. They can't be regenerated." })).toEqual(["wipe"]);
+    expect(cardRoles({ typeLine: "Instant", oracleText: "Counter target spell." })).toEqual(["counter"]);
+    expect(cardRoles({ typeLine: "Sorcery", oracleText: "Search your library for a card, put that card into your hand, then shuffle. You lose 2 life." })).toContain("tutor");
+    expect(cardRoles({ typeLine: "Instant", oracleText: "The owner of target permanent shuffles it into their library, then reveals the top card of their library." })).toEqual(["removal"]);
+    expect(cardRoles({ typeLine: "Land", oracleText: "{T}: Add {G}." })).toEqual([]);
+  });
+});
+
+describe("hypergeometric", () => {
+  it("sums to 1 and matches a known value", () => {
+    const total = Array.from({ length: 8 }, (_, k) => hypergeometric(99, 37, 7, k)).reduce((a, b) => a + b);
+    expect(total).toBeCloseTo(1, 10);
+    // P(at least 1 of 4 copies in 7 from 60) ≈ 0.3995
+    expect(hypergeometricAtLeast(60, 4, 7, 1)).toBeCloseTo(0.3995, 3);
+  });
+});
+
+describe("analyzeDeck", () => {
+  it("flags identity, singleton and size problems", () => {
+    const report = analyzeDeck([
+      entry({ name: "Commander", isCommander: true, typeLine: "Legendary Creature — Elf", colorIdentity: ["G"], manaCost: "{2}{G}", cmc: 3 }),
+      entry({ name: "Forest", quantity: 36, typeLine: "Basic Land — Forest", producedMana: ["G"] }),
+      entry({ name: "Sol Ring", quantity: 2, manaCost: "{1}", cmc: 1, oracleText: "{T}: Add {C}{C}." }),
+      entry({ name: "Counterspell", typeLine: "Instant", colorIdentity: ["U"], manaCost: "{U}{U}", cmc: 2 }),
+    ]);
+    expect(report.totalCards).toBe(40);
+    expect(report.landCount).toBe(36);
+    expect(report.colorIdentity).toEqual(["G"]);
+    const messages = report.issues.map((i) => i.message).join("\n");
+    expect(messages).toContain("Sol Ring: 2 copies");
+    expect(messages).toContain("Counterspell is outside");
+    expect(messages).toContain("40 cards");
+    expect(messages).not.toContain("Forest:");
+    expect(report.curve[1].permanents).toBe(2);
+    expect(report.openingHand.keepable).toBeGreaterThan(0);
+  });
+});
