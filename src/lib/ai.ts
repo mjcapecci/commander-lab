@@ -156,13 +156,31 @@ const TurnAdvice = z.object({
 });
 export type TurnAdvice = z.infer<typeof TurnAdvice>;
 
+function counterText(p: { plusCounters?: number; counters?: number }, suffix = ""): string {
+  const parts = [
+    p.plusCounters ? `${p.plusCounters} +1/+1 counter${p.plusCounters === 1 ? "" : "s"}` : "",
+    p.counters ? `${p.counters} counter${p.counters === 1 ? "" : "s"}` : "",
+  ].filter(Boolean);
+  return parts.length ? ` (${parts.join(", ")}${suffix})` : "";
+}
+
 export async function adviseTurn(input: {
   entries: DeckEntry[];
   turn: number;
   life: number;
   landsPlayed: number;
   hand: string[];
-  battlefield: { name: string; tapped: boolean }[];
+  battlefield: { name: string; tapped: boolean; plusCounters?: number; counters?: number }[];
+  tokens?: {
+    name: string;
+    typeLine: string;
+    power: string | null;
+    toughness: string | null;
+    count: number;
+    tapped: number;
+    plusCounters: number;
+    counters: number;
+  }[];
   graveyard: string[];
   command: { name: string; tax: number }[];
   libraryCount: number;
@@ -174,7 +192,8 @@ export async function adviseTurn(input: {
     `Phase: ${input.phase === "playing" ? `turn ${input.turn}` : `deciding on opening hand (mulligans so far: ${input.mulligans})`}`,
     `Life: ${input.life}. Lands played this turn: ${input.landsPlayed}. Cards in library: ${input.libraryCount}.`,
     `Hand: ${input.hand.join("; ") || "(empty)"}`,
-    `Battlefield: ${input.battlefield.map((p) => `${p.name}${p.tapped ? " (tapped)" : ""}`).join("; ") || "(empty)"}`,
+    `Battlefield: ${input.battlefield.map((p) => `${p.name}${p.tapped ? " (tapped)" : ""}${counterText(p)}`).join("; ") || "(empty)"}`,
+    `Tokens: ${(input.tokens ?? []).map((t) => `${t.count}x ${t.name}${t.power && t.toughness ? ` ${t.power}/${t.toughness}` : ""} [${t.typeLine}]${t.tapped ? ` (${t.tapped} tapped)` : ""}${counterText(t, " each")}`).join("; ") || "(none)"}`,
     `Graveyard: ${input.graveyard.join("; ") || "(empty)"}`,
     `Command zone: ${input.command.map((c) => `${c.name} (tax +${c.tax})`).join("; ") || "(empty)"}`,
   ].join("\n");

@@ -88,6 +88,7 @@ const valid: AdviceRequest = {
   landsPlayed: 1,
   hand: ["Forest"],
   battlefield: [{ name: "Bear", tapped: false }],
+  tokens: [],
   graveyard: [],
   command: [{ name: "Commander", tax: 2 }],
   libraryCount: 80,
@@ -138,6 +139,21 @@ describe("assertNamesInDeck", () => {
     expect(() => assertNamesInDeck({ ...valid, battlefield: [{ name: "x", tapped: false }] }, deck)).toThrow(UserError);
     expect(() => assertNamesInDeck({ ...valid, graveyard: ["x"] }, deck)).toThrow(UserError);
     expect(() => assertNamesInDeck({ ...valid, command: [{ name: "x", tax: 0 }] }, deck)).toThrow(UserError);
+  });
+
+  it("accepts token names from the current game without matching them to the deck", () => {
+    const token = { name: "Goblin", typeLine: "Token Creature — Goblin", power: "1", toughness: "1", count: 12, tapped: 2, plusCounters: 0, counters: 0 };
+    const state = AdviceRequestSchema.parse({ ...valid, tokens: [token] });
+    expect(() => assertNamesInDeck(state, deck)).not.toThrow();
+    // A token name can't be smuggled into a deck-card slot.
+    expect(() => assertNamesInDeck({ ...state, hand: ["Goblin"] }, deck)).toThrow(UserError);
+  });
+
+  it("bounds the token list", () => {
+    const token = { name: "Goblin", typeLine: "Token", power: null, toughness: null, count: 1, tapped: 0, plusCounters: 0, counters: 0 };
+    expect(AdviceRequestSchema.safeParse({ ...valid, tokens: Array(61).fill(token) }).success).toBe(false);
+    expect(AdviceRequestSchema.safeParse({ ...valid, tokens: [{ ...token, name: "x".repeat(61) }] }).success).toBe(false);
+    expect(AdviceRequestSchema.parse({ ...valid, tokens: undefined }).tokens).toEqual([]);
   });
 });
 

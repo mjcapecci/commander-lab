@@ -87,7 +87,32 @@ export const AdviceRequestSchema = z.object({
   life: z.number().int().min(-1000).max(1000),
   landsPlayed: z.number().int().min(0).max(100),
   hand: z.array(name).max(30),
-  battlefield: z.array(z.object({ name, tapped: z.boolean() })).max(150),
+  battlefield: z
+    .array(
+      z.object({
+        name,
+        tapped: z.boolean(),
+        plusCounters: z.number().int().min(0).max(999).optional(),
+        counters: z.number().int().min(0).max(999).optional(),
+      }),
+    )
+    .max(150),
+  /** Tokens in the current game, grouped. They aren't deck cards, so they skip the deck name check. */
+  tokens: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(60),
+        typeLine: z.string().max(100),
+        power: z.string().max(4).nullable(),
+        toughness: z.string().max(4).nullable(),
+        count: z.number().int().min(1).max(500),
+        tapped: z.number().int().min(0).max(500),
+        plusCounters: z.number().int().min(0).max(999),
+        counters: z.number().int().min(0).max(999),
+      }),
+    )
+    .max(60)
+    .default([]),
   graveyard: z.array(name).max(150),
   command: z.array(z.object({ name, tax: z.number().int().min(0).max(500) })).max(150),
   libraryCount: z.number().int().min(0).max(200),
@@ -95,7 +120,11 @@ export const AdviceRequestSchema = z.object({
 });
 export type AdviceRequest = z.infer<typeof AdviceRequestSchema>;
 
-/** Every card name the client sent must be a card in the user's deck. */
+/**
+ * Every card name the client sent must be a card in the user's deck. Token
+ * names are accepted because they only exist in the current game; they travel
+ * in their own bounded `tokens` list and are never matched against the deck.
+ */
 export function assertNamesInDeck(state: AdviceRequest, deckNames: Iterable<string>) {
   const known = new Set(deckNames);
   const sent = [
