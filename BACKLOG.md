@@ -95,7 +95,7 @@ vars, and try both sign-ins locally.
       the AI (already partly done; add tests).
 - [x] Rate-limit and quota errors don't reveal whether an email has an
       account.
-- [ ] Tests for the import limit, deck cap and Scryfall throttle.
+- [x] Tests for the import limit, deck cap and Scryfall throttle.
 
 ## CL-21: Visual refresh
 
