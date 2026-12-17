@@ -5,16 +5,20 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { oauthErrorMessage } from "@/lib/auth-errors";
+import type { SocialProvider } from "@/lib/oauth-providers";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
-type Provider = "google" | "discord";
+import { ProviderIcon } from "./provider-icons";
+
+type Provider = SocialProvider;
 const PROVIDER_LABEL: Record<Provider, string> = { google: "Google", discord: "Discord" };
 
 export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; providers: readonly Provider[] }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeRedirectPath(params.get("next"));
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(oauthErrorMessage(params.get("error")));
   const [pending, setPending] = useState(false);
 
   async function onSubmit(form: FormData) {
@@ -71,9 +75,16 @@ export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; pro
               <button
                 key={p}
                 type="button"
-                className="btn w-full"
-                onClick={() => authClient.signIn.social({ provider: p, callbackURL: next })}
+                className="btn w-full gap-2"
+                onClick={() =>
+                  authClient.signIn.social({
+                    provider: p,
+                    callbackURL: next,
+                    errorCallbackURL: `/sign-in?next=${encodeURIComponent(next)}`,
+                  })
+                }
               >
+                <ProviderIcon provider={p} />
                 Continue with {PROVIDER_LABEL[p]}
               </button>
             ))}

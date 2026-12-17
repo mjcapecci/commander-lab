@@ -17,7 +17,7 @@ reports these at the end of a run.
 | [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | Done | High |
 | [CL-3](#cl-3-card-data-fixes) | Card data fixes | Done | High |
 | [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | Done | High |
-| [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | To do | High |
+| [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | Done | High |
 | [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | To do | High |
 | [CL-21](#cl-21-visual-refresh) | Visual refresh | To do | High |
 | [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | To do | High |
@@ -45,31 +45,31 @@ reports these at the end of a run.
 
 ## CL-5: Google and Discord sign-in
 
-**Status:** To do · **Priority:** High
+**Status:** Done · **Priority:** High
 
 **Problem:** OAuth providers are wired up only when their env vars are set,
 and the result has never been finished or tried: no provider icons, no
 account linking, and callback errors aren't shown.
 
 **Acceptance criteria:**
-- [ ] Sign-in and sign-up show "Continue with Google" / "Continue with
+- [x] Sign-in and sign-up show "Continue with Google" / "Continue with
       Discord" buttons with the providers' logos, only for providers whose
       client ID and secret are set.
-- [ ] Account linking: signing in with Google or Discord links to an existing
+- [x] Account linking: signing in with Google or Discord links to an existing
       account with the same email only if the provider reports the email as
       verified (Discord's `verified` flag; Google's `email_verified`).
       Otherwise sign-in fails with a plain message.
-- [ ] Pre-hijacking protection: if the existing account's own email isn't
+- [x] Pre-hijacking protection: if the existing account's own email isn't
       verified (someone could have signed up with another person's address),
       linking removes that account's password and signs out its other
       sessions, so only the provider's owner keeps access. Tested.
-- [ ] OAuth errors returned to the app (`?error=…`) show a plain message on
+- [x] OAuth errors returned to the app (`?error=…`) show a plain message on
       the sign-in page.
-- [ ] The user menu shows the provider's profile picture when there is one.
-- [ ] README section "Setting up Google and Discord sign-in": where to create
+- [x] The user menu shows the provider's profile picture when there is one.
+- [x] README section "Setting up Google and Discord sign-in": where to create
       each app, the exact callback URLs for local and production, and which
       env vars to set.
-- [ ] Tests for which providers are enabled given the env.
+- [x] Tests for which providers are enabled given the env.
 
 **Needs a person:** Create the Google and Discord OAuth apps, set the env
 vars, and try both sign-ins locally.
@@ -543,6 +543,7 @@ third party.
 | CL-3 | Card data fixes | 2026-12-16 | cl-3-card-data-fixes / #5 |
 | CL-29 | Hydration warning from browser extensions | 2026-12-16 | cl-29-hydration-warning / #6 |
 | CL-4 | End-to-end tests | 2026-12-17 | cl-4-e2e-tests / #8 |
+| CL-5 | Google and Discord sign-in | 2026-12-17 | cl-5-oauth-sign-in / #TBD |
 
 ### CL-0: Foundation
 
