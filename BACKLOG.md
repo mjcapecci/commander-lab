@@ -13,6 +13,7 @@ reports these at the end of a run.
 
 | ID | Title | Status | Priority |
 | --- | --- | --- | --- |
+| [CL-29](#cl-29-hydration-warning-from-browser-extensions) | Hydration warning from browser extensions | Done | High |
 | [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | Done | High |
 | [CL-3](#cl-3-card-data-fixes) | Card data fixes | Done | High |
 | [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | To do | High |
@@ -567,6 +568,7 @@ third party.
 | CL-1 | Database test harness and data-layer tests | 2026-12-16 | cl-1-db-test-harness / #2 |
 | CL-2 | Close the local database lock gap | 2026-12-16 | cl-2-pglite-lock / #3 |
 | CL-3 | Card data fixes | 2026-12-16 | cl-3-card-data-fixes / #5 |
+| CL-29 | Hydration warning from browser extensions | 2026-12-16 | cl-29-hydration-warning / #6 |
 
 ### CL-0: Foundation
 
@@ -686,3 +688,25 @@ the opening-hand math. And the Scryfall User-Agent names a placeholder URL.
 - [x] The Scryfall User-Agent comes from `SCRYFALL_USER_AGENT` (documented in
       `.env.example`), defaulting to `CommanderLab/<package version>`.
 - [x] Tests for each of the above.
+
+### CL-29: Hydration warning from browser extensions
+
+**Status:** Done · **Priority:** High
+
+**Problem:** In development, pages log "A tree hydrated but some attributes
+of the server rendered HTML didn't match the client properties" on the root
+`<html>` in `src/app/layout.tsx`. A browser extension adds an attribute
+(seen: `data-ut-teflon-extensions`) to `<html>` before React hydrates, so
+the HTML no longer matches what the server rendered. The app's code isn't
+at fault, but the error clutters the console and can hide real hydration
+problems.
+
+**Acceptance criteria:**
+- [x] The root `<html>` element in `src/app/layout.tsx` has
+      `suppressHydrationWarning`, with a short comment saying why
+      (extensions add attributes to `<html>`).
+- [x] Only `<html>` gets it: `<body>` and everything inside keep their
+      hydration checks.
+- [x] The PR's "Needs a person" section asks for a check in a browser with
+      the extension enabled: open `/decks/new` in `npm run dev` and confirm
+      the error is gone.
