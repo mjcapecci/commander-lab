@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   index,
   integer,
@@ -192,6 +193,27 @@ export const aiUsage = pgTable(
 export const aiGlobalUsage = pgTable("ai_global_usage", {
   day: text("day").primaryKey(), // YYYY-MM-DD (UTC)
   count: integer("count").notNull().default(0),
+});
+
+// Per-user hourly counter capping deck imports (each can make many Scryfall requests).
+export const importUsage = pgTable(
+  "import_usage",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    hour: text("hour").notNull(), // YYYY-MM-DDTHH (UTC)
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.hour] })],
+);
+
+// Better Auth's database-backed rate limiter (model "rateLimit").
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
 
 export const deckRelations = relations(deck, ({ many, one }) => ({

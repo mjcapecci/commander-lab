@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { card } from "@/db/schema";
 import { createTestDb } from "@/test/db";
 
+import { UserError } from "../errors";
 import { resolveCardNames } from "../scryfall";
 
 const fakeCard = (name: string) => ({
@@ -105,5 +106,26 @@ describe("resolveCardNames", () => {
     const res = await resolveCardNames(["Sol Ring"]);
     expect(again.fn).toHaveBeenCalledTimes(1);
     expect(res.resolved.get("Sol Ring")!.updatedAt.getTime()).toBeGreaterThan(old.getTime());
+  });
+
+  it("turns a Scryfall 429 into a plain error and saves nothing", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 429 })));
+    const err = await resolveCardNames(["Mox Pearl"]).catch((e) => e);
+    expect(err).toBeInstanceOf(UserError);
+    expect(err.message).toMatch(/Card lookup is busy/);
+    expect(await db.select().from(card).where(eq(card.name, "Mox Pearl"))).toHaveLength(0);
+  });
+
+  it("does the same when a fuzzy lookup is limited after a partial collection result", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL) =>
+        String(url).endsWith("/cards/collection")
+          ? Response.json({ data: [fakeCard("Mox Jet")], not_found: [{ name: "Mox Typo" }] })
+          : new Response("{}", { status: 429 }),
+      ),
+    );
+    await expect(resolveCardNames(["Mox Jet", "Mox Typo"])).rejects.toThrow(/Card lookup is busy/);
+    expect(await db.select().from(card).where(eq(card.name, "Mox Jet"))).toHaveLength(0);
   });
 });

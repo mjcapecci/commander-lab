@@ -18,7 +18,7 @@ reports these at the end of a run.
 | [CL-3](#cl-3-card-data-fixes) | Card data fixes | Done | High |
 | [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | Done | High |
 | [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | Done | High |
-| [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | To do | High |
+| [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | Done | High |
 | [CL-21](#cl-21-visual-refresh) | Visual refresh | To do | High |
 | [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | To do | High |
 | [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | To do | High |
@@ -76,26 +76,26 @@ vars, and try both sign-ins locally.
 
 ## CL-6: Rate limits and abuse protection
 
-**Status:** To do · **Priority:** High
+**Status:** Done · **Priority:** High
 
 **Problem:** A public deployment has no limits on sign-in attempts, imports
 (each can make dozens of Scryfall requests) or deck count.
 
 **Acceptance criteria:**
-- [ ] Better Auth's rate limiter is on in production with database storage
+- [x] Better Auth's rate limiter is on in production with database storage
       (new table and migration), with stricter limits on sign-in, sign-up
       and password endpoints.
-- [ ] Imports are limited per user (default 30 per hour, `IMPORT_HOURLY_LIMIT`)
+- [x] Imports are limited per user (default 30 per hour, `IMPORT_HOURLY_LIMIT`)
       with a plain error when exceeded.
-- [ ] Scryfall requests are throttled to at most 10 per second per server
+- [x] Scryfall requests are throttled to at most 10 per second per server
       instance, and a 429 from Scryfall becomes a plain "card lookup is busy"
       error rather than a failed import with partial data.
-- [ ] A user can have at most 250 decks (`MAX_DECKS_PER_USER`).
-- [ ] Image extraction rejects more than 8 images or 8 MB total before calling
+- [x] A user can have at most 250 decks (`MAX_DECKS_PER_USER`).
+- [x] Image extraction rejects more than 8 images or 8 MB total before calling
       the AI (already partly done; add tests).
-- [ ] Rate-limit and quota errors don't reveal whether an email has an
+- [x] Rate-limit and quota errors don't reveal whether an email has an
       account.
-- [ ] Tests for the import limit, deck cap and Scryfall throttle.
+- [x] Tests for the import limit, deck cap and Scryfall throttle.
 
 ## CL-21: Visual refresh
 
@@ -544,6 +544,7 @@ third party.
 | CL-29 | Hydration warning from browser extensions | 2026-12-16 | cl-29-hydration-warning / #6 |
 | CL-4 | End-to-end tests | 2026-12-17 | cl-4-e2e-tests / #8 |
 | CL-5 | Google and Discord sign-in | 2026-12-17 | cl-5-oauth-sign-in / #9 |
+| CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #10 |
 
 ### CL-0: Foundation
 

@@ -5,6 +5,8 @@ import { inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { card, type CardFace } from "@/db/schema";
 
+import { UserError } from "./errors";
+import { createThrottle } from "./throttle";
 import { scryfallUserAgent } from "./user-agent";
 
 // Scryfall asks for a descriptive UA, an Accept header, and <= 10 req/s.
@@ -124,27 +126,37 @@ async function upsert(rows: (typeof card.$inferInsert)[]) {
     });
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// At most 10 requests per second per server instance (Scryfall's published limit).
+export const scryfallThrottle = createThrottle(100);
+
+const BUSY = "Card lookup is busy right now. Please try again in a minute.";
+
+function assertOk(res: Response, what: string) {
+  if (res.status === 429) throw new UserError(BUSY);
+  if (!res.ok) throw new Error(`Scryfall ${what} failed (${res.status})`);
+}
 
 async function fetchCollection(names: string[]): Promise<{ found: ScryfallCard[]; notFound: string[] }> {
+  await scryfallThrottle();
   const res = await fetch(`${api()}/cards/collection`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ identifiers: names.map((name) => ({ name })) }),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Scryfall collection lookup failed (${res.status})`);
+  assertOk(res, "collection lookup");
   const json = (await res.json()) as { data: ScryfallCard[]; not_found: { name: string }[] };
   return { found: json.data, notFound: json.not_found.map((n) => n.name) };
 }
 
 async function fetchFuzzy(name: string): Promise<ScryfallCard | null> {
+  await scryfallThrottle();
   const res = await fetch(`${api()}/cards/named?fuzzy=${encodeURIComponent(name)}`, {
     headers: headers(),
     cache: "no-store",
   });
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Scryfall fuzzy lookup failed (${res.status})`);
+  assertOk(res, "fuzzy lookup");
   return (await res.json()) as ScryfallCard;
 }
 
@@ -185,7 +197,6 @@ export async function resolveCardNames(names: string[]): Promise<ResolveResult> 
   const fetched: ScryfallCard[] = [];
   const unmatched: string[] = [];
   for (let i = 0; i < missing.length; i += 75) {
-    if (i > 0) await sleep(100);
     const { found, notFound } = await fetchCollection(missing.slice(i, i + 75));
     fetched.push(...found);
     unmatched.push(...notFound);
@@ -194,7 +205,6 @@ export async function resolveCardNames(names: string[]): Promise<ResolveResult> 
   // 2) Fuzzy fallback for typos / OCR mistakes (one request each, rate limited).
   const fuzzyMatches: { input: string; card: ScryfallCard }[] = [];
   for (const input of unmatched.slice(0, 40)) {
-    await sleep(100);
     const hit = await fetchFuzzy(input);
     if (hit) fuzzyMatches.push({ input, card: hit });
     else result.notFound.push(input);

@@ -8,6 +8,7 @@ import { card, deck, deckCard } from "@/db/schema";
 import { curveCmc } from "./card-data";
 import type { DeckEntry } from "./deck-types";
 import { parseDecklist } from "./decklist/parse";
+import { assertDeckCapacity, consumeImportQuota } from "./limits";
 import { resolveCardNames, type ResolveResult } from "./scryfall";
 
 export async function listDecks(userId: string) {
@@ -82,6 +83,8 @@ export async function importDeck(opts: {
 }): Promise<ImportOutcome> {
   const parsed = parseDecklist(opts.text);
   if (!parsed.cards.length) throw new Error("No cards found in that list.");
+  await assertDeckCapacity(db, opts.userId);
+  await consumeImportQuota(db, opts.userId);
   const { resolved, corrected, notFound } = await resolveCardNames(parsed.cards.map((c) => c.name));
   if (notFound.length && !opts.allowMissing) return { resolution: { corrected, notFound } };
 
@@ -99,6 +102,7 @@ export async function importDeck(opts: {
   }
 
   const deckId = await db.transaction(async (tx) => {
+    await assertDeckCapacity(tx,opts.userId);
     const [created] = await tx
       .insert(deck)
       .values({ userId: opts.userId, name: opts.name.trim() || "Untitled deck", sourceText: opts.text })
