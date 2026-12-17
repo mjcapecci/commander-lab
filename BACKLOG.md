@@ -548,7 +548,7 @@ third party.
 | CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #11 |
 | CL-7 | Edit a deck in place | 2026-12-17 | cl-7-edit-deck / #12 |
 | CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #13 |
-| CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #TBD |
+| CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #14 |
 
 ### CL-0: Foundation
 
