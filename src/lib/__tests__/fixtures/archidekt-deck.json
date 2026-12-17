@@ -1,0 +1,23 @@
+{
+  "id": 1234567,
+  "name": "Goblin Rush",
+  "deckFormat": 3,
+  "categories": [
+    { "name": "Commander", "includedInDeck": true, "includedInPrice": true, "isPremier": false },
+    { "name": "Ramp", "includedInDeck": true, "includedInPrice": true, "isPremier": false },
+    { "name": "Land", "includedInDeck": true, "includedInPrice": true, "isPremier": false },
+    { "name": "Maybeboard", "includedInDeck": false, "includedInPrice": false, "isPremier": false },
+    { "name": "Sideboard", "includedInDeck": false, "includedInPrice": false, "isPremier": false },
+    { "name": "Ideas", "includedInDeck": false, "includedInPrice": true, "isPremier": false }
+  ],
+  "cards": [
+    { "quantity": 1, "categories": ["Commander"], "card": { "oracleCard": { "name": "Krenko, Mob Boss" } } },
+    { "quantity": 1, "categories": ["Ramp"], "card": { "oracleCard": { "name": "Sol Ring" } } },
+    { "quantity": 1, "categories": ["Ramp"], "card": { "oracleCard": { "name": "Fire // Ice" } } },
+    { "quantity": 30, "categories": ["Land"], "card": { "oracleCard": { "name": "Mountain" } } },
+    { "quantity": 1, "categories": ["Maybeboard"], "card": { "oracleCard": { "name": "Mana Crypt" } } },
+    { "quantity": 2, "categories": ["Sideboard"], "card": { "oracleCard": { "name": "Pyroblast" } } },
+    { "quantity": 1, "categories": ["Ideas"], "card": { "oracleCard": { "name": "Goblin Chieftain" } } },
+    { "quantity": 1, "categories": [], "card": { "oracleCard": { "name": "Goblin Matron" } } }
+  ]
+}

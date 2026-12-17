@@ -4,13 +4,16 @@ import { refresh } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
+import { db } from "@/db";
 import { adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
 import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
 import { analyzeDeck } from "@/lib/analysis";
+import { importFromLink } from "@/lib/decklist/archidekt";
 import { formatDecklist } from "@/lib/decklist/parse";
 import * as decks from "@/lib/decks";
 import { aiBlockedUntilVerified } from "@/lib/email";
 import { toUserMessage, UserError } from "@/lib/errors";
+import { consumeImportQuota } from "@/lib/limits";
 import { requireUser } from "@/lib/session";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -43,6 +46,19 @@ export async function importDeckAction(input: z.infer<typeof ImportInput>) {
   const result = await attempt(() => decks.importDeck({ userId: user.id, ...parsed.data }));
   if (result.ok && result.data.deckId) redirect(`/decks/${result.data.deckId}`);
   return result;
+}
+
+const LinkInput = z.object({ url: z.string().trim().min(1).max(500) });
+
+/** Loads a deck from an Archidekt link into the import form; counts against the import limit. */
+export async function importFromLinkAction(input: z.infer<typeof LinkInput>) {
+  const user = await requireUser();
+  const parsed = LinkInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Paste an Archidekt deck link." } as const;
+  return attempt(async () => {
+    await consumeImportQuota(db, user.id);
+    return importFromLink(parsed.data.url);
+  });
 }
 
 export async function extractFromImagesAction(images: z.infer<typeof ImagesSchema>) {

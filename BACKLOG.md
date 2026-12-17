@@ -27,7 +27,7 @@ reports these at the end of a run.
 | [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | Done | Medium |
 | [CL-12](#cl-12-account-settings) | Account settings | Done | Medium |
 | [CL-13](#cl-13-export-a-decklist) | Export a decklist | Done | Medium |
-| [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | To do | Medium |
+| [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | Done | Medium |
 | [CL-15](#cl-15-custom-card-roles) | Custom card roles | To do | Medium |
 | [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | To do | Medium |
 | [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | To do | Medium |
@@ -298,27 +298,27 @@ be taken to Moxfield, Archidekt or MTGO.
 
 ## CL-14: Import from an Archidekt URL
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** Players usually have their deck on a site already. Pasting
 works, but a link is faster.
 
 **Acceptance criteria:**
-- [ ] The import page accepts an Archidekt deck URL
+- [x] The import page accepts an Archidekt deck URL
       (`archidekt.com/decks/<id>/…`) and loads the list through Archidekt's
       public API on the server.
-- [ ] The server never fetches the URL the user typed. It extracts the
+- [x] The server never fetches the URL the user typed. It extracts the
       numeric deck id (only from `archidekt.com` or `www.archidekt.com`) and
       requests a fixed Archidekt API URL built from it, with a 10 s timeout,
       a 2 MB response limit, no redirects followed to other hosts, and the
       response validated with zod.
-- [ ] Archidekt categories map to sections: cards in the "Commander" category
+- [x] Archidekt categories map to sections: cards in the "Commander" category
       are commanders; "Maybeboard" and "Sideboard" (and categories excluded
       from the deck) are skipped. The deck name comes from Archidekt.
-- [ ] Private or missing decks show a plain error.
-- [ ] Moxfield URLs show: "Moxfield doesn't allow importing by link. In
+- [x] Private or missing decks show a plain error.
+- [x] Moxfield URLs show: "Moxfield doesn't allow importing by link. In
       Moxfield, use More → Export and paste the list here."
-- [ ] Tests use recorded Archidekt JSON fixtures; no network.
+- [x] Tests use recorded Archidekt JSON fixtures; no network.
 
 **Notes:** Moxfield has no public API and blocks automated requests, so it's
 out of scope.
@@ -553,6 +553,7 @@ third party.
 | CL-11 | Email verification and password reset | 2026-12-17 | cl-11-email-verification / #16 |
 | CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #17 |
 | CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #18 |
+| CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #TBD |
 
 ### CL-0: Foundation
 
