@@ -568,7 +568,7 @@ third party.
 | CL-1 | Database test harness and data-layer tests | 2026-12-16 | cl-1-db-test-harness / #2 |
 | CL-2 | Close the local database lock gap | 2026-12-16 | cl-2-pglite-lock / #3 |
 | CL-3 | Card data fixes | 2026-12-16 | cl-3-card-data-fixes / #5 |
-| CL-29 | Hydration warning from browser extensions | 2026-12-16 | cl-29-hydration-warning / #TBD |
+| CL-29 | Hydration warning from browser extensions | 2026-12-16 | cl-29-hydration-warning / #6 |
 
 ### CL-0: Foundation
 
