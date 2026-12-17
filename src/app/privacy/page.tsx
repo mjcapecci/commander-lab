@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { LegalPage, OperatorContact, OperatorName } from "@/components/legal";
 
@@ -68,8 +69,11 @@ export default function Page() {
       <section>
         <h2>Deleting your account</h2>
         <p>
-          To delete your account and everything in it, contact <OperatorContact /> from the email address on your
-          account. Your decks, sessions and usage records are deleted with it.
+          You can delete your account yourself on the <Link href="/settings" className="underline">settings page</Link>.
+          You confirm with your email and your password (or by signing in again with your provider). Your decks,
+          sessions, linked sign-in accounts and usage records are deleted immediately and can&apos;t be recovered.
+          If you can&apos;t sign in,
+          contact <OperatorContact /> from the email address on your account.
         </p>
       </section>
 

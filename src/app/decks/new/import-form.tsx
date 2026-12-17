@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 
+import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
 import { parseDecklist } from "@/lib/decklist/parse";
 
 import { extractFromImagesAction, importDeckAction } from "../actions";
@@ -63,6 +64,7 @@ export function ImportForm() {
           return;
         }
         const result = await extractFromImagesAction(tiles);
+        refreshAiUsage();
         if (!result.ok) {
           setError(result.error);
           return;
@@ -124,6 +126,7 @@ export function ImportForm() {
               onChange={(e) => onFiles(e.target.files)}
             />
           </div>
+          <AiUsageNote className="mb-1 text-xs text-muted" />
           <textarea
             id="decklist"
             className="input h-[28rem] font-mono text-xs leading-5"

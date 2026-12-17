@@ -31,7 +31,12 @@ export async function UserMenu() {
           className="h-7 w-7 rounded-full border border-border object-cover"
         />
       )}
-      <span className="hidden text-muted sm:inline">{session.user.name}</span>
+      <Link href="/settings" className="hidden text-muted hover:text-foreground sm:inline">
+        {session.user.name}
+      </Link>
+      <Link href="/settings" className="btn btn-sm sm:hidden">
+        Settings
+      </Link>
       <SignOutButton />
     </div>
   );

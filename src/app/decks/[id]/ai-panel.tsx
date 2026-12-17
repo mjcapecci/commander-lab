@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 
 import type { DeckAnalysisAI } from "@/db/schema";
 
+import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
+
 import { analyzeDeckAction } from "../actions";
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -38,6 +40,7 @@ export function AiPanel({
     start(async () => {
       setError(null);
       const result = await analyzeDeckAction(deckId);
+      refreshAiUsage();
       if (!result.ok) setError(result.error);
     });
 
@@ -56,6 +59,7 @@ export function AiPanel({
           {pending ? "Analyzing… (up to a minute)" : analysis ? "Re-analyze" : "Analyze deck"}
         </button>
       </div>
+      <AiUsageNote className="mt-2 text-xs text-muted" />
       {stale && analysis && (
         <p className="mt-3 text-sm text-warning">Deck changed since analysis. Re-analyze to refresh it.</p>
       )}
