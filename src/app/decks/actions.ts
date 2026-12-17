@@ -9,6 +9,7 @@ import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceReques
 import { analyzeDeck } from "@/lib/analysis";
 import { formatDecklist } from "@/lib/decklist/parse";
 import * as decks from "@/lib/decks";
+import { aiBlockedUntilVerified } from "@/lib/email";
 import { toUserMessage, UserError } from "@/lib/errors";
 import { requireUser } from "@/lib/session";
 
@@ -21,6 +22,10 @@ async function attempt<T>(fn: () => Promise<T>): Promise<Result<T>> {
     unstable_rethrow(err);
     return { ok: false, error: toUserMessage(err) };
   }
+}
+
+function assertEmailVerifiedForAi(emailVerified: boolean) {
+  if (aiBlockedUntilVerified(emailVerified)) throw new UserError("Verify your email to use AI features.");
 }
 
 // --- Import -----------------------------------------------------------------
@@ -45,6 +50,7 @@ export async function extractFromImagesAction(images: z.infer<typeof ImagesSchem
   const parsed = ImagesSchema.safeParse(images);
   if (!parsed.success) return { ok: false, error: "Upload between 1 and 8 images, 8 MB or less in total." } as const;
   return attempt(async () => {
+    assertEmailVerifiedForAi(user.emailVerified);
     await consumeAiQuota(user.id);
     const deck = await extractDecklistFromImages(parsed.data);
     const commanders = new Set(deck.commanders.map((c) => c.toLowerCase()));
@@ -122,6 +128,7 @@ export async function analyzeDeckAction(deckId: string) {
   return attempt(async () => {
     const deck = await decks.getDeck(user.id, deckId);
     if (!deck) throw new UserError("Deck not found.");
+    assertEmailVerifiedForAi(user.emailVerified);
     await consumeAiQuota(user.id);
     const analysis = await analyzeDeckWithAI(deck.entries, analyzeDeck(deck.entries));
     await decks.saveAiAnalysis(user.id, deckId, analysis);
@@ -138,6 +145,7 @@ export async function adviseTurnAction(deckId: string, state: AdviceRequest): Pr
     const deck = await decks.getDeck(user.id, deckId);
     if (!deck) throw new UserError("Deck not found.");
     assertNamesInDeck(parsed.data, deck.entries.map((e) => e.name));
+    assertEmailVerifiedForAi(user.emailVerified);
     await consumeAiQuota(user.id);
     return adviseTurn({ ...parsed.data, entries: deck.entries });
   });

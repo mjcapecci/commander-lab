@@ -8,6 +8,7 @@ import { FAN_CONTENT_NOTICE } from "@/components/legal";
 import { HeaderUserSkeleton } from "@/components/skeletons";
 import { ThemeInitScript } from "@/components/theme-init-script";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { VerifyEmailBanner } from "@/components/verify-email-banner";
 import { UserMenu } from "@/components/user-menu";
 
 import "./globals.css";
@@ -58,6 +59,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </div>
         </header>
+        <Suspense>
+          <VerifyEmailBanner />
+        </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-border text-xs text-muted">
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6">

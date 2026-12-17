@@ -20,6 +20,9 @@ const BaseSchema = z.object({
   DISCORD_CLIENT_SECRET: optional(secret),
   ANTHROPIC_API_KEY: optional(secret),
   SCRYFALL_API_URL: optional(url),
+  RESEND_API_KEY: optional(secret),
+  EMAIL_FROM: optional(z.string().max(320)),
+  REQUIRE_EMAIL_VERIFICATION: optional(z.enum(["true", "false"])),
 });
 
 export type AppEnv = z.infer<typeof BaseSchema>;

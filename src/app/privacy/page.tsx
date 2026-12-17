@@ -47,6 +47,10 @@ export default function Page() {
             Card data comes from Scryfall. Card names are looked up from our server, and card images load from
             Scryfall in your browser.
           </li>
+          <li>
+            Your email address is sent to our mail provider, Resend, to deliver account emails such as verification and
+            password reset links.
+          </li>
           <li>If you sign in with Google or Discord, they share your name, email address and profile picture with us.</li>
         </ul>
         <p>We don&apos;t sell your data or share it with anyone else.</p>
