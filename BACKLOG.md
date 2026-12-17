@@ -566,7 +566,7 @@ third party.
 | CL-28 | Security fixes for the foundation | 2026-12-16 | cl-28-security-fixes / #1 |
 | CL-1 | Database test harness and data-layer tests | 2026-12-16 | cl-1-db-test-harness / #2 |
 | CL-2 | Close the local database lock gap | 2026-12-16 | cl-2-pglite-lock / #3 |
-| CL-3 | Card data fixes | 2026-12-16 | cl-3-card-data-fixes / #TBD |
+| CL-3 | Card data fixes | 2026-12-16 | cl-3-card-data-fixes / #5 |
 
 ### CL-0: Foundation
 
