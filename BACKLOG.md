@@ -13,7 +13,6 @@ reports these at the end of a run.
 
 | ID | Title | Status | Priority |
 | --- | --- | --- | --- |
-| [CL-28](#cl-28-security-fixes-for-the-foundation) | Security fixes for the foundation | To do | High |
 | [CL-1](#cl-1-database-test-harness-and-data-layer-tests) | Database test harness and data-layer tests | To do | High |
 | [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | To do | High |
 | [CL-3](#cl-3-card-data-fixes) | Card data fixes | To do | High |
@@ -43,36 +42,6 @@ reports these at the end of a run.
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
 
 ---
-
-## CL-28: Security fixes for the foundation
-
-**Status:** To do · **Priority:** High
-
-**Problem:** A security review of the foundation found three problems. The
-sign-in page's `next` parameter accepts `//evil.example`, which browsers
-treat as another site (open redirect). Server actions return raw error
-messages, which can expose SQL and internal details. And `adviseTurnAction`
-takes the game state from the client without validation, so one request
-could send megabytes of made-up text to the AI at the operator's cost.
-
-**Acceptance criteria:**
-- [ ] A tested `safeRedirectPath()` in `src/lib/` that only allows same-site
-      paths (starts with a single `/`; rejects `//`, `/\`, schemes and
-      control characters), used for every post-auth redirect and OAuth
-      `callbackURL`.
-- [ ] Server actions return only messages written for users: AI errors and a
-      new `UserError` class; anything else becomes "Something went wrong"
-      and is logged on the server.
-- [ ] `adviseTurnAction` validates its input with zod: hand at most 30 names,
-      battlefield, graveyard and command zone at most 150 each, question at
-      most 500 characters, numbers within sane ranges; every card name must
-      be in the user's deck (tokens are added by CL-8).
-- [ ] Every AI call rejects input over a size budget (default 60,000
-      characters of prompt text) before calling the API.
-- [ ] A global daily cap on AI requests across all users
-      (`AI_GLOBAL_DAILY_LIMIT`, default 500), so many sign-ups can't run up
-      the bill. Users get a plain "AI is busy today" message.
-- [ ] Tests for each of the above.
 
 ## CL-1: Database test harness and data-layer tests
 
@@ -666,6 +635,7 @@ third party.
 | ID | Title | Completed | Branch / PR |
 | --- | --- | --- | --- |
 | CL-0 | Foundation | 2026-12-13 | initial commit |
+| CL-28 | Security fixes for the foundation | 2026-12-16 | cl-28-security-fixes / #1 |
 
 ### CL-0: Foundation
 
@@ -684,3 +654,33 @@ third party.
 - [x] Goldfish table: London mulligan (free first), turns, land drops, tapping,
       commander tax, zones, undo, AI turn advice.
 - [x] Per-user daily AI quota.
+
+### CL-28: Security fixes for the foundation
+
+**Status:** Done · **Priority:** High
+
+**Problem:** A security review of the foundation found three problems. The
+sign-in page's `next` parameter accepts `//evil.example`, which browsers
+treat as another site (open redirect). Server actions return raw error
+messages, which can expose SQL and internal details. And `adviseTurnAction`
+takes the game state from the client without validation, so one request
+could send megabytes of made-up text to the AI at the operator's cost.
+
+**Acceptance criteria:**
+- [x] A tested `safeRedirectPath()` in `src/lib/` that only allows same-site
+      paths (starts with a single `/`; rejects `//`, `/\`, schemes and
+      control characters), used for every post-auth redirect and OAuth
+      `callbackURL`.
+- [x] Server actions return only messages written for users: AI errors and a
+      new `UserError` class; anything else becomes "Something went wrong"
+      and is logged on the server.
+- [x] `adviseTurnAction` validates its input with zod: hand at most 30 names,
+      battlefield, graveyard and command zone at most 150 each, question at
+      most 500 characters, numbers within sane ranges; every card name must
+      be in the user's deck (tokens are added by CL-8).
+- [x] Every AI call rejects input over a size budget (default 60,000
+      characters of prompt text) before calling the API.
+- [x] A global daily cap on AI requests across all users
+      (`AI_GLOBAL_DAILY_LIMIT`, default 500), so many sign-ups can't run up
+      the bill. Users get a plain "AI is busy today" message.
+- [x] Tests for each of the above.

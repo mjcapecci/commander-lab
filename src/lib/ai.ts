@@ -2,12 +2,12 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { aiUsage, type DeckAnalysisAI } from "@/db/schema";
+import type { DeckAnalysisAI } from "@/db/schema";
 
+import { AiError, assertPromptWithinBudget, consumeQuota } from "./ai-limits";
 import type { DeckReport } from "./analysis";
 import type { DeckEntry } from "./deck-types";
 
@@ -16,26 +16,11 @@ const MODEL = "claude-opus-5-5";
 let client: Anthropic | undefined;
 const anthropic = () => (client ??= new Anthropic());
 
-export class AiError extends Error {}
+export { AiError };
 
-// ---------------------------------------------------------------------------
-// Quota: a simple per-user daily cap so a public deployment can't run up a bill.
-// ---------------------------------------------------------------------------
-
+/** Per-user and global daily caps; see `consumeQuota`. */
 export async function consumeAiQuota(userId: string) {
-  const limit = Number(process.env.AI_DAILY_LIMIT ?? 25);
-  const day = new Date().toISOString().slice(0, 10);
-  const [row] = await db
-    .insert(aiUsage)
-    .values({ userId, day, count: 1 })
-    .onConflictDoUpdate({
-      target: [aiUsage.userId, aiUsage.day],
-      set: { count: sql`${aiUsage.count} + 1` },
-    })
-    .returning({ count: aiUsage.count });
-  if (row.count > limit) {
-    throw new AiError(`Daily AI limit reached (${limit} requests). It resets at midnight UTC.`);
-  }
+  await consumeQuota(db, userId);
 }
 
 // ---------------------------------------------------------------------------
@@ -49,6 +34,7 @@ async function structured<T extends z.ZodType>(opts: {
   effort: "low" | "medium" | "high";
 }): Promise<z.infer<T>> {
   if (!process.env.ANTHROPIC_API_KEY) throw new AiError("AI features are not configured (missing ANTHROPIC_API_KEY).");
+  assertPromptWithinBudget({ system: opts.system, content: opts.content });
   try {
     const response = await anthropic().beta.messages.parse({
       model: MODEL,
