@@ -65,6 +65,11 @@ export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; pro
             autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
           />
         </div>
+        {mode === "sign-in" && (
+          <p className="text-sm">
+            <Link className="text-accent" href="/forgot-password">Forgot password?</Link>
+          </p>
+        )}
         {error && <p className="text-sm text-danger">{error}</p>}
         <button className="btn btn-primary w-full" disabled={pending}>
           {pending ? "…" : mode === "sign-in" ? "Sign in" : "Create account"}

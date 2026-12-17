@@ -24,7 +24,7 @@ reports these at the end of a run.
 | [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | Done | High |
 | [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | Done | High |
 | [CL-10](#cl-10-production-readiness) | Production readiness | Done | High |
-| [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | To do | Medium |
+| [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | Done | Medium |
 | [CL-12](#cl-12-account-settings) | Account settings | To do | Medium |
 | [CL-13](#cl-13-export-a-decklist) | Export a decklist | To do | Medium |
 | [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | To do | Medium |
@@ -234,28 +234,28 @@ reach its database.
 
 ## CL-11: Email verification and password reset
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** Email sign-ups are never verified, and there's no way to reset
 a forgotten password.
 
 **Acceptance criteria:**
-- [ ] `src/lib/email.ts` sends mail through Resend when `RESEND_API_KEY` and
+- [x] `src/lib/email.ts` sends mail through Resend when `RESEND_API_KEY` and
       `EMAIL_FROM` are set; otherwise it logs the message (with links) to the
       server console. Tests cover both.
-- [ ] "Forgot password?" on the sign-in page; reset by emailed link, with
+- [x] "Forgot password?" on the sign-in page; reset by emailed link, with
       `/reset-password` to choose a new password.
-- [ ] Verification email on sign-up; unverified accounts can sign in but see
+- [x] Verification email on sign-up; unverified accounts can sign in but see
       a banner with "Resend email". Verification is required to sign in only
       when `REQUIRE_EMAIL_VERIFICATION=true`.
-- [ ] "Forgot password" gives the same response whether or not the email
+- [x] "Forgot password" gives the same response whether or not the email
       has an account. Reset links expire within 1 hour and work once;
       resetting a password signs out all other sessions.
-- [ ] Links in emails always use `BETTER_AUTH_URL`, never the request's Host
+- [x] Links in emails always use `BETTER_AUTH_URL`, never the request's Host
       header.
-- [ ] AI features require a verified email once a mail provider is
+- [x] AI features require a verified email once a mail provider is
       configured, so throwaway sign-ups can't use the AI quota.
-- [ ] Emails are plain and short, in sentence case.
+- [x] Emails are plain and short, in sentence case.
 
 **Needs a person:** Create a Resend account and verify the sending domain.
 
@@ -550,6 +550,7 @@ third party.
 | CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #13 |
 | CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #14 |
 | CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #15 |
+| CL-11 | Email verification and password reset | 2026-12-17 | cl-11-email-verification / #16 |
 
 ### CL-0: Foundation
 
