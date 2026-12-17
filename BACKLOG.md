@@ -554,7 +554,7 @@ third party.
 | CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #17 |
 | CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #18 |
 | CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #19 |
-| CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #TBD |
+| CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #20 |
 
 ### CL-0: Foundation
 
