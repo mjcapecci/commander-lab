@@ -56,6 +56,18 @@ describe("resolveCardNames", () => {
     expect(res.notFound).toEqual([]);
   });
 
+  it("uses SCRYFALL_API_URL when set, and the public API otherwise", async () => {
+    const { calls } = mockScryfall(["Sol Ring"]);
+    await resolveCardNames(["Sol Ring"]);
+    expect(calls[0].url).toBe("https://api.scryfall.com/cards/collection");
+
+    vi.stubEnv("SCRYFALL_API_URL", "http://127.0.0.1:4010/");
+    const other = mockScryfall(["Mountain"]);
+    await resolveCardNames(["Mountain"]);
+    expect(other.calls[0].url).toBe("http://127.0.0.1:4010/cards/collection");
+    vi.unstubAllEnvs();
+  });
+
   it("falls back to fuzzy search for misspellings and reports the correction", async () => {
     mockScryfall(["Sol Ring"], { "Sol Rign": "Sol Ring" });
     const res = await resolveCardNames(["Sol Rign"]);

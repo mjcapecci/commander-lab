@@ -12,7 +12,8 @@
     "db:studio": "tsx scripts/with-db-lock.ts drizzle-kit studio",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
-    "db:serve": "tsx scripts/with-db-lock.ts pglite-server --db={dir} --port=5432 --max-connections=10"
+    "db:serve": "tsx scripts/with-db-lock.ts pglite-server --db={dir} --port=5432 --max-connections=10",
+    "e2e": "tsx scripts/e2e.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite-socket": "^0.3.3",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19",
