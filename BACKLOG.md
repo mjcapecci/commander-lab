@@ -26,7 +26,7 @@ reports these at the end of a run.
 | [CL-10](#cl-10-production-readiness) | Production readiness | Done | High |
 | [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | Done | Medium |
 | [CL-12](#cl-12-account-settings) | Account settings | Done | Medium |
-| [CL-13](#cl-13-export-a-decklist) | Export a decklist | To do | Medium |
+| [CL-13](#cl-13-export-a-decklist) | Export a decklist | Done | Medium |
 | [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | To do | Medium |
 | [CL-15](#cl-15-custom-card-roles) | Custom card roles | To do | Medium |
 | [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | To do | Medium |
@@ -282,18 +282,18 @@ account.
 
 ## CL-13: Export a decklist
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** Decks can come in but not go out, so changes made here can't
 be taken to Moxfield, Archidekt or MTGO.
 
 **Acceptance criteria:**
-- [ ] "Copy list" and "Download .txt" on the deck page.
-- [ ] Format: a `Commander` section, then `Deck`, one `<qty> <name>` line per
+- [x] "Copy list" and "Download .txt" on the deck page.
+- [x] Format: a `Commander` section, then `Deck`, one `<qty> <name>` line per
       card, names exactly as Scryfall has them (split cards as `A // B`).
-- [ ] An option for MTGO format (no section headers; commander last after a
+- [x] An option for MTGO format (no section headers; commander last after a
       blank line).
-- [ ] Round-trip test: export, then `parseDecklist`, gives the same cards,
+- [x] Round-trip test: export, then `parseDecklist`, gives the same cards,
       quantities and commanders.
 
 ## CL-14: Import from an Archidekt URL
@@ -552,6 +552,7 @@ third party.
 | CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #15 |
 | CL-11 | Email verification and password reset | 2026-12-17 | cl-11-email-verification / #16 |
 | CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #17 |
+| CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #TBD |
 
 ### CL-0: Foundation
 

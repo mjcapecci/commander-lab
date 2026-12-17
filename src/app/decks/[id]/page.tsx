@@ -13,6 +13,7 @@ import { requireUser } from "@/lib/session";
 import { AiPanel } from "./ai-panel";
 import { CardList } from "./card-list";
 import { DeckTitle, DeleteDeckButton } from "./deck-actions";
+import { ExportButtons } from "./export-buttons";
 
 export const metadata: Metadata = { title: "Deck" };
 
@@ -129,7 +130,13 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
       />
 
       <section className="card p-5">
-        <h2 className="title-section mb-4">Decklist</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="title-section">Decklist</h2>
+          <ExportButtons
+            deckName={deck.name}
+            cards={deck.entries.map((e) => ({ name: e.name, quantity: e.quantity, isCommander: e.isCommander }))}
+          />
+        </div>
         <CardList deckId={deck.id} entries={deck.entries} />
       </section>
     </div>
