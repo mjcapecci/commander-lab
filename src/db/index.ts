@@ -6,6 +6,8 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 
+import { getEnv } from "@/lib/env";
+
 import { lockPgliteDir } from "./pglite-lock";
 import * as schema from "./schema";
 
@@ -18,6 +20,7 @@ import * as schema from "./schema";
 export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 function createDb(): DB {
+  getEnv(); // fail early, naming every bad variable
   const url = process.env.DATABASE_URL;
   if (url) {
     return drizzleNeon({ client: new Pool({ connectionString: url }), schema }) as unknown as DB;

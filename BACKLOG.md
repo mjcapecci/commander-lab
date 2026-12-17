@@ -23,7 +23,7 @@ reports these at the end of a run.
 | [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | Done | High |
 | [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | Done | High |
 | [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | Done | High |
-| [CL-10](#cl-10-production-readiness) | Production readiness | To do | High |
+| [CL-10](#cl-10-production-readiness) | Production readiness | Done | High |
 | [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | To do | Medium |
 | [CL-12](#cl-12-account-settings) | Account settings | To do | Medium |
 | [CL-13](#cl-13-export-a-decklist) | Export a decklist | To do | Medium |
@@ -201,36 +201,36 @@ notice, Scryfall attribution, a privacy policy and terms of use.
 
 ## CL-10: Production readiness
 
-**Status:** To do · **Priority:** High
+**Status:** Done · **Priority:** High
 
 **Problem:** Missing or wrong configuration fails confusingly at runtime,
 there are no security headers, and nothing checks that a deployment can
 reach its database.
 
 **Acceptance criteria:**
-- [ ] Environment variables are validated with zod on first use, with an
+- [x] Environment variables are validated with zod on first use, with an
       error listing every missing or invalid variable by name (never its
       value). `ANTHROPIC_API_KEY` and OAuth credentials are optional;
       `BETTER_AUTH_SECRET` must be at least 32 characters in production.
-- [ ] A nonce-based Content-Security-Policy set in `src/proxy.ts`, following
+- [x] A nonce-based Content-Security-Policy set in `src/proxy.ts`, following
       `node_modules/next/dist/docs/app/guides/content-security-policy.md`:
       scripts only with the per-request nonce (`'strict-dynamic'`), images
       from `self`, `data:`, `cards.scryfall.io` and `svgs.scryfall.io`,
       `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`,
       `form-action 'self'` plus the OAuth providers. Nonces make every page
       dynamically rendered; that tradeoff is accepted.
-- [ ] Also `Strict-Transport-Security` (production only),
+- [x] Also `Strict-Transport-Security` (production only),
       `X-Content-Type-Options: nosniff`, `Referrer-Policy:
       strict-origin-when-cross-origin` and a `Permissions-Policy` that turns
       off camera, microphone and geolocation.
-- [ ] The app still works with the headers on: sign-in (including OAuth
+- [x] The app still works with the headers on: sign-in (including OAuth
       redirects), card images, server actions, the goldfish table. CL-4's
       e2e tests run with them.
-- [ ] `GET /api/health` returns 200 with `{ ok: true }` when the database
+- [x] `GET /api/health` returns 200 with `{ ok: true }` when the database
       answers, 503 otherwise, without exposing details.
-- [ ] README "Deploying" covers running migrations against Neon before or
+- [x] README "Deploying" covers running migrations against Neon before or
       during deploy.
-- [ ] `not-found.tsx` and `error.tsx` pages in the app's style.
+- [x] `not-found.tsx` and `error.tsx` pages in the app's style.
 
 ## CL-11: Email verification and password reset
 
@@ -549,6 +549,7 @@ third party.
 | CL-7 | Edit a deck in place | 2026-12-17 | cl-7-edit-deck / #12 |
 | CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #13 |
 | CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #14 |
+| CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #TBD |
 
 ### CL-0: Foundation
 

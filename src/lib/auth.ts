@@ -7,8 +7,11 @@ import { nextCookies } from "better-auth/next-js";
 import { db, schema } from "@/db";
 
 import { authRateLimitConfig } from "./auth-rate-limits";
+import { getEnv } from "./env";
 import { secureLinkedAccount } from "./account-security";
 import { enabledProviders, socialProviderConfigs } from "./oauth-providers";
+
+getEnv(); // fail with a readable message when configuration is missing or invalid
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {

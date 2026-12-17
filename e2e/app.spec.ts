@@ -103,7 +103,7 @@ test("import, commander, goldfish, privacy and delete", async ({ page, browser }
   await signUp(otherPage, "Intruder");
   // The 404 is streamed inside a Suspense boundary, so the HTTP status is already 200.
   await otherPage.goto(deckUrl);
-  await expect(otherPage.getByText("This page could not be found")).toBeVisible();
+  await expect(otherPage.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(otherPage.getByRole("heading", { name: "Goblin test" })).toHaveCount(0);
   await other.close();
 

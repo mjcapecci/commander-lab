@@ -74,7 +74,10 @@ Signing in with a provider links to an existing account with the same email only
 1. Create a Neon project and copy its pooled connection string.
 2. In Vercel, set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your production URL), `ANTHROPIC_API_KEY`, and optionally `AI_DAILY_LIMIT` and the OAuth client IDs/secrets.
 3. Set `NEXT_PUBLIC_OPERATOR_NAME` and `NEXT_PUBLIC_CONTACT_EMAIL`: the person running the site and where to reach them, shown on `/privacy` and `/terms`. They're read at build time, so redeploy after changing them.
-4. Run migrations against Neon: `DATABASE_URL=… npm run db:migrate` (or add it as a deploy step).
+4. Run migrations against Neon before the new version starts serving traffic, since a new build may expect new columns. Either run `DATABASE_URL=<neon connection string> npm run db:migrate` from your machine or CI before promoting the deploy, or make it a deploy step that runs before the build is promoted. Already applied migrations are skipped, so it's safe to re-run.
+5. Check the deployment: `GET /api/health` returns `{ "ok": true }` when the app can reach the database, and 503 otherwise. Point an uptime monitor at it.
+
+In production, `BETTER_AUTH_SECRET` must be at least 32 characters. The app validates its environment on first use and names every missing or invalid variable in the error (never the values). Security headers, including a nonce-based Content-Security-Policy, are set in `src/proxy.ts`; the nonce means every page is rendered per request.
 
 OAuth callback URLs are `https://<your-domain>/api/auth/callback/google` and `/api/auth/callback/discord`.
 
