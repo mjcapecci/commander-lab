@@ -553,7 +553,7 @@ third party.
 | CL-11 | Email verification and password reset | 2026-12-17 | cl-11-email-verification / #16 |
 | CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #17 |
 | CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #18 |
-| CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #TBD |
+| CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #19 |
 
 ### CL-0: Foundation
 
