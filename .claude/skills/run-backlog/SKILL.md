@@ -54,12 +54,13 @@ If it reports `BLOCKED`, log the reason, mark the item **blocked** and move on.
 
 ### 2. CI
 
-If the PR is still a draft, `SendMessage` the implementer to finish its step 9.
-Drafts report a skipped `check`, so first wait until `check` is no longer
-skipped: `gh pr checks <pr> --json name,state -q '.[] | select(.name=="check") | .state'`
-(poll every 15s, up to 2 minutes). Then wait with `gh pr checks <pr> --watch --fail-fast` (timeout 600000; run it
-again if it times out). If a check fails, get the log with
-`gh run view <run-id> --log-failed | tail -150`. If you have rounds left,
+Get the PR's head SHA (`gh pr view <pr> --json headRefOid,headRefName`) and
+find the CI run for that SHA:
+`gh run list --branch <branch> --json databaseId,headSha,status -q '.[] | select(.headSha=="<sha>")'`
+(poll every 15s, up to 2 minutes). Runs for older SHAs don't count. Wait
+with `gh run watch <run-id> --exit-status` (timeout 600000; run it again if
+it times out), then check the head SHA hasn't changed. If the run fails, get
+the log with `gh run view <run-id> --log-failed | tail -150`. If you have rounds left,
 `SendMessage` the same implementer with the failure; otherwise go to
 **Give up**.
 

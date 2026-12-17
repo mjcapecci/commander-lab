@@ -29,12 +29,12 @@ handoff note from the previous item.
    `BETTER_AUTH_SECRET=local npm run build`. All must pass.
 6. Commit (subject `<Title> (CL-<n>)`, body describing what changed for the
    user), then `git push -u origin cl-<n>-<slug>`.
-7. Open the PR as a draft, so CI doesn't run yet:
-   `gh pr create --draft --base dev --title "<Title> (CL-<n>)" --body-file <file>`.
+7. Open the PR (not as a draft):
+   `gh pr create --base dev --title "<Title> (CL-<n>)" --body-file <file>`.
    Use the PR body template below.
 8. Replace `#TBD` in `BACKLOG.md` with the PR number, then commit
-   (`Record PR number (CL-<n>)`) and push.
-9. Mark the PR ready, which starts CI once: `gh pr ready <n>`.
+   (`Record PR number (CL-<n>)`) and push. CI runs on the new head and
+   cancels the run from step 7.
 
 If a criterion is ambiguous or can't be met without changing scope, stop.
 Don't push. Report `BLOCKED` with what you need. Items that need real
