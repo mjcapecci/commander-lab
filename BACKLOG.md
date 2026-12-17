@@ -16,7 +16,7 @@ reports these at the end of a run.
 | [CL-29](#cl-29-hydration-warning-from-browser-extensions) | Hydration warning from browser extensions | Done | High |
 | [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | Done | High |
 | [CL-3](#cl-3-card-data-fixes) | Card data fixes | Done | High |
-| [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | To do | High |
+| [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | Done | High |
 | [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | To do | High |
 | [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | To do | High |
 | [CL-21](#cl-21-visual-refresh) | Visual refresh | To do | High |
@@ -42,33 +42,6 @@ reports these at the end of a run.
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
 
 ---
-
-## CL-4: End-to-end tests
-
-**Status:** To do · **Priority:** High · **Depends on:** CL-1
-
-**Problem:** Nothing tests the app the way a user uses it. Server actions,
-redirects, Suspense boundaries and client components are only checked by
-hand.
-
-**Acceptance criteria:**
-- [ ] Playwright (Chromium only) with `npm run e2e`, running against
-      `next build && next start` on an in-memory or temporary database.
-- [ ] Scryfall is never called: `scryfall.ts` reads its base URL from
-      `SCRYFALL_API_URL` (default `https://api.scryfall.com`), and the e2e run
-      points it at a small local fixture server with recorded responses for
-      the cards the tests use. The fixture server listens on 127.0.0.1 only,
-      and `SCRYFALL_API_URL` is read only on the server.
-- [ ] Tests: sign up; sign out; `/decks` redirects to sign-in when signed out;
-      import a pasted list (including a misspelled and an unknown card) and
-      land on the deck page with stats; mark a commander; start a goldfish
-      game, keep, play a land and go to the next turn; delete the deck; a
-      second user gets a 404 on the first user's deck URL.
-- [ ] AI features are not exercised (no API key in tests); the AI panel shows
-      its "not configured" error instead of crashing.
-
-**Needs a person:** Add `npx playwright install --with-deps chromium` and
-`npm run e2e` to `.github/workflows/ci.yml` once this merges.
 
 ## CL-5: Google and Discord sign-in
 
@@ -569,6 +542,7 @@ third party.
 | CL-2 | Close the local database lock gap | 2026-12-16 | cl-2-pglite-lock / #3 |
 | CL-3 | Card data fixes | 2026-12-16 | cl-3-card-data-fixes / #5 |
 | CL-29 | Hydration warning from browser extensions | 2026-12-16 | cl-29-hydration-warning / #6 |
+| CL-4 | End-to-end tests | 2026-12-17 | cl-4-e2e-tests / #TBD |
 
 ### CL-0: Foundation
 
@@ -710,3 +684,30 @@ problems.
 - [x] The PR's "Needs a person" section asks for a check in a browser with
       the extension enabled: open `/decks/new` in `npm run dev` and confirm
       the error is gone.
+
+### CL-4: End-to-end tests
+
+**Status:** Done · **Priority:** High · **Depends on:** CL-1
+
+**Problem:** Nothing tests the app the way a user uses it. Server actions,
+redirects, Suspense boundaries and client components are only checked by
+hand.
+
+**Acceptance criteria:**
+- [x] Playwright (Chromium only) with `npm run e2e`, running against
+      `next build && next start` on an in-memory or temporary database.
+- [x] Scryfall is never called: `scryfall.ts` reads its base URL from
+      `SCRYFALL_API_URL` (default `https://api.scryfall.com`), and the e2e run
+      points it at a small local fixture server with recorded responses for
+      the cards the tests use. The fixture server listens on 127.0.0.1 only,
+      and `SCRYFALL_API_URL` is read only on the server.
+- [x] Tests: sign up; sign out; `/decks` redirects to sign-in when signed out;
+      import a pasted list (including a misspelled and an unknown card) and
+      land on the deck page with stats; mark a commander; start a goldfish
+      game, keep, play a land and go to the next turn; delete the deck; a
+      second user gets a 404 on the first user's deck URL.
+- [x] AI features are not exercised (no API key in tests); the AI panel shows
+      its "not configured" error instead of crashing.
+
+**Needs a person:** Add `npx playwright install --with-deps chromium` and
+`npm run e2e` to `.github/workflows/ci.yml` once this merges.

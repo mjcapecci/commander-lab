@@ -13,7 +13,8 @@ const headers = () => ({
   Accept: "application/json",
   "Content-Type": "application/json",
 });
-const API = "https://api.scryfall.com";
+// Overridable (server-side only) so e2e runs can point at a local fixture server.
+const api = () => process.env.SCRYFALL_API_URL?.trim().replace(/\/+$/, "") || "https://api.scryfall.com";
 const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14; // refresh card data every two weeks
 
 type ScryfallImageUris = { normal?: string; art_crop?: string };
@@ -126,7 +127,7 @@ async function upsert(rows: (typeof card.$inferInsert)[]) {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function fetchCollection(names: string[]): Promise<{ found: ScryfallCard[]; notFound: string[] }> {
-  const res = await fetch(`${API}/cards/collection`, {
+  const res = await fetch(`${api()}/cards/collection`, {
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ identifiers: names.map((name) => ({ name })) }),
@@ -138,7 +139,7 @@ async function fetchCollection(names: string[]): Promise<{ found: ScryfallCard[]
 }
 
 async function fetchFuzzy(name: string): Promise<ScryfallCard | null> {
-  const res = await fetch(`${API}/cards/named?fuzzy=${encodeURIComponent(name)}`, {
+  const res = await fetch(`${api()}/cards/named?fuzzy=${encodeURIComponent(name)}`, {
     headers: headers(),
     cache: "no-store",
   });
