@@ -73,7 +73,8 @@ Signing in with a provider links to an existing account with the same email only
 
 1. Create a Neon project and copy its pooled connection string.
 2. In Vercel, set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your production URL), `ANTHROPIC_API_KEY`, and optionally `AI_DAILY_LIMIT` and the OAuth client IDs/secrets.
-3. Run migrations against Neon: `DATABASE_URL=… npm run db:migrate` (or add it as a deploy step).
+3. Set `NEXT_PUBLIC_OPERATOR_NAME` and `NEXT_PUBLIC_CONTACT_EMAIL`: the person running the site and where to reach them, shown on `/privacy` and `/terms`. They're read at build time, so redeploy after changing them.
+4. Run migrations against Neon: `DATABASE_URL=… npm run db:migrate` (or add it as a deploy step).
 
 OAuth callback URLs are `https://<your-domain>/api/auth/callback/google` and `/api/auth/callback/discord`.
 

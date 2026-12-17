@@ -22,7 +22,7 @@ reports these at the end of a run.
 | [CL-21](#cl-21-visual-refresh) | Visual refresh | Done | High |
 | [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | Done | High |
 | [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | Done | High |
-| [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | To do | High |
+| [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | In progress | High |
 | [CL-10](#cl-10-production-readiness) | Production readiness | To do | High |
 | [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | To do | Medium |
 | [CL-12](#cl-12-account-settings) | Account settings | To do | Medium |
@@ -176,25 +176,25 @@ be practiced.
 
 ## CL-9: Legal pages and attribution
 
-**Status:** To do · **Priority:** High
+**Status:** In progress · **Priority:** High
 
 **Problem:** Publishing needs the Wizards of the Coast Fan Content Policy
 notice, Scryfall attribution, a privacy policy and terms of use.
 
 **Acceptance criteria:**
-- [ ] A site footer on every page with the Fan Content Policy statement
+- [x] A site footer on every page with the Fan Content Policy statement
       ("Commander Lab is unofficial Fan Content permitted under the Fan
       Content Policy. Not approved/endorsed by Wizards. Portions of the
       materials used are property of Wizards of the Coast. ©Wizards of the
       Coast LLC.") and "Card data and images from Scryfall".
-- [ ] `/privacy`: what is stored (account email and name, decks, AI usage
+- [x] `/privacy`: what is stored (account email and name, decks, AI usage
       counts), that decklists and uploaded images are sent to Anthropic for
       AI features, that uploaded images aren't stored, and how to delete an
       account (until CL-12, by contacting the operator).
-- [ ] `/privacy` also says the app uses only essential cookies (the session
+- [x] `/privacy` also says the app uses only essential cookies (the session
       cookie) and no analytics or ad trackers.
-- [ ] `/terms`: plain-language terms of use.
-- [ ] The operator's name and contact address come from `NEXT_PUBLIC_OPERATOR_NAME`
+- [x] `/terms`: plain-language terms of use.
+- [x] The operator's name and contact address come from `NEXT_PUBLIC_OPERATOR_NAME`
       and `NEXT_PUBLIC_CONTACT_EMAIL`.
 
 **Needs a person:** Review the privacy and terms wording before launch.
