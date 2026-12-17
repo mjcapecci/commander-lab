@@ -635,7 +635,7 @@ third party.
 | ID | Title | Completed | Branch / PR |
 | --- | --- | --- | --- |
 | CL-0 | Foundation | 2026-12-13 | initial commit |
-| CL-28 | Security fixes for the foundation | 2026-12-16 | cl-28-security-fixes / #TBD |
+| CL-28 | Security fixes for the foundation | 2026-12-16 | cl-28-security-fixes / #1 |
 
 ### CL-0: Foundation
 
