@@ -188,6 +188,12 @@ export const aiUsage = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
 );
 
+// Global daily counter across all users, so many sign-ups can't run up the bill.
+export const aiGlobalUsage = pgTable("ai_global_usage", {
+  day: text("day").primaryKey(), // YYYY-MM-DD (UTC)
+  count: integer("count").notNull().default(0),
+});
+
 export const deckRelations = relations(deck, ({ many, one }) => ({
   cards: many(deckCard),
   owner: one(user, { fields: [deck.userId], references: [user.id] }),

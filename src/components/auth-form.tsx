@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 type Provider = "google" | "discord";
 const PROVIDER_LABEL: Record<Provider, string> = { google: "Google", discord: "Discord" };
@@ -12,7 +13,7 @@ const PROVIDER_LABEL: Record<Provider, string> = { google: "Google", discord: "D
 export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; providers: readonly Provider[] }) {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next")?.startsWith("/") ? params.get("next")! : "/decks";
+  const next = safeRedirectPath(params.get("next"));
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 

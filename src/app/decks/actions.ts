@@ -4,10 +4,12 @@ import { refresh } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
-import { AiError, adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
+import { adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
+import { AdviceRequestSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
 import { analyzeDeck } from "@/lib/analysis";
 import { formatDecklist } from "@/lib/decklist/parse";
 import * as decks from "@/lib/decks";
+import { toUserMessage, UserError } from "@/lib/errors";
 import { requireUser } from "@/lib/session";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -17,9 +19,7 @@ async function attempt<T>(fn: () => Promise<T>): Promise<Result<T>> {
     return { ok: true, data: await fn() };
   } catch (err) {
     unstable_rethrow(err);
-    if (err instanceof AiError) return { ok: false, error: err.message };
-    console.error(err);
-    return { ok: false, error: err instanceof Error ? err.message : "Something went wrong." };
+    return { ok: false, error: toUserMessage(err) };
   }
 }
 
@@ -94,7 +94,7 @@ export async function analyzeDeckAction(deckId: string) {
   const user = await requireUser();
   return attempt(async () => {
     const deck = await decks.getDeck(user.id, deckId);
-    if (!deck) throw new Error("Deck not found.");
+    if (!deck) throw new UserError("Deck not found.");
     await consumeAiQuota(user.id);
     const analysis = await analyzeDeckWithAI(deck.entries, analyzeDeck(deck.entries));
     await decks.saveAiAnalysis(user.id, deckId, analysis);
@@ -103,14 +103,15 @@ export async function analyzeDeckAction(deckId: string) {
   });
 }
 
-export type AdviceRequest = Omit<Parameters<typeof adviseTurn>[0], "entries">;
-
 export async function adviseTurnAction(deckId: string, state: AdviceRequest): Promise<Result<TurnAdvice>> {
   const user = await requireUser();
+  const parsed = AdviceRequestSchema.safeParse(state);
+  if (!parsed.success || typeof deckId !== "string") return { ok: false, error: "That game state couldn't be read." };
   return attempt(async () => {
     const deck = await decks.getDeck(user.id, deckId);
-    if (!deck) throw new Error("Deck not found.");
+    if (!deck) throw new UserError("Deck not found.");
+    assertNamesInDeck(parsed.data, deck.entries.map((e) => e.name));
     await consumeAiQuota(user.id);
-    return adviseTurn({ ...state, question: state.question?.slice(0, 500), entries: deck.entries });
+    return adviseTurn({ ...parsed.data, entries: deck.entries });
   });
 }
