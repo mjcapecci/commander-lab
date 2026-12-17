@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { GoldfishSkeleton } from "@/components/skeletons";
 import { getDeck } from "@/lib/decks";
 import { requireUser } from "@/lib/session";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Goldfish" };
 
 export default function GoldfishPage({ params }: PageProps<"/decks/[id]/goldfish">) {
   return (
-    <Suspense fallback={<div className="p-8 text-muted">Shuffling…</div>}>
+    <Suspense fallback={<GoldfishSkeleton />}>
       <Table params={params} />
     </Suspense>
   );

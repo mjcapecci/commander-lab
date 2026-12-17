@@ -19,7 +19,7 @@ reports these at the end of a run.
 | [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | Done | High |
 | [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | Done | High |
 | [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | Done | High |
-| [CL-21](#cl-21-visual-refresh) | Visual refresh | To do | High |
+| [CL-21](#cl-21-visual-refresh) | Visual refresh | Done | High |
 | [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | To do | High |
 | [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | To do | High |
 | [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | To do | High |
@@ -99,19 +99,19 @@ vars, and try both sign-ins locally.
 
 ## CL-21: Visual refresh
 
-**Status:** To do · **Priority:** High
+**Status:** Done · **Priority:** High
 
 **Problem:** The UI is functional but plain: text-only mana symbols,
 system-only dark mode, bare loading states and little hierarchy. It comes
 before the feature items so new UI is built in the final style.
 
 **Acceptance criteria:**
-- [ ] Apply the direction below consistently across the landing, auth, decks,
+- [x] Apply the direction below consistently across the landing, auth, decks,
       deck and goldfish pages, in light and dark mode.
-- [ ] Real mana symbols from Scryfall's symbology SVGs, with text alternatives.
-- [ ] A light/dark/system theme toggle in the header, remembered per browser,
+- [x] Real mana symbols from Scryfall's symbology SVGs, with text alternatives.
+- [x] A light/dark/system theme toggle in the header, remembered per browser,
       with no flash of the wrong theme on load.
-- [ ] Loading skeletons for every Suspense fallback.
+- [x] Loading skeletons for every Suspense fallback.
 
 **Direction — "table felt":**
 - **Surfaces:** pages on a neutral background, content on raised cards; the
@@ -545,6 +545,7 @@ third party.
 | CL-4 | End-to-end tests | 2026-12-17 | cl-4-e2e-tests / #8 |
 | CL-5 | Google and Discord sign-in | 2026-12-17 | cl-5-oauth-sign-in / #9 |
 | CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #10 |
+| CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #TBD |
 
 ### CL-0: Foundation
 

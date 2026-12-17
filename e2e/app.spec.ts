@@ -114,3 +114,15 @@ test("import, commander, goldfish, privacy and delete", async ({ page, browser }
   await expect(page).toHaveURL(/\/decks$/);
   await expect(page.getByText("No decks yet.")).toBeVisible();
 });
+
+test("theme toggle is remembered and applied before paint", async ({ page }) => {
+  await page.goto("/");
+  const html = page.locator("html");
+  await page.getByRole("button", { name: /^Theme: System/ }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: /^Theme: Light/ }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: /^Theme: Dark/ })).toBeVisible();
+});

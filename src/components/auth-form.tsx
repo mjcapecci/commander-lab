@@ -41,7 +41,7 @@ export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; pro
 
   return (
     <div className="mx-auto mt-16 w-full max-w-sm px-4">
-      <h1 className="mb-6 text-2xl font-semibold">{mode === "sign-in" ? "Sign in" : "Create an account"}</h1>
+      <h1 className="title-page mb-6">{mode === "sign-in" ? "Sign in" : "Create an account"}</h1>
       <form action={onSubmit} className="card space-y-4 p-5">
         {mode === "sign-up" && (
           <div>
