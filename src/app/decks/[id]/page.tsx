@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { ColorBalanceChart, ManaCurveChart, OpeningHandChart } from "@/components/charts";
 import { ColorIdentity } from "@/components/mana";
+import { DeckPageSkeleton } from "@/components/skeletons";
 import { analyzeDeck, LAND_TARGET, ROLE_LABELS, ROLE_TARGETS } from "@/lib/analysis";
 import { getDeck } from "@/lib/decks";
 import { requireUser } from "@/lib/session";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Deck" };
 
 export default function DeckPage({ params }: PageProps<"/decks/[id]">) {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8 text-muted">Loading deck…</div>}>
+    <Suspense fallback={<DeckPageSkeleton />}>
       <DeckView params={params} />
     </Suspense>
   );
@@ -26,7 +27,7 @@ export default function DeckPage({ params }: PageProps<"/decks/[id]">) {
 function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
     <div className="card p-4">
-      <div className="text-xs text-muted">{label}</div>
+      <div className="caption">{label}</div>
       <div className="mt-1 text-2xl font-semibold tabular-nums">{value}</div>
       {hint && <div className="mt-0.5 text-xs text-faint">{hint}</div>}
     </div>
@@ -46,7 +47,7 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <DeckTitle deckId={deck.id} name={deck.name} />
-          <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+          <p className="mt-1 flex items-center gap-2 text-muted">
             <ColorIdentity colors={report.colorIdentity} />
             {report.commanders.join(" & ") || "No commander set"}
             {report.totalPriceUsd > 0 && <span className="text-faint">· ~${Math.round(report.totalPriceUsd)}</span>}
@@ -97,7 +98,7 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
       </div>
 
       <section className="card p-5">
-        <h2 className="mb-1 font-medium">Deck roles</h2>
+        <h2 className="title-section mb-1">Deck roles</h2>
         <p className="mb-4 text-xs text-muted">Detected from card text. Heuristic, so use it as a checklist rather than gospel.</p>
         <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           {report.roles.map((r) => {
@@ -127,7 +128,7 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
       />
 
       <section className="card p-5">
-        <h2 className="mb-4 font-medium">Decklist</h2>
+        <h2 className="title-section mb-4">Decklist</h2>
         <CardList deckId={deck.id} entries={deck.entries} />
       </section>
     </div>

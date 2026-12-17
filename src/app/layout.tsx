@@ -3,7 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { HeaderUserSkeleton } from "@/components/skeletons";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -24,13 +27,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
-        <header className="border-b border-border bg-surface">
+        <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
             <Link href="/" className="font-semibold tracking-tight">
               Commander Lab
             </Link>
-            <nav className="flex gap-4 text-sm text-muted">
+            <nav className="flex gap-4 text-muted">
               <Link href="/decks" className="hover:text-foreground">
                 My decks
               </Link>
@@ -38,8 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Import
               </Link>
             </nav>
-            <div className="ml-auto">
-              <Suspense fallback={<div className="h-8 w-20" />}>
+            <div className="ml-auto flex items-center gap-3">
+              <ThemeToggle />
+              <Suspense fallback={<HeaderUserSkeleton />}>
                 <UserMenu />
               </Suspense>
             </div>

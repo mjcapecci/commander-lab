@@ -164,7 +164,7 @@ export function ImportForm() {
 
       <aside className="space-y-4">
         <div className="card p-4 text-sm">
-          <h2 className="font-medium">Preview</h2>
+          <h2 className="title-section">Preview</h2>
           <dl className="mt-3 space-y-2">
             <div className="flex justify-between">
               <dt className="text-muted">Cards</dt>

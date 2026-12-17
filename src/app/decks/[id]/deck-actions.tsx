@@ -9,7 +9,7 @@ export function DeckTitle({ deckId, name }: { deckId: string; name: string }) {
   const [, start] = useTransition();
   if (!editing) {
     return (
-      <h1 className="group flex items-center gap-2 text-2xl font-semibold">
+      <h1 className="title-page group flex items-center gap-2">
         {name}
         <button className="text-xs font-normal text-faint opacity-0 group-hover:opacity-100 hover:text-foreground" onClick={() => setEditing(true)}>
           Rename
@@ -24,7 +24,7 @@ export function DeckTitle({ deckId, name }: { deckId: string; name: string }) {
         start(() => renameDeckAction(deckId, String(form.get("name"))));
       }}
     >
-      <input name="name" defaultValue={name} autoFocus className="input text-xl font-semibold" onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
+      <input name="name" defaultValue={name} autoFocus className="input text-2xl font-semibold" onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
     </form>
   );
 }

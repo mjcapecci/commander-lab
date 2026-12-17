@@ -121,7 +121,7 @@ function ZoneModal({ zone, topN, ctx, onClose }: { zone: Zone; topN?: number; ct
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-medium">
+          <h2 className="title-section">
             {title} <span className="text-muted">({cards.length})</span>
           </h2>
           <div className="flex gap-2">
@@ -181,7 +181,7 @@ function Coach({ deckId, state }: { deckId: string; state: GameState }) {
   return (
     <div className="card p-3 text-sm">
       <div className="flex items-center justify-between">
-        <h3 className="font-medium">AI coach</h3>
+        <h3 className="title-section">AI coach</h3>
         <button className="btn btn-sm btn-primary" disabled={pending} onClick={ask}>
           {pending ? "Thinking…" : state.phase === "playing" ? "What should I do?" : "Keep or mull?"}
         </button>
@@ -246,7 +246,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
   if (!state) {
     return (
       <div className="card mx-auto mt-10 max-w-md p-6">
-        <h1 className="text-xl font-semibold">Goldfish: {deckName}</h1>
+        <h1 className="title-page">Goldfish: {deckName}</h1>
         <p className="mt-2 text-sm text-muted">
           Play your deck solo to learn its draws and sequencing. You move the cards; the table tracks turns, land drops, mulligans and commander tax.
         </p>
