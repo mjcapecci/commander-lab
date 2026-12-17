@@ -547,7 +547,7 @@ third party.
 | CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #10 |
 | CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #11 |
 | CL-7 | Edit a deck in place | 2026-12-17 | cl-7-edit-deck / #12 |
-| CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #TBD |
+| CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #13 |
 
 ### CL-0: Foundation
 
