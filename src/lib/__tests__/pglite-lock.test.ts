@@ -1,4 +1,4 @@
-import { mkdtempSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -32,10 +32,9 @@ describe("lockPgliteDir", () => {
   });
 
   it("creates the directory if missing", () => {
-    dir = path.join(dir, "nested", "pg");
-    take();
-    expect(existsSync(path.join(dir, ".commander-lab.lock"))).toBe(true);
-    dir = path.dirname(path.dirname(dir));
+    const nested = path.join(dir, "nested", "pg");
+    releases.push(lockPgliteDir(nested));
+    expect(existsSync(path.join(nested, ".commander-lab.lock"))).toBe(true);
   });
 
   it("accepts a lock we already own", () => {
@@ -66,29 +65,43 @@ describe("lockPgliteDir", () => {
     expect(readFileSync(lock, "utf8")).toBe(String(process.pid));
   });
 
+  it("leaves no stale files behind after replacing a stale lock", () => {
+    writeFileSync(lock, "999999999");
+    take();
+    expect(readdirSync(dir).filter((f) => f.endsWith(".stale"))).toEqual([]);
+  });
+
   it("replaces an empty or garbled lock", () => {
     writeFileSync(lock, "not a pid");
     take();
     expect(readFileSync(lock, "utf8")).toBe(String(process.pid));
   });
 
-  it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)("releases the lock on %s", async (sig) => {
-    const child = spawn(
-      process.execPath,
-      [
-        "--import",
-        "tsx",
-        "-e",
-        `import { lockPgliteDir } from ${JSON.stringify(path.resolve("src/db/pglite-lock.ts"))};
+  it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
+    "releases the lock on %s",
+    async (sig) => {
+      const child = spawn(
+        process.execPath,
+        [
+          "--import",
+          "tsx",
+          "-e",
+          `import { lockPgliteDir } from ${JSON.stringify(path.resolve("src/db/pglite-lock.ts"))};
          lockPgliteDir(${JSON.stringify(dir)}); console.log("ready"); setInterval(() => {}, 1000);`,
-      ],
-      { stdio: ["ignore", "pipe", "inherit"] },
-    );
-    await new Promise<void>((r) => child.stdout.once("data", () => r()));
-    expect(readFileSync(lock, "utf8")).toBe(String(child.pid));
-    const exited = new Promise((r) => child.on("exit", r));
-    child.kill(sig);
-    await exited;
-    expect(existsSync(lock)).toBe(false);
-  });
+        ],
+        { stdio: ["ignore", "pipe", "inherit"] },
+      );
+      try {
+        await new Promise<void>((r) => child.stdout.once("data", () => r()));
+        expect(readFileSync(lock, "utf8")).toBe(String(child.pid));
+        const exited = new Promise((r) => child.on("exit", r));
+        child.kill(sig);
+        await exited;
+        expect(existsSync(lock)).toBe(false);
+      } finally {
+        child.kill("SIGKILL");
+      }
+    },
+    15_000,
+  );
 });

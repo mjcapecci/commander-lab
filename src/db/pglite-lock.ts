@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
@@ -30,9 +30,31 @@ export function lockPgliteDir(dir: string) {
         `Local database ${dir} is in use by another process (pid ${pid}). Stop it first (e.g. the dev server), then retry.`,
       );
     }
-    // Stale (dead owner, or empty/garbled file): clear it and try again.
+    // Stale (dead owner, or empty/garbled file). Don't just delete it: another
+    // process may have replaced it with a live lock since we read it. Move it
+    // aside atomically, check what we actually moved, and only then discard it.
     if (attempt >= 5) throw new Error(`Could not take the lock on local database ${dir}.`);
-    rmSync(lock, { force: true });
+    const aside = `${lock}.${process.pid}.${attempt}.stale`;
+    try {
+      renameSync(lock, aside);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") continue; // already gone
+      throw err;
+    }
+    const moved = readPid(aside);
+    if (moved === pid) {
+      rmSync(aside, { force: true });
+      continue;
+    }
+    // We raced and moved someone else's lock. Put it back (link fails if the
+    // path was taken again, in which case that newer lock stands) and back off.
+    try {
+      linkSync(aside, lock);
+    } catch {}
+    rmSync(aside, { force: true });
+    throw new Error(
+      `Local database ${dir} is in use by another process (pid ${moved || "unknown"}). Stop it first (e.g. the dev server), then retry.`,
+    );
   }
   return holdLock(lock, true);
 }
@@ -66,7 +88,7 @@ function holdLock(lock: string, owned: boolean) {
 
 function readPid(lock: string) {
   try {
-    return Number(readFileSync(lock, "utf8"));
+    return Number(readFileSync(lock, "utf8")) || 0;
   } catch {
     return 0;
   }
