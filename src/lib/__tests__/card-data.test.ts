@@ -21,6 +21,7 @@ describe("costManaValue", () => {
     expect(costManaValue("{X}{R}")).toBe(1);
     expect(costManaValue("{2/W}{2/W}")).toBe(4);
     expect(costManaValue("{W/U}{B/P}")).toBe(2);
+    expect(costManaValue("{S}{C}")).toBe(2);
   });
 });
 

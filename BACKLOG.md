@@ -667,3 +667,22 @@ Later items depend on this harness.
       its commander changed.
 - [x] `consumeAiQuota` allows exactly `AI_DAILY_LIMIT` calls per user per UTC
       day, then throws `AiError`.
+
+### CL-3: Card data fixes
+
+**Status:** Done · **Priority:** High
+
+**Problem:** A few card-data details are wrong or rough. Split cards like
+Fire // Ice count at their combined mana value (4) on the curve, though
+you'd cast either half for 2. MDFCs with a land back count as spells only in
+the opening-hand math. And the Scryfall User-Agent names a placeholder URL.
+
+**Acceptance criteria:**
+- [x] Cards with Scryfall `layout` `split` (which includes aftermath cards)
+      are placed on the curve at the lower of their halves' mana values; the
+      card list still shows both costs.
+- [x] The opening-hand land odds count MDFCs with a land back face as lands
+      (the "Lands" stat still shows them as "+N MDFC").
+- [x] The Scryfall User-Agent comes from `SCRYFALL_USER_AGENT` (documented in
+      `.env.example`), defaulting to `CommanderLab/<package version>`.
+- [x] Tests for each of the above.
