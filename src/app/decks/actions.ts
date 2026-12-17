@@ -8,7 +8,7 @@ import { db } from "@/db";
 import { adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
 import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
 import { analyzeDeck } from "@/lib/analysis";
-import { importFromLink } from "@/lib/decklist/archidekt";
+import { importFromLink, parseDeckLink } from "@/lib/decklist/archidekt";
 import { formatDecklist } from "@/lib/decklist/parse";
 import * as decks from "@/lib/decks";
 import { aiBlockedUntilVerified } from "@/lib/email";
@@ -56,7 +56,8 @@ export async function importFromLinkAction(input: z.infer<typeof LinkInput>) {
   const parsed = LinkInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Paste an Archidekt deck link." } as const;
   return attempt(async () => {
-    await consumeImportQuota(db, user.id);
+    // Only count requests that will actually reach Archidekt.
+    if (parseDeckLink(parsed.data.url)?.site === "archidekt") await consumeImportQuota(db, user.id);
     return importFromLink(parsed.data.url);
   });
 }

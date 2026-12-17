@@ -32,17 +32,18 @@ export function parseDeckLink(input: string): DeckLink {
   return m ? { site: "archidekt", id: Number(m[1]) } : null;
 }
 
+/** The live API returns null for empty lists (e.g. uncategorized cards), so treat null as empty. */
+const list = <T extends z.ZodType>(item: T, max: number) =>
+  z.array(item).max(max).nullish().transform((v) => v ?? []);
+
 const ResponseSchema = z.object({
   name: z.string().max(500).nullish(),
-  categories: z
-    .array(z.object({ name: z.string().max(200), includedInDeck: z.boolean().optional() }))
-    .max(500)
-    .default([]),
+  categories: list(z.object({ name: z.string().max(200), includedInDeck: z.boolean().nullish() }), 500),
   cards: z
     .array(
       z.object({
         quantity: z.number().int().min(1).max(999),
-        categories: z.array(z.string().max(200)).max(50).default([]),
+        categories: list(z.string().max(200), 50),
         card: z.object({ oracleCard: z.object({ name: z.string().min(1).max(300) }) }),
       }),
     )

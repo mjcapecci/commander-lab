@@ -1,23 +1,1983 @@
 {
-  "id": 1234567,
-  "name": "Goblin Rush",
-  "deckFormat": 3,
-  "categories": [
-    { "name": "Commander", "includedInDeck": true, "includedInPrice": true, "isPremier": false },
-    { "name": "Ramp", "includedInDeck": true, "includedInPrice": true, "isPremier": false },
-    { "name": "Land", "includedInDeck": true, "includedInPrice": true, "isPremier": false },
-    { "name": "Maybeboard", "includedInDeck": false, "includedInPrice": false, "isPremier": false },
-    { "name": "Sideboard", "includedInDeck": false, "includedInPrice": false, "isPremier": false },
-    { "name": "Ideas", "includedInDeck": false, "includedInPrice": true, "isPremier": false }
-  ],
-  "cards": [
-    { "quantity": 1, "categories": ["Commander"], "card": { "oracleCard": { "name": "Krenko, Mob Boss" } } },
-    { "quantity": 1, "categories": ["Ramp"], "card": { "oracleCard": { "name": "Sol Ring" } } },
-    { "quantity": 1, "categories": ["Ramp"], "card": { "oracleCard": { "name": "Fire // Ice" } } },
-    { "quantity": 30, "categories": ["Land"], "card": { "oracleCard": { "name": "Mountain" } } },
-    { "quantity": 1, "categories": ["Maybeboard"], "card": { "oracleCard": { "name": "Mana Crypt" } } },
-    { "quantity": 2, "categories": ["Sideboard"], "card": { "oracleCard": { "name": "Pyroblast" } } },
-    { "quantity": 1, "categories": ["Ideas"], "card": { "oracleCard": { "name": "Goblin Chieftain" } } },
-    { "quantity": 1, "categories": [], "card": { "oracleCard": { "name": "Goblin Matron" } } }
-  ]
+ "id": 1,
+ "name": "Fun With Fungus",
+ "createdAt": "2017-12-12T18:06:32.147000Z",
+ "updatedAt": "2018-03-12T05:12:58Z",
+ "deckFormat": 3,
+ "edhBracket": null,
+ "game": null,
+ "viewCount": 32047,
+ "featured": "https://storage.googleapis.com/archidekt-card-images/tsp/92b0be6d-9183-4938-b7a1-ae7f04ba78a0_art_crop.jpg",
+ "customFeatured": "",
+ "hasPrimer": false,
+ "private": false,
+ "unlisted": false,
+ "theorycrafted": false,
+ "bookmarked": false,
+ "categories": [
+  {
+   "id": 4377726,
+   "name": "Commander",
+   "isPremier": true,
+   "includedInDeck": true,
+   "includedInPrice": true
+  }
+ ],
+ "deckTags": [],
+ "playgroupDeckUrl": null,
+ "cards": [
+  {
+   "id": 63634,
+   "categories": [
+    "Commander"
+   ],
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.933000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 56946,
+    "artist": "Kev Walker",
+    "tcgProductId": 14396,
+    "ckFoilId": 121703,
+    "ckNormalId": 121413,
+    "cmEd": "time spiral",
+    "scgSku": "SGL-MTG-TSP-227-ENN",
+    "scgFoilSku": "SGL-MTG-TSP-227-ENF",
+    "cardTraderSku": "22910",
+    "collectorNumber": "227",
+    "multiverseid": 116737,
+    "mtgoFoilId": 25756,
+    "mtgoNormalId": 25755,
+    "uid": "92b0be6d-9183-4938-b7a1-ae7f04ba78a0",
+    "displayName": null,
+    "releasedAt": "2006-10-06",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "tsp",
+     "editionname": "Time Spiral",
+     "editiondate": "2006-10-06",
+     "editiontype": "expansion",
+     "mtgoCode": "tsp"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783943205",
+    "oracleCard": {
+     "id": 16901,
+     "cmc": 2,
+     "colorIdentity": [
+      "Black",
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 14805,
+     "layout": "normal",
+     "uid": "c673b7b0-c1e7-4bcd-8fe0-66d83f22ecb9",
+     "manaCost": "{G}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Thelon of Havenwood",
+     "power": "2",
+     "salt": 0.12,
+     "subTypes": [
+      "Elf",
+      "Druid"
+     ],
+     "keywords": [],
+     "oTags": [
+      "activated ability",
+      "graveyard fuel-creature",
+      "hate-graveyard",
+      "noncreature typal",
+      "offcolor ability",
+      "typal-fungus"
+     ],
+     "inheritedTags": [
+      "graveyard fuel",
+      "hate",
+      "typal",
+      "typal-creature"
+     ],
+     "tokens": [],
+     "toughness": "2",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Proliferate",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "rare",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63620,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Foil",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.152000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 38618,
+    "artist": "Volkan Ba\u01f5a",
+    "tcgProductId": 122771,
+    "ckFoilId": 208867,
+    "ckNormalId": 0,
+    "cmEd": "",
+    "scgSku": null,
+    "scgFoilSku": "SGL-MTG-MPS2-16-ENF",
+    "cardTraderSku": "6828",
+    "collectorNumber": "16",
+    "multiverseid": 420603,
+    "mtgoFoilId": 62150,
+    "mtgoNormalId": 62149,
+    "uid": "480c2b30-c2c2-4b8b-ae0f-9f03732f92a1",
+    "displayName": null,
+    "releasedAt": "2016-09-30",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "mps",
+     "editionname": "Kaladesh Inventions",
+     "editiondate": "2016-09-30",
+     "editiontype": "masterpiece",
+     "mtgoCode": "ms2"
+    },
+    "games": [],
+    "options": [
+     "Foil"
+    ],
+    "scryfallImageHash": "1783937250",
+    "oracleCard": {
+     "id": 9904,
+     "cmc": 0,
+     "colorIdentity": [],
+     "colors": [],
+     "edhrecRank": null,
+     "layout": "normal",
+     "uid": "2c63e4e1-89d2-4bc6-a232-94e75c4b1c8a",
+     "manaCost": "{0}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": 2
+     },
+     "name": "Mana Crypt",
+     "power": "",
+     "salt": null,
+     "subTypes": [],
+     "keywords": [],
+     "oTags": [
+      "activated ability",
+      "adds multiple mana",
+      "burn-you",
+      "coin flip",
+      "drawback",
+      "mana rock",
+      "manaless value",
+      "triggered ability"
+     ],
+     "inheritedTags": [
+      "mana producer",
+      "ramp"
+     ],
+     "tokens": [],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": 5,
+     "isPDHCommander": false,
+     "defaultCategory": "Ramp",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [
+      "17151"
+     ],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "special",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63621,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.208000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 50130,
+    "artist": "Jaime Jones",
+    "tcgProductId": 39044,
+    "ckFoilId": 137227,
+    "ckNormalId": 137060,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-MBS-56-ENN",
+    "scgFoilSku": "SGL-MTG-MBS-56-ENF",
+    "cardTraderSku": "17560",
+    "collectorNumber": "56",
+    "multiverseid": 221557,
+    "mtgoFoilId": 39578,
+    "mtgoNormalId": 39577,
+    "uid": "de42a771-4f5c-4295-b070-8cb857a0279e",
+    "displayName": null,
+    "releasedAt": "2011-02-04",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "mbs",
+     "editionname": "Mirrodin Besieged",
+     "editiondate": "2011-02-04",
+     "editiontype": "expansion",
+     "mtgoCode": "mbs"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783941382",
+    "oracleCard": {
+     "id": 15769,
+     "cmc": 5,
+     "colorIdentity": [
+      "Black"
+     ],
+     "colors": [
+      "Black"
+     ],
+     "edhrecRank": 11966,
+     "layout": "normal",
+     "uid": "142af8f1-6d6b-4043-8cc4-6632481972c1",
+     "manaCost": "{4}{B}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Spread the Sickness",
+     "power": "",
+     "salt": 0.18,
+     "subTypes": [],
+     "keywords": [
+      "Proliferate"
+     ],
+     "oTags": [
+      "alliteration",
+      "removal-creature",
+      "removal-destroy",
+      "single target instant/sorcery",
+      "spot removal"
+     ],
+     "inheritedTags": [
+      "card names",
+      "removal"
+     ],
+     "tokens": [],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Removal",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "common",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63622,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.269000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 50161,
+    "artist": "Whit Brachna",
+    "tcgProductId": 39112,
+    "ckFoilId": 137295,
+    "ckNormalId": 137142,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-MBS-87-ENN",
+    "scgFoilSku": "SGL-MTG-MBS-87-ENF",
+    "cardTraderSku": "17529",
+    "collectorNumber": "87",
+    "multiverseid": 213752,
+    "mtgoFoilId": 39362,
+    "mtgoNormalId": 39361,
+    "uid": "52341830-8cea-421f-b901-9229004f2d45",
+    "displayName": null,
+    "releasedAt": "2011-02-04",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "mbs",
+     "editionname": "Mirrodin Besieged",
+     "editiondate": "2011-02-04",
+     "editiontype": "expansion",
+     "mtgoCode": "mbs"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783941374",
+    "oracleCard": {
+     "id": 12239,
+     "cmc": 5,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 14062,
+     "layout": "normal",
+     "uid": "22252186-15d0-468f-8cab-c74db9b71439",
+     "manaCost": "{3}{G}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Plaguemaw Beast",
+     "power": "4",
+     "salt": 0.4,
+     "subTypes": [
+      "Beast",
+      "Phyrexian"
+     ],
+     "keywords": [
+      "Proliferate"
+     ],
+     "oTags": [
+      "activated ability",
+      "martyr",
+      "repeatable proliferate",
+      "repeatable sacrifice outlet",
+      "sacrifice outlet-creature",
+      "type addition phyrexian"
+     ],
+     "inheritedTags": [
+      "counters matter",
+      "sacrifice outlet",
+      "sacrifice self",
+      "type errata",
+      "type errata addition"
+     ],
+     "tokens": [],
+     "toughness": "3",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": true,
+     "defaultCategory": "Proliferate",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "uncommon",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63623,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.325000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 50943,
+    "artist": "Daarken",
+    "tcgProductId": 36312,
+    "ckFoilId": 132354,
+    "ckNormalId": 132104,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-SOM-145-ENN",
+    "scgFoilSku": "SGL-MTG-SOM-145-ENF",
+    "cardTraderSku": "17813",
+    "collectorNumber": "145",
+    "multiverseid": 212252,
+    "mtgoFoilId": 38352,
+    "mtgoNormalId": 38351,
+    "uid": "dce72636-08e4-484e-ad81-4d1597a31ffb",
+    "displayName": null,
+    "releasedAt": "2010-10-01",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "som",
+     "editionname": "Scars of Mirrodin",
+     "editiondate": "2010-10-01",
+     "editiontype": "expansion",
+     "mtgoCode": "som"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783941712",
+    "oracleCard": {
+     "id": 3094,
+     "cmc": 6,
+     "colorIdentity": [],
+     "colors": [],
+     "edhrecRank": 1874,
+     "layout": "normal",
+     "uid": "482bd55a-ba73-4722-8643-94fa12818515",
+     "manaCost": "{6}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Contagion Engine",
+     "power": "",
+     "salt": 0.74,
+     "subTypes": [],
+     "keywords": [
+      "Proliferate"
+     ],
+     "oTags": [
+      "activated ability",
+      "gives -1/-1 counters",
+      "mana sink",
+      "removal-toughness",
+      "repeatable proliferate",
+      "repeated keyword",
+      "sweeper",
+      "triggered ability"
+     ],
+     "inheritedTags": [
+      "counters matter",
+      "removal",
+      "removal-creature",
+      "repeated effect"
+     ],
+     "tokens": [],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Proliferate",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "rare",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63624,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.379000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 50942,
+    "artist": "Anthony Palumbo",
+    "tcgProductId": 36226,
+    "ckFoilId": 132338,
+    "ckNormalId": 132088,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-SOM-144-ENN",
+    "scgFoilSku": "SGL-MTG-SOM-144-ENF",
+    "cardTraderSku": "17814",
+    "collectorNumber": "144",
+    "multiverseid": 194341,
+    "mtgoFoilId": 38086,
+    "mtgoNormalId": 38085,
+    "uid": "7fafcefa-d33c-4d73-b3b7-2930f28b845e",
+    "displayName": null,
+    "releasedAt": "2010-10-01",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "som",
+     "editionname": "Scars of Mirrodin",
+     "editiondate": "2010-10-01",
+     "editiontype": "expansion",
+     "mtgoCode": "som"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783941712",
+    "oracleCard": {
+     "id": 3093,
+     "cmc": 2,
+     "colorIdentity": [],
+     "colors": [],
+     "edhrecRank": 1422,
+     "layout": "normal",
+     "uid": "43f2d81e-aa01-4fa9-9046-6a27a05dbd2d",
+     "manaCost": "{2}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Contagion Clasp",
+     "power": "",
+     "salt": 0.29,
+     "subTypes": [],
+     "keywords": [
+      "Proliferate"
+     ],
+     "oTags": [
+      "activated ability",
+      "alliteration",
+      "gives -1/-1 counters",
+      "mana sink",
+      "removal-toughness",
+      "repeatable proliferate",
+      "spot removal",
+      "triggered ability"
+     ],
+     "inheritedTags": [
+      "card names",
+      "counters matter",
+      "removal",
+      "removal-creature"
+     ],
+     "tokens": [],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Proliferate",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "uncommon",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63625,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.433000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 57860,
+    "artist": "Wayne Reynolds",
+    "tcgProductId": 13261,
+    "ckFoilId": 118717,
+    "ckNormalId": 118426,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-RAV-158-ENN",
+    "scgFoilSku": "SGL-MTG-RAV-158-ENF",
+    "cardTraderSku": "24084",
+    "collectorNumber": "158",
+    "multiverseid": 89116,
+    "mtgoFoilId": 23519,
+    "mtgoNormalId": 23518,
+    "uid": "c7e71299-98f6-494e-b187-8d22ce5f50af",
+    "displayName": null,
+    "releasedAt": "2005-10-07",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "rav",
+     "editionname": "Ravnica: City of Guilds",
+     "editiondate": "2005-10-07",
+     "editiontype": "expansion",
+     "mtgoCode": "rav"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783943641",
+    "oracleCard": {
+     "id": 4356,
+     "cmc": 5,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 187,
+     "layout": "normal",
+     "uid": "01546b7d-a233-4176-8843-d732074dc5b6",
+     "manaCost": "{4}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Doubling Season",
+     "power": "",
+     "salt": 1.24,
+     "subTypes": [],
+     "keywords": [],
+     "oTags": [
+      "counter doubler",
+      "synergy-planeswalker",
+      "synergy-token",
+      "token doubler"
+     ],
+     "inheritedTags": [
+      "counter increaser",
+      "token increaser"
+     ],
+     "tokens": [],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Tokens",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [
+      "8431",
+      "15524"
+     ],
+     "atomicCombos": [
+      "8431",
+      "17271"
+     ],
+     "potentialCombos": [
+      "15524"
+     ],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "rare",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63626,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.488000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 56503,
+    "artist": "Dave Kendall",
+    "tcgProductId": 14783,
+    "ckFoilId": 122227,
+    "ckNormalId": 122053,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-PLC-137-ENN",
+    "scgFoilSku": "SGL-MTG-PLC-137-ENF",
+    "cardTraderSku": "22644",
+    "collectorNumber": "137",
+    "multiverseid": 128944,
+    "mtgoFoilId": 26442,
+    "mtgoNormalId": 26441,
+    "uid": "e2803fdc-2ae1-438c-b5b1-559817e85fdb",
+    "displayName": null,
+    "releasedAt": "2007-02-02",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "plc",
+     "editionname": "Planar Chaos",
+     "editiondate": "2007-02-02",
+     "editiontype": "expansion",
+     "mtgoCode": "plc"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783943138",
+    "oracleCard": {
+     "id": 12593,
+     "cmc": 3,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 8075,
+     "layout": "normal",
+     "uid": "384c61f2-17ed-4c7a-8722-e0a05e9dcaf9",
+     "manaCost": "{2}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Psychotrope Thallid",
+     "power": "1",
+     "salt": 0.0,
+     "subTypes": [
+      "Fungus"
+     ],
+     "keywords": [],
+     "oTags": [
+      "activated ability",
+      "aesthetic counter",
+      "counter fuel-aesthetic",
+      "draw engine",
+      "noncreature typal",
+      "repeatable creature tokens",
+      "repeatable plunder",
+      "sacrifice outlet-creature",
+      "triggered ability",
+      "typal-saproling"
+     ],
+     "inheritedTags": [
+      "card advantage",
+      "counter fuel",
+      "counters matter",
+      "draw",
+      "plunder",
+      "remove counters",
+      "remove counters-you",
+      "repeatable card advantage",
+      "repeatable draw",
+      "repeatable sacrifice outlet",
+      "repeatable token generator",
+      "sacrifice outlet",
+      "typal",
+      "typal-creature"
+     ],
+     "tokens": [
+      "13990"
+     ],
+     "toughness": "1",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": true,
+     "defaultCategory": "Draw",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "uncommon",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63627,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.545000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 56821,
+    "artist": "Randy Elliott",
+    "tcgProductId": 14198,
+    "ckFoilId": 121505,
+    "ckNormalId": 121215,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-TSP-102-ENN",
+    "scgFoilSku": "SGL-MTG-TSP-102-ENF",
+    "cardTraderSku": "23035",
+    "collectorNumber": "102",
+    "multiverseid": 116743,
+    "mtgoFoilId": 25766,
+    "mtgoNormalId": 25765,
+    "uid": "44ee5ee3-11f8-4a4e-bfa3-10ff45ed6d1b",
+    "displayName": null,
+    "releasedAt": "2006-10-06",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "tsp",
+     "editionname": "Time Spiral",
+     "editiondate": "2006-10-06",
+     "editiontype": "expansion",
+     "mtgoCode": "tsp"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783943234",
+    "oracleCard": {
+     "id": 3828,
+     "cmc": 2,
+     "colorIdentity": [
+      "Black"
+     ],
+     "colors": [
+      "Black"
+     ],
+     "edhrecRank": 8837,
+     "layout": "normal",
+     "uid": "3a2a6904-219a-4d16-b11a-1e0e2826814e",
+     "manaCost": "{1}{B}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Deathspore Thallid",
+     "power": "1",
+     "salt": 0.12,
+     "subTypes": [
+      "Fungus",
+      "Zombie"
+     ],
+     "keywords": [],
+     "oTags": [
+      "activated ability",
+      "aesthetic counter",
+      "counter fuel-aesthetic",
+      "free sacrifice outlet",
+      "noncreature typal",
+      "out of color token",
+      "removal-toughness",
+      "repeatable creature tokens",
+      "repeatable crime",
+      "repeatable removal",
+      "sacrifice outlet-creature",
+      "spot removal",
+      "triggered ability",
+      "typal-saproling"
+     ],
+     "inheritedTags": [
+      "counter fuel",
+      "counters matter",
+      "removal",
+      "removal-creature",
+      "remove counters",
+      "remove counters-you",
+      "repeatable sacrifice outlet",
+      "repeatable token generator",
+      "sacrifice outlet",
+      "typal",
+      "typal-creature"
+     ],
+     "tokens": [
+      "13990"
+     ],
+     "toughness": "1",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Removal",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "common",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63628,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.600000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 56944,
+    "artist": "Tom W\u00e4nerstrand",
+    "tcgProductId": 14394,
+    "ckFoilId": 121701,
+    "ckNormalId": 121411,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-TSP-225-ENN",
+    "scgFoilSku": "SGL-MTG-TSP-225-ENF",
+    "cardTraderSku": "22912",
+    "collectorNumber": "225",
+    "multiverseid": 116381,
+    "mtgoFoilId": 25720,
+    "mtgoNormalId": 25719,
+    "uid": "ac526fb0-e6d0-4ee0-9888-15098c1704df",
+    "displayName": null,
+    "releasedAt": "2006-10-06",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "tsp",
+     "editionname": "Time Spiral",
+     "editiondate": "2006-10-06",
+     "editiontype": "expansion",
+     "mtgoCode": "tsp"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783943205",
+    "oracleCard": {
+     "id": 16843,
+     "cmc": 3,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 9868,
+     "layout": "normal",
+     "uid": "262bc269-3e70-46ae-b0a3-5f8030a6971a",
+     "manaCost": "{2}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Thallid Germinator",
+     "power": "2",
+     "salt": 0.07,
+     "subTypes": [
+      "Fungus"
+     ],
+     "keywords": [],
+     "oTags": [
+      "activated ability",
+      "aesthetic counter",
+      "counter fuel-aesthetic",
+      "free sacrifice outlet",
+      "noncreature typal",
+      "repeatable creature tokens",
+      "repeatable crime",
+      "sacrifice outlet-creature",
+      "shade pump",
+      "triggered ability",
+      "typal-saproling"
+     ],
+     "inheritedTags": [
+      "counter fuel",
+      "counters matter",
+      "remove counters",
+      "remove counters-you",
+      "repeatable sacrifice outlet",
+      "repeatable token generator",
+      "sacrifice outlet",
+      "typal",
+      "typal-creature"
+     ],
+     "tokens": [
+      "13990"
+     ],
+     "toughness": "2",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Sac Outlet",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "common",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63629,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.652000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 56939,
+    "artist": "Ron Spencer",
+    "tcgProductId": 14369,
+    "ckFoilId": 121676,
+    "ckNormalId": 121386,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-TSP-220-ENN",
+    "scgFoilSku": "SGL-MTG-TSP-220-ENF",
+    "cardTraderSku": "22917",
+    "collectorNumber": "220",
+    "multiverseid": 111068,
+    "mtgoFoilId": 25594,
+    "mtgoNormalId": 25593,
+    "uid": "2f834b1f-9f05-4553-a9b5-828a8348ed30",
+    "displayName": null,
+    "releasedAt": "2006-10-06",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "tsp",
+     "editionname": "Time Spiral",
+     "editiondate": "2006-10-06",
+     "editiontype": "expansion",
+     "mtgoCode": "tsp"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783943206",
+    "oracleCard": {
+     "id": 15759,
+     "cmc": 4,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 9378,
+     "layout": "normal",
+     "uid": "dd840d84-bc4a-4420-b8ac-99093a5aa253",
+     "manaCost": "{2}{G}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Sporesower Thallid",
+     "power": "4",
+     "salt": 0.11,
+     "subTypes": [
+      "Fungus"
+     ],
+     "keywords": [],
+     "oTags": [
+      "activated ability",
+      "aesthetic counter",
+      "counter fuel-aesthetic",
+      "noncreature typal",
+      "repeatable creature tokens",
+      "triggered ability",
+      "typal-fungus"
+     ],
+     "inheritedTags": [
+      "counter fuel",
+      "counters matter",
+      "remove counters",
+      "remove counters-you",
+      "repeatable token generator",
+      "typal",
+      "typal-creature"
+     ],
+     "tokens": [
+      "13990"
+     ],
+     "toughness": "4",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": true,
+     "defaultCategory": "Tokens",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "uncommon",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63630,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.708000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 56932,
+    "artist": "Luca Zontini",
+    "tcgProductId": 14347,
+    "ckFoilId": 121654,
+    "ckNormalId": 121364,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-TSP-213-ENN",
+    "scgFoilSku": "SGL-MTG-TSP-213-ENF",
+    "cardTraderSku": "22924",
+    "collectorNumber": "213",
+    "multiverseid": 106643,
+    "mtgoFoilId": 25378,
+    "mtgoNormalId": 25377,
+    "uid": "a87cbbdb-3bbc-48da-b5e3-fcdbddebec81",
+    "displayName": null,
+    "releasedAt": "2006-10-06",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "tsp",
+     "editionname": "Time Spiral",
+     "editiondate": "2006-10-06",
+     "editiontype": "expansion",
+     "mtgoCode": "tsp"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783943208",
+    "oracleCard": {
+     "id": 14049,
+     "cmc": 5,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 11722,
+     "layout": "normal",
+     "uid": "309a57cb-cc08-4892-bc63-c424ca9c5b43",
+     "manaCost": "{3}{G}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Savage Thallid",
+     "power": "5",
+     "salt": 0.17,
+     "subTypes": [
+      "Fungus"
+     ],
+     "keywords": [
+      "Regenerate"
+     ],
+     "oTags": [
+      "activated ability",
+      "aesthetic counter",
+      "counter fuel-aesthetic",
+      "free sacrifice outlet",
+      "noncreature typal",
+      "protects-creature",
+      "regenerates other",
+      "regenerates self",
+      "repeatable creature tokens",
+      "sacrifice outlet-creature",
+      "triggered ability",
+      "typal coupling",
+      "typal-fungus",
+      "typal-saproling"
+     ],
+     "inheritedTags": [
+      "counter fuel",
+      "counters matter",
+      "protection",
+      "protects-self",
+      "remove counters",
+      "remove counters-you",
+      "repeatable sacrifice outlet",
+      "repeatable token generator",
+      "sacrifice outlet",
+      "typal",
+      "typal-creature"
+     ],
+     "tokens": [
+      "13990"
+     ],
+     "toughness": "2",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Protection",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "common",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63631,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.766000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 70407,
+    "artist": "Edward P. Beard, Jr.",
+    "tcgProductId": 3751,
+    "ckFoilId": 0,
+    "ckNormalId": 221263,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-FEM-74a-ENN",
+    "scgFoilSku": null,
+    "cardTraderSku": "36329",
+    "collectorNumber": "74a",
+    "multiverseid": 1924,
+    "mtgoFoilId": 0,
+    "mtgoNormalId": 0,
+    "uid": "4caaf31b-86a9-485b-8da7-d5b526ed1233",
+    "displayName": null,
+    "releasedAt": "1994-11-01",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "fem",
+     "editionname": "Fallen Empires",
+     "editiondate": "1994-11-01",
+     "editiontype": "expansion",
+     "mtgoCode": null
+    },
+    "games": [],
+    "options": [
+     "Normal"
+    ],
+    "scryfallImageHash": "1783947885",
+    "oracleCard": {
+     "id": 16841,
+     "cmc": 1,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 9740,
+     "layout": "normal",
+     "uid": "46abaabe-7015-4d82-a5aa-2706b1f51bed",
+     "manaCost": "{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Thallid",
+     "power": "1",
+     "salt": 0.27,
+     "subTypes": [
+      "Fungus"
+     ],
+     "keywords": [],
+     "oTags": [
+      "activated ability",
+      "aesthetic counter",
+      "counter fuel-aesthetic",
+      "repeatable creature tokens",
+      "triggered ability"
+     ],
+     "inheritedTags": [
+      "counter fuel",
+      "counters matter",
+      "remove counters",
+      "remove counters-you",
+      "repeatable token generator"
+     ],
+     "tokens": [
+      "13990"
+     ],
+     "toughness": "1",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Tokens",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "common",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63632,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.822000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 70398,
+    "artist": "Rob Alexander",
+    "tcgProductId": 3649,
+    "ckFoilId": 0,
+    "ckNormalId": 18030,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-FEM-69-ENN",
+    "scgFoilSku": null,
+    "cardTraderSku": "36338",
+    "collectorNumber": "69",
+    "multiverseid": 1915,
+    "mtgoFoilId": 0,
+    "mtgoNormalId": 0,
+    "uid": "e585241e-c647-456d-b3b1-3d48dd78c372",
+    "displayName": null,
+    "releasedAt": "1994-11-01",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "fem",
+     "editionname": "Fallen Empires",
+     "editiondate": "1994-11-01",
+     "editiontype": "expansion",
+     "mtgoCode": null
+    },
+    "games": [],
+    "options": [
+     "Normal"
+    ],
+    "scryfallImageHash": "1783947887",
+    "oracleCard": {
+     "id": 5579,
+     "cmc": 6,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 25551,
+     "layout": "normal",
+     "uid": "3953fd17-03f4-4431-99b5-87dcac5a279d",
+     "manaCost": "{3}{G}{G}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Feral Thallid",
+     "power": "6",
+     "salt": 0.0,
+     "subTypes": [
+      "Fungus"
+     ],
+     "keywords": [
+      "Regenerate"
+     ],
+     "oTags": [
+      "activated ability",
+      "aesthetic counter",
+      "counter fuel-aesthetic",
+      "regenerates self",
+      "triggered ability"
+     ],
+     "inheritedTags": [
+      "counter fuel",
+      "counters matter",
+      "protects-self",
+      "remove counters",
+      "remove counters-you"
+     ],
+     "tokens": [],
+     "toughness": "3",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": true,
+     "defaultCategory": "Counters",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "uncommon",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63633,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.875000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 55025,
+    "artist": "Larry MacDougall",
+    "tcgProductId": 17974,
+    "ckFoilId": 124341,
+    "ckNormalId": 124191,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-MOR-143-ENN",
+    "scgFoilSku": "SGL-MTG-MOR-143-ENF",
+    "cardTraderSku": "21324",
+    "collectorNumber": "143",
+    "multiverseid": 152526,
+    "mtgoFoilId": 29223,
+    "mtgoNormalId": 29222,
+    "uid": "ac4800be-5f77-42f5-914c-2a8e647e3af5",
+    "displayName": null,
+    "releasedAt": "2008-02-01",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "mor",
+     "editionname": "Morningtide",
+     "editiondate": "2008-02-01",
+     "editiontype": "expansion",
+     "mtgoCode": "mor"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783942774",
+    "oracleCard": {
+     "id": 4336,
+     "cmc": 4,
+     "colorIdentity": [],
+     "colors": [],
+     "edhrecRank": 1074,
+     "layout": "normal",
+     "uid": "9b6d3dcf-aa5a-4516-bd48-a0723e86bfd1",
+     "manaCost": "{4}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Door of Destinies",
+     "power": "",
+     "salt": 0.41,
+     "subTypes": [],
+     "keywords": [],
+     "oTags": [
+      "alliteration",
+      "anthem",
+      "cast trigger-you",
+      "charge counters matter",
+      "noncreature typal",
+      "power boost to all",
+      "toughness boost to all",
+      "typal-choose"
+     ],
+     "inheritedTags": [
+      "card names",
+      "cast trigger",
+      "counters matter",
+      "triggered ability",
+      "typal",
+      "typal-creature"
+     ],
+     "tokens": [],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Anthem",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "rare",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63635,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:57.987000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 48939,
+    "artist": "Steve Prescott",
+    "tcgProductId": 56324,
+    "ckFoilId": 186089,
+    "ckNormalId": 185814,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-ISD-199-ENN",
+    "scgFoilSku": "SGL-MTG-ISD-199-ENF",
+    "cardTraderSku": "16284",
+    "collectorNumber": "199",
+    "multiverseid": 249662,
+    "mtgoFoilId": 42791,
+    "mtgoNormalId": 42790,
+    "uid": "01033dae-fec1-41f2-b7f2-cc6a43331790",
+    "displayName": null,
+    "releasedAt": "2011-09-30",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "isd",
+     "editionname": "Innistrad",
+     "editiondate": "2011-09-30",
+     "editiontype": "expansion",
+     "mtgoCode": "isd"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783940912",
+    "oracleCard": {
+     "id": 11869,
+     "cmc": 4,
+     "colorIdentity": [
+      "Green"
+     ],
+     "colors": [
+      "Green"
+     ],
+     "edhrecRank": 410,
+     "layout": "normal",
+     "uid": "84dc94b2-95fb-4d53-aaa2-191cb645639f",
+     "manaCost": "{3}{G}",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": null
+     },
+     "name": "Parallel Lives",
+     "power": "",
+     "salt": 0.97,
+     "subTypes": [],
+     "keywords": [],
+     "oTags": [
+      "synergy-token",
+      "token doubler"
+     ],
+     "inheritedTags": [
+      "token increaser"
+     ],
+     "tokens": [],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": "Tokens",
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [
+      "15524"
+     ],
+     "atomicCombos": [
+      "17271"
+     ],
+     "potentialCombos": [
+      "15524"
+     ],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "rare",
+    "globalCategories": []
+   }
+  },
+  {
+   "id": 63636,
+   "categories": null,
+   "companion": null,
+   "flippedDefault": null,
+   "label": "",
+   "modifier": "Normal",
+   "quantity": 1,
+   "customCmc": null,
+   "removedCategories": null,
+   "createdAt": "2018-03-12T05:12:58.042000Z",
+   "updatedAt": "2022-07-06T06:37:14.687801Z",
+   "deletedAt": null,
+   "notes": null,
+   "card": {
+    "id": 39818,
+    "artist": "Min Yum",
+    "tcgProductId": 115917,
+    "ckFoilId": 206113,
+    "ckNormalId": 205653,
+    "cmEd": "",
+    "scgSku": "SGL-MTG-SOI-281b-ENN",
+    "scgFoilSku": "SGL-MTG-SOI-281b-ENF",
+    "cardTraderSku": "7763",
+    "collectorNumber": "281",
+    "multiverseid": 410049,
+    "mtgoFoilId": 59811,
+    "mtgoNormalId": 59810,
+    "uid": "c1f53d7a-9dad-46e8-b686-cd1362867445",
+    "displayName": null,
+    "releasedAt": "2016-04-08",
+    "contentWarning": false,
+    "edition": {
+     "editioncode": "soi",
+     "editionname": "Shadows over Innistrad",
+     "editiondate": "2016-04-08",
+     "editiontype": "expansion",
+     "mtgoCode": "soi"
+    },
+    "games": [],
+    "options": [
+     "Normal",
+     "Foil"
+    ],
+    "scryfallImageHash": "1783937703",
+    "oracleCard": {
+     "id": 18722,
+     "cmc": 0,
+     "colorIdentity": [
+      "Black"
+     ],
+     "colors": [
+      "Black"
+     ],
+     "edhrecRank": 1529,
+     "layout": "transform",
+     "uid": "04eeb9ad-5c59-411b-8809-db8349838588",
+     "manaCost": "",
+     "manaProduction": {
+      "W": null,
+      "U": null,
+      "B": null,
+      "R": null,
+      "G": null,
+      "C": 1
+     },
+     "name": "Westvale Abbey // Ormendahl, Profane Prince",
+     "power": "",
+     "salt": 0.15,
+     "subTypes": [],
+     "keywords": [
+      "Flying",
+      "Haste",
+      "Lifelink",
+      "Indestructible",
+      "Transform"
+     ],
+     "oTags": [
+      "activated ability",
+      "alliteration",
+      "creatureland",
+      "evasion",
+      "life payment",
+      "mana sink",
+      "out of color token",
+      "protects-self",
+      "repeatable creature tokens",
+      "repeatable lifegain",
+      "sacrifice outlet-creature"
+     ],
+     "inheritedTags": [
+      "animate",
+      "animate self",
+      "card names",
+      "lifegain",
+      "repeatable token generator",
+      "sacrifice outlet",
+      "type change",
+      "utility land"
+     ],
+     "tokens": [
+      "14553",
+      "21022"
+     ],
+     "toughness": "",
+     "loyalty": null,
+     "canlanderPoints": null,
+     "isPDHCommander": false,
+     "defaultCategory": null,
+     "gameChanger": false,
+     "extraTurns": false,
+     "tutor": false,
+     "massLandDenial": false,
+     "fastManaGameChanger": false,
+     "twoCardComboSingelton": false,
+     "twoCardComboIds": [],
+     "atomicCombos": [],
+     "potentialCombos": [],
+     "lang": "en"
+    },
+    "owned": 0,
+    "pinnedStatus": 0,
+    "rarity": "rare",
+    "globalCategories": []
+   }
+  }
+ ],
+ "intentionallySkippedCardData": false
 }

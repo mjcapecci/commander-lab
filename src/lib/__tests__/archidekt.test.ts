@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { archidektToDeck, importFromLink, MOXFIELD_MESSAGE, parseDeckLink } from "../decklist/archidekt";
 import { parseDecklist } from "../decklist/parse";
+// Recorded from GET https://archidekt.com/api/decks/1/ (trimmed of unused bulk fields).
 import fixture from "./fixtures/archidekt-deck.json";
+// Recorded 404 body for a missing deck.
+import notFoundBody from "./fixtures/archidekt-404.json";
 
 const json = (body: unknown, init?: ResponseInit) => new Response(JSON.stringify(body), init);
 const asFetch = (f: unknown) => f as typeof fetch;
@@ -24,14 +27,35 @@ describe("parseDeckLink", () => {
 });
 
 describe("archidektToDeck", () => {
-  it("maps categories to sections", () => {
+  it("maps a recorded deck, including cards with null categories", () => {
     const { name, text } = archidektToDeck(fixture);
-    expect(name).toBe("Goblin Rush");
+    expect(name).toBe("Fun With Fungus");
     const parsed = parseDecklist(text);
-    expect(parsed.cards.filter((c) => c.isCommander).map((c) => c.name)).toEqual(["Krenko, Mob Boss"]);
+    expect(parsed.cards.filter((c) => c.isCommander).map((c) => c.name)).toEqual(["Thelon of Havenwood"]);
     const names = parsed.cards.map((c) => c.name);
-    expect(names).toEqual(expect.arrayContaining(["Sol Ring", "Mountain", "Goblin Matron"]));
-    for (const skipped of ["Mana Crypt", "Pyroblast", "Goblin Chieftain"]) expect(names).not.toContain(skipped);
+    expect(names).toContain("Mana Crypt");
+    expect(names).toContain("Westvale Abbey // Ormendahl, Profane Prince");
+    expect(parsed.cards.reduce((n, c) => n + c.quantity, 0)).toBe(fixture.cards.reduce((n, c) => n + c.quantity, 0));
+  });
+  it("skips maybeboard, sideboard and excluded categories (synthetic cards added to the recording)", () => {
+    const extra = (name: string, categories: string[]) => ({
+      ...fixture.cards[1],
+      categories,
+      card: { ...fixture.cards[1].card, oracleCard: { ...fixture.cards[1].card.oracleCard, name } },
+    });
+    const deck = {
+      ...fixture,
+      categories: [...fixture.categories, { name: "Ideas", includedInDeck: false, includedInPrice: true, isPremier: false }],
+      cards: [
+        ...fixture.cards,
+        extra("Synthetic Maybe", ["Maybeboard"]),
+        extra("Synthetic Side", ["Sideboard"]),
+        extra("Synthetic Idea", ["Ideas"]),
+      ],
+    };
+    const names = parseDecklist(archidektToDeck(deck).text).cards.map((c) => c.name);
+    expect(names).toContain("Mana Crypt");
+    for (const n of ["Synthetic Maybe", "Synthetic Side", "Synthetic Idea"]) expect(names).not.toContain(n);
   });
   it("rejects malformed responses", () => {
     expect(() => archidektToDeck({ cards: "nope" })).toThrow(/couldn't read/);
@@ -61,6 +85,10 @@ describe("importFromLink", () => {
       const f = vi.fn().mockResolvedValue(make());
       await expect(importFromLink("archidekt.com/decks/9", asFetch(f))).rejects.toThrow(/private or deleted/);
     }
+  });
+  it("treats the recorded 404 body as a missing deck", async () => {
+    const f = vi.fn().mockResolvedValue(json(notFoundBody, { status: 404 }));
+    await expect(importFromLink("archidekt.com/decks/999999999", asFetch(f))).rejects.toThrow(/private or deleted/);
   });
   it("rejects oversized responses", async () => {
     const f = vi.fn().mockResolvedValue(new Response("x".repeat(2 * 1024 * 1024 + 10)));
