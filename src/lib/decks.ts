@@ -5,6 +5,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { card, deck, deckCard } from "@/db/schema";
 
+import { normalizeRoles } from "./analysis";
 import { curveCmc } from "./card-data";
 import type { DeckEntry } from "./deck-types";
 import { parseDecklist } from "./decklist/parse";
@@ -38,7 +39,8 @@ export async function getDeck(userId: string, deckId: string) {
   });
   if (!row) return null;
   const entries: DeckEntry[] = row.cards
-    .map(({ card: c, quantity, isCommander }) => ({
+    .map(({ card: c, quantity, isCommander, roleOverride }) => ({
+      roleOverride: roleOverride ?? null,
       oracleId: c.oracleId,
       name: c.name,
       quantity,
@@ -205,6 +207,21 @@ export async function setCommander(userId: string, deckId: string, oracleId: str
     .set({ isCommander })
     .where(and(eq(deckCard.deckId, deckId), eq(deckCard.oracleId, oracleId)));
   await db.update(deck).set({ updatedAt: new Date() }).where(eq(deck.id, deckId));
+}
+
+/** Sets a card's roles for this deck; null restores the detected roles. */
+export async function setCardRoles(userId: string, deckId: string, oracleId: string, roles: string[] | null) {
+  const next = roles === null ? null : normalizeRoles(roles);
+  await assertOwner(userId, deckId);
+  await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(deckCard)
+      .set({ roleOverride: next })
+      .where(and(eq(deckCard.deckId, deckId), eq(deckCard.oracleId, oracleId)))
+      .returning({ oracleId: deckCard.oracleId });
+    if (!updated.length) throw new UserError("That card isn't in this deck.");
+    await touchCards(tx, deckId);
+  });
 }
 
 export async function renameDeck(userId: string, deckId: string, name: string) {

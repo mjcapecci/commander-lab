@@ -29,6 +29,13 @@
       "when": 1797491327339,
       "tag": "0003_edit-deck",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797551351656,
+      "tag": "0004_card-role-override",
+      "breakpoints": true
     }
   ]
 }

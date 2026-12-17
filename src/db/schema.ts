@@ -174,6 +174,8 @@ export const deckCard = pgTable(
       .references(() => card.oracleId),
     quantity: integer("quantity").notNull().default(1),
     isCommander: boolean("is_commander").notNull().default(false),
+    /** User-chosen roles for this card; null means use the detected ones. */
+    roleOverride: jsonb("role_override").$type<string[]>(),
   },
   (t) => [primaryKey({ columns: [t.deckId, t.oracleId] })],
 );

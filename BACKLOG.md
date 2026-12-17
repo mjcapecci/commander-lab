@@ -28,7 +28,7 @@ reports these at the end of a run.
 | [CL-12](#cl-12-account-settings) | Account settings | Done | Medium |
 | [CL-13](#cl-13-export-a-decklist) | Export a decklist | Done | Medium |
 | [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | Done | Medium |
-| [CL-15](#cl-15-custom-card-roles) | Custom card roles | To do | Medium |
+| [CL-15](#cl-15-custom-card-roles) | Custom card roles | Done | Medium |
 | [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | To do | Medium |
 | [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | To do | Medium |
 | [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | To do | Medium |
@@ -325,19 +325,19 @@ out of scope.
 
 ## CL-15: Custom card roles
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** Role detection (ramp, draw, removal…) is a heuristic and gets
 some cards wrong. Users can't correct it, so the counts and warnings stay
 wrong for their deck.
 
 **Acceptance criteria:**
-- [ ] In the card list, each card's roles can be toggled for that deck
+- [x] In the card list, each card's roles can be toggled for that deck
       (stored per deck card; new nullable column and migration).
-- [ ] Overridden cards are marked, and "Reset to detected" restores the
+- [x] Overridden cards are marked, and "Reset to detected" restores the
       heuristic.
-- [ ] The roles section, issues and AI analysis input use the overrides.
-- [ ] Tests for analysis with overrides.
+- [x] The roles section, issues and AI analysis input use the overrides.
+- [x] Tests for analysis with overrides.
 
 ## CL-16: Commander bracket estimate
 
@@ -554,6 +554,7 @@ third party.
 | CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #17 |
 | CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #18 |
 | CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #19 |
+| CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #20 |
 
 ### CL-0: Foundation
 

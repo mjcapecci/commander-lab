@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
 import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
-import { analyzeDeck } from "@/lib/analysis";
+import { analyzeDeck, ROLES } from "@/lib/analysis";
 import { importFromLink, parseDeckLink } from "@/lib/decklist/archidekt";
 import { formatDecklist } from "@/lib/decklist/parse";
 import * as decks from "@/lib/decks";
@@ -108,6 +108,8 @@ const AddCardInput = Ids.extend({ name: z.string().trim().min(1).max(200) });
 const QuantityInput = Ids.extend({ oracleId: z.string().min(1).max(100), quantity: z.number().int().min(1).max(99) });
 const RemoveInput = Ids.extend({ oracleId: z.string().min(1).max(100) });
 
+const RolesInput = RemoveInput.extend({ roles: z.array(z.enum(ROLES)).max(ROLES.length).nullable() });
+
 const BAD_INPUT = { ok: false, error: "That change couldn't be read." } as const;
 
 export async function addCardAction(input: z.infer<typeof AddCardInput>) {
@@ -125,6 +127,17 @@ export async function setCardQuantityAction(input: z.infer<typeof QuantityInput>
   if (!parsed.success) return BAD_INPUT;
   const { deckId, oracleId, quantity } = parsed.data;
   const result = await attempt(() => decks.setCardQuantity(user.id, deckId, oracleId, quantity));
+  if (result.ok) refresh();
+  return result;
+}
+
+/** Sets the roles for a card in this deck; `roles: null` resets to the detected ones. */
+export async function setCardRolesAction(input: z.infer<typeof RolesInput>) {
+  const user = await requireUser();
+  const parsed = RolesInput.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const { deckId, oracleId, roles } = parsed.data;
+  const result = await attempt(() => decks.setCardRoles(user.id, deckId, oracleId, roles));
   if (result.ok) refresh();
   return result;
 }
