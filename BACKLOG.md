@@ -22,7 +22,7 @@ reports these at the end of a run.
 | [CL-21](#cl-21-visual-refresh) | Visual refresh | Done | High |
 | [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | Done | High |
 | [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | Done | High |
-| [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | In progress | High |
+| [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | Done | High |
 | [CL-10](#cl-10-production-readiness) | Production readiness | To do | High |
 | [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | To do | Medium |
 | [CL-12](#cl-12-account-settings) | Account settings | To do | Medium |
@@ -176,7 +176,7 @@ be practiced.
 
 ## CL-9: Legal pages and attribution
 
-**Status:** In progress · **Priority:** High
+**Status:** Done · **Priority:** High
 
 **Problem:** Publishing needs the Wizards of the Coast Fan Content Policy
 notice, Scryfall attribution, a privacy policy and terms of use.
@@ -548,6 +548,7 @@ third party.
 | CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #11 |
 | CL-7 | Edit a deck in place | 2026-12-17 | cl-7-edit-deck / #12 |
 | CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #13 |
+| CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #TBD |
 
 ### CL-0: Foundation
 
