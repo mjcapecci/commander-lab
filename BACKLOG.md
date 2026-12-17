@@ -13,7 +13,6 @@ reports these at the end of a run.
 
 | ID | Title | Status | Priority |
 | --- | --- | --- | --- |
-| [CL-1](#cl-1-database-test-harness-and-data-layer-tests) | Database test harness and data-layer tests | To do | High |
 | [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | To do | High |
 | [CL-3](#cl-3-card-data-fixes) | Card data fixes | To do | High |
 | [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | To do | High |
@@ -42,34 +41,6 @@ reports these at the end of a run.
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
 
 ---
-
-## CL-1: Database test harness and data-layer tests
-
-**Status:** To do · **Priority:** High
-
-**Problem:** Only the pure modules (parser, analysis, goldfish engine) have
-tests. The data layer (`decks.ts`, `scryfall.ts`, the AI quota) has none, so
-user scoping, the card cache and the import flow could break unnoticed.
-Later items depend on this harness.
-
-**Acceptance criteria:**
-- [ ] `PGLITE_DIR=memory://` gives an in-memory database: `src/db/index.ts`
-      skips the lockfile and directory creation for it.
-- [ ] Vitest resolves `server-only` to an empty module, so server modules
-      can be imported in tests.
-- [ ] A test helper creates a fresh, migrated in-memory database per test
-      file (from `./drizzle`) and seeds users.
-- [ ] `scryfall.ts` tests with a mocked `fetch`: more than 75 names are split
-      across collection requests; misspelled names fall back to fuzzy search
-      and are reported as corrected; unknown names are reported as not
-      found; cached cards don't trigger a fetch; cards older than the cache
-      age are refetched.
-- [ ] `decks.ts` tests: importing stops when cards are missing unless
-      `allowMissing`; duplicate lines that resolve to the same card are
-      merged; another user's deck can't be read, renamed, deleted or have
-      its commander changed.
-- [ ] `consumeAiQuota` allows exactly `AI_DAILY_LIMIT` calls per user per UTC
-      day, then throws `AiError`.
 
 ## CL-2: Close the local database lock gap
 
@@ -636,6 +607,7 @@ third party.
 | --- | --- | --- | --- |
 | CL-0 | Foundation | 2026-12-13 | initial commit |
 | CL-28 | Security fixes for the foundation | 2026-12-16 | cl-28-security-fixes / #1 |
+| CL-1 | Database test harness and data-layer tests | 2026-12-16 | cl-1-db-test-harness / #2 |
 
 ### CL-0: Foundation
 
@@ -684,3 +656,31 @@ could send megabytes of made-up text to the AI at the operator's cost.
       (`AI_GLOBAL_DAILY_LIMIT`, default 500), so many sign-ups can't run up
       the bill. Users get a plain "AI is busy today" message.
 - [x] Tests for each of the above.
+
+### CL-1: Database test harness and data-layer tests
+
+**Status:** Done · **Priority:** High
+
+**Problem:** Only the pure modules (parser, analysis, goldfish engine) have
+tests. The data layer (`decks.ts`, `scryfall.ts`, the AI quota) has none, so
+user scoping, the card cache and the import flow could break unnoticed.
+Later items depend on this harness.
+
+**Acceptance criteria:**
+- [x] `PGLITE_DIR=memory://` gives an in-memory database: `src/db/index.ts`
+      skips the lockfile and directory creation for it.
+- [x] Vitest resolves `server-only` to an empty module, so server modules
+      can be imported in tests.
+- [x] A test helper creates a fresh, migrated in-memory database per test
+      file (from `./drizzle`) and seeds users.
+- [x] `scryfall.ts` tests with a mocked `fetch`: more than 75 names are split
+      across collection requests; misspelled names fall back to fuzzy search
+      and are reported as corrected; unknown names are reported as not
+      found; cached cards don't trigger a fetch; cards older than the cache
+      age are refetched.
+- [x] `decks.ts` tests: importing stops when cards are missing unless
+      `allowMissing`; duplicate lines that resolve to the same card are
+      merged; another user's deck can't be read, renamed, deleted or have
+      its commander changed.
+- [x] `consumeAiQuota` allows exactly `AI_DAILY_LIMIT` calls per user per UTC
+      day, then throws `AiError`.

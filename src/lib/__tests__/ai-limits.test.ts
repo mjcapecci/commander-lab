@@ -1,10 +1,7 @@
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { DB } from "@/db";
-import * as schema from "@/db/schema";
+import { createTestDb, seedUsers } from "@/test/db";
 
 import {
   AdviceRequestSchema,
@@ -14,6 +11,7 @@ import {
   consumeQuota,
   type AdviceRequest,
 } from "../ai-limits";
+import { consumeAiQuota } from "../ai";
 import { UserError } from "../errors";
 
 describe("assertPromptWithinBudget", () => {
@@ -41,13 +39,8 @@ describe("consumeQuota", () => {
   const env = { ...process.env };
 
   beforeAll(async () => {
-    const client = new PGlite();
-    const d = drizzle({ client, schema });
-    await migrate(d, { migrationsFolder: "./drizzle" });
-    db = d as unknown as DB;
-    for (const id of ["u1", "u2", "u3"]) {
-      await db.insert(schema.user).values({ id, name: id, email: `${id}@x.test`, emailVerified: false });
-    }
+    db = await createTestDb();
+    await seedUsers(db, "u1", "u2", "u3", "u4");
   });
   afterEach(() => {
     process.env = { ...env };
@@ -60,6 +53,19 @@ describe("consumeQuota", () => {
     await consumeQuota(db, "u1", now);
     await expect(consumeQuota(db, "u1", now)).rejects.toThrow(/Daily AI limit/);
     await consumeQuota(db, "u1", new Date("2030-01-02T00:00:00Z"));
+  });
+
+  it("consumeAiQuota allows exactly AI_DAILY_LIMIT calls per UTC day, then throws AiError", async () => {
+    process.env.AI_DAILY_LIMIT = "3";
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2032-06-01T23:59:00Z") });
+    try {
+      for (let i = 0; i < 3; i++) await consumeAiQuota("u4");
+      await expect(consumeAiQuota("u4")).rejects.toBeInstanceOf(AiError);
+      vi.setSystemTime(new Date("2032-06-02T00:00:01Z"));
+      await consumeAiQuota("u4");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("stops everyone at AI_GLOBAL_DAILY_LIMIT with a plain message", async () => {
