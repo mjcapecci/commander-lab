@@ -180,6 +180,10 @@ export type DeckReport = {
 const ANY_NUMBER = /a deck can have any number of cards named/i;
 const BASIC = /\bBasic\b/;
 
+/** Basic lands and "any number" cards may appear more than once in a Commander deck. */
+export const allowsMultiple = (e: Pick<DeckEntry, "typeLine" | "oracleText">) =>
+  BASIC.test(e.typeLine) || ANY_NUMBER.test(e.oracleText ?? "");
+
 export function analyzeDeck(entries: DeckEntry[]): DeckReport {
   const count = (list: DeckEntry[]) => list.reduce((s, e) => s + e.quantity, 0);
   const commanders = entries.filter((e) => e.isCommander);
@@ -260,7 +264,7 @@ export function analyzeDeck(entries: DeckEntry[]): DeckReport {
     issues.push({ severity: "warning", message: `Deck has ${totalCards} cards (Commander decks have exactly 100).` });
   }
   for (const e of library) {
-    if (e.quantity > 1 && !BASIC.test(e.typeLine) && !ANY_NUMBER.test(e.oracleText ?? "")) {
+    if (e.quantity > 1 && !allowsMultiple(e)) {
       issues.push({ severity: "error", message: `${e.name}: ${e.quantity} copies (singleton format).` });
     }
     if (commanders.length && e.colorIdentity.some((c) => !identity.has(c as Color))) {

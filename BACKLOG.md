@@ -20,7 +20,7 @@ reports these at the end of a run.
 | [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | Done | High |
 | [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | Done | High |
 | [CL-21](#cl-21-visual-refresh) | Visual refresh | Done | High |
-| [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | To do | High |
+| [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | Done | High |
 | [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | To do | High |
 | [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | To do | High |
 | [CL-10](#cl-10-production-readiness) | Production readiness | To do | High |
@@ -128,27 +128,27 @@ before the feature items so new UI is built in the final style.
 
 ## CL-7: Edit a deck in place
 
-**Status:** To do · **Priority:** High
+**Status:** Done · **Priority:** High
 
 **Problem:** The only way to change a deck is to delete and re-import it.
 
 **Acceptance criteria:**
-- [ ] An "Edit" mode on the deck page with an "Add card" box that suggests
+- [x] An "Edit" mode on the deck page with an "Add card" box that suggests
       card names as you type (Scryfall autocomplete via a server route,
       debounced, at least 2 characters).
-- [ ] The autocomplete route requires a signed-in user, accepts only a query
+- [x] The autocomplete route requires a signed-in user, accepts only a query
       of 2–60 characters, calls only Scryfall's autocomplete endpoint (the
       query is URL-encoded, never a URL), caches results, and is rate
       limited per user.
-- [ ] A deck holds at most 250 distinct cards and quantities are 1–99
+- [x] A deck holds at most 250 distinct cards and quantities are 1–99
       (basic lands and "any number" cards) or 1 (everything else, with a
       warning rather than a hard block).
-- [ ] Adding a card resolves it through the existing card cache; adding a
+- [x] Adding a card resolves it through the existing card cache; adding a
       card already in the deck increases its quantity.
-- [ ] Each card row can change quantity and be removed.
-- [ ] Stats, charts and issues update after each change; the stored AI
+- [x] Each card row can change quantity and be removed.
+- [x] Stats, charts and issues update after each change; the stored AI
       analysis is kept but marked "deck changed since analysis".
-- [ ] All changes go through server actions scoped to the deck's owner, with
+- [x] All changes go through server actions scoped to the deck's owner, with
       tests in `decks.ts`.
 
 ## CL-8: Goldfish tokens and counters
@@ -546,6 +546,7 @@ third party.
 | CL-5 | Google and Discord sign-in | 2026-12-17 | cl-5-oauth-sign-in / #9 |
 | CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #10 |
 | CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #11 |
+| CL-7 | Edit a deck in place | 2026-12-17 | cl-7-edit-deck / #12 |
 
 ### CL-0: Foundation
 

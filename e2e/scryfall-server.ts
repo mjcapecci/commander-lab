@@ -2,7 +2,7 @@
 // Listens on 127.0.0.1 only.
 import { createServer } from "node:http";
 
-import { findCard, findFuzzy } from "./scryfall-fixtures";
+import { FIXTURE_CARDS, findCard, findFuzzy } from "./scryfall-fixtures";
 
 const port = Number(process.env.E2E_SCRYFALL_PORT ?? 4010);
 
@@ -30,6 +30,12 @@ const server = createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/cards/named") {
     const hit = findFuzzy(url.searchParams.get("fuzzy") ?? "");
     return hit ? send(200, hit) : send(404, { object: "error", status: 404, code: "not_found" });
+  }
+
+  if (req.method === "GET" && url.pathname === "/cards/autocomplete") {
+    const q = (url.searchParams.get("q") ?? "").toLowerCase();
+    const data = FIXTURE_CARDS.filter((c) => c.name.toLowerCase().includes(q)).map((c) => c.name);
+    return send(200, { object: "catalog", data });
   }
 
   send(404, { object: "error", status: 404, code: "not_found" });

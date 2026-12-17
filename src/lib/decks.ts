@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { card, deck, deckCard } from "@/db/schema";
@@ -8,6 +8,7 @@ import { card, deck, deckCard } from "@/db/schema";
 import { curveCmc } from "./card-data";
 import type { DeckEntry } from "./deck-types";
 import { parseDecklist } from "./decklist/parse";
+import { UserError } from "./errors";
 import { assertDeckCapacity, consumeImportQuota } from "./limits";
 import { resolveCardNames, type ResolveResult } from "./scryfall";
 
@@ -61,6 +62,11 @@ export async function getDeck(userId: string, deckId: string) {
     description: row.description,
     aiAnalysis: row.aiAnalysis,
     aiAnalyzedAt: row.aiAnalyzedAt,
+    /** The cards changed after the stored AI analysis was written. */
+    aiStale:
+      !!row.aiAnalysis &&
+      !!row.cardsChangedAt &&
+      (!row.aiAnalyzedAt || row.cardsChangedAt.getTime() > row.aiAnalyzedAt.getTime()),
     updatedAt: row.updatedAt,
     entries,
   };
@@ -118,7 +124,78 @@ async function assertOwner(userId: string, deckId: string) {
     .select({ id: deck.id })
     .from(deck)
     .where(and(eq(deck.id, deckId), eq(deck.userId, userId)));
-  if (!row) throw new Error("Deck not found.");
+  if (!row) throw new UserError("Deck not found.");
+}
+
+export const MAX_DISTINCT_CARDS = 250;
+export const MAX_QUANTITY = 99;
+
+const touchCards = (tx: Pick<typeof db, "update">, deckId: string) =>
+  tx.update(deck).set({ cardsChangedAt: new Date(), updatedAt: new Date() }).where(eq(deck.id, deckId));
+
+/**
+ * Adds one copy of a card (by name) to the user's deck, or increases the quantity if it's already
+ * there. The name is resolved through the card cache, so a typo may be fuzzy matched.
+ */
+export async function addCard(userId: string, deckId: string, name: string) {
+  const trimmed = name.trim();
+  if (!trimmed || trimmed.length > 200) throw new UserError("Enter a card name.");
+  await assertOwner(userId, deckId);
+  const { resolved, notFound } = await resolveCardNames([trimmed]);
+  const found = resolved.get(trimmed);
+  if (!found || notFound.length) throw new UserError(`Couldn't find a card named "${trimmed}".`);
+
+  await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ quantity: deckCard.quantity })
+      .from(deckCard)
+      .where(and(eq(deckCard.deckId, deckId), eq(deckCard.oracleId, found.oracleId)));
+    if (existing) {
+      if (existing.quantity >= MAX_QUANTITY) {
+        throw new UserError(`A deck can't hold more than ${MAX_QUANTITY} copies of a card.`);
+      }
+      await tx
+        .update(deckCard)
+        .set({ quantity: existing.quantity + 1 })
+        .where(and(eq(deckCard.deckId, deckId), eq(deckCard.oracleId, found.oracleId)));
+    } else {
+      const [{ n }] = await tx.select({ n: count() }).from(deckCard).where(eq(deckCard.deckId, deckId));
+      if (n >= MAX_DISTINCT_CARDS) {
+        throw new UserError(`A deck can hold at most ${MAX_DISTINCT_CARDS} different cards.`);
+      }
+      await tx.insert(deckCard).values({ deckId, oracleId: found.oracleId, quantity: 1 });
+    }
+    await touchCards(tx, deckId);
+  });
+  return { name: found.name };
+}
+
+export async function setCardQuantity(userId: string, deckId: string, oracleId: string, quantity: number) {
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+    throw new UserError(`Quantity must be between 1 and ${MAX_QUANTITY}.`);
+  }
+  await assertOwner(userId, deckId);
+  await db.transaction(async (tx) => {
+    const updated = await tx
+      .update(deckCard)
+      .set({ quantity })
+      .where(and(eq(deckCard.deckId, deckId), eq(deckCard.oracleId, oracleId)))
+      .returning({ oracleId: deckCard.oracleId });
+    if (!updated.length) throw new UserError("That card isn't in this deck.");
+    await touchCards(tx, deckId);
+  });
+}
+
+export async function removeCard(userId: string, deckId: string, oracleId: string) {
+  await assertOwner(userId, deckId);
+  await db.transaction(async (tx) => {
+    const removed = await tx
+      .delete(deckCard)
+      .where(and(eq(deckCard.deckId, deckId), eq(deckCard.oracleId, oracleId)))
+      .returning({ oracleId: deckCard.oracleId });
+    if (!removed.length) throw new UserError("That card isn't in this deck.");
+    await touchCards(tx, deckId);
+  });
 }
 
 export async function setCommander(userId: string, deckId: string, oracleId: string, isCommander: boolean) {

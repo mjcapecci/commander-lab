@@ -78,6 +78,43 @@ export async function deleteDeckAction(deckId: string) {
   redirect("/decks");
 }
 
+// --- Editing ----------------------------------------------------------------
+
+const Ids = z.object({ deckId: z.string().min(1).max(100) });
+const AddCardInput = Ids.extend({ name: z.string().trim().min(1).max(200) });
+const QuantityInput = Ids.extend({ oracleId: z.string().min(1).max(100), quantity: z.number().int().min(1).max(99) });
+const RemoveInput = Ids.extend({ oracleId: z.string().min(1).max(100) });
+
+const BAD_INPUT = { ok: false, error: "That change couldn't be read." } as const;
+
+export async function addCardAction(input: z.infer<typeof AddCardInput>) {
+  const user = await requireUser();
+  const parsed = AddCardInput.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const result = await attempt(() => decks.addCard(user.id, parsed.data.deckId, parsed.data.name));
+  if (result.ok) refresh();
+  return result;
+}
+
+export async function setCardQuantityAction(input: z.infer<typeof QuantityInput>) {
+  const user = await requireUser();
+  const parsed = QuantityInput.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const { deckId, oracleId, quantity } = parsed.data;
+  const result = await attempt(() => decks.setCardQuantity(user.id, deckId, oracleId, quantity));
+  if (result.ok) refresh();
+  return result;
+}
+
+export async function removeCardAction(input: z.infer<typeof RemoveInput>) {
+  const user = await requireUser();
+  const parsed = RemoveInput.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const result = await attempt(() => decks.removeCard(user.id, parsed.data.deckId, parsed.data.oracleId));
+  if (result.ok) refresh();
+  return result;
+}
+
 // --- AI ---------------------------------------------------------------------
 
 export async function analyzeDeckAction(deckId: string) {

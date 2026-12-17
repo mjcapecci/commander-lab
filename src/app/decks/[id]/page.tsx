@@ -124,6 +124,7 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
         deckId={deck.id}
         analysis={deck.aiAnalysis ?? null}
         analyzedAt={deck.aiAnalyzedAt?.toISOString() ?? null}
+        stale={deck.aiStale}
         canAnalyze={!!commander}
       />
 
