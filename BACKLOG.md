@@ -13,7 +13,7 @@ reports these at the end of a run.
 
 | ID | Title | Status | Priority |
 | --- | --- | --- | --- |
-| [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | To do | High |
+| [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | Done | High |
 | [CL-3](#cl-3-card-data-fixes) | Card data fixes | To do | High |
 | [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | To do | High |
 | [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | To do | High |
@@ -41,30 +41,6 @@ reports these at the end of a run.
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
 
 ---
-
-## CL-2: Close the local database lock gap
-
-**Status:** To do · **Priority:** High
-
-**Problem:** PGlite corrupts its data directory if two processes open it, so
-`src/db/pglite-lock.ts` writes a PID lockfile. In one manual test,
-`npm run dev` appeared to start while `npm run db:serve` held the lock. It
-was never confirmed whether the lock was bypassed or the test was flawed.
-
-**Acceptance criteria:**
-- [ ] Reproduce or rule out the bypass: with `npm run db:serve` running,
-      `npm run dev`, `npm run db:migrate` and `npm run db:studio` each exit
-      with the "in use by another process" message and don't open the
-      database. Record what you found in the PR.
-- [ ] Fix any bypass found. The lock is taken by the process that actually
-      opens PGlite (or its long-lived parent), and is released on exit,
-      SIGINT, SIGTERM and SIGHUP.
-- [ ] A lockfile left by a process that no longer exists doesn't block.
-- [ ] Unit tests for `lockPgliteDir`: no lock, own lock, live other process,
-      stale lock.
-
-**Notes:** To test without disturbing your own checkout, set `PGLITE_DIR` to
-a temporary directory.
 
 ## CL-3: Card data fixes
 
@@ -608,6 +584,7 @@ third party.
 | CL-0 | Foundation | 2026-12-13 | initial commit |
 | CL-28 | Security fixes for the foundation | 2026-12-16 | cl-28-security-fixes / #1 |
 | CL-1 | Database test harness and data-layer tests | 2026-12-16 | cl-1-db-test-harness / #2 |
+| CL-2 | Close the local database lock gap | 2026-12-16 | cl-2-pglite-lock / #TBD |
 
 ### CL-0: Foundation
 
@@ -656,6 +633,30 @@ could send megabytes of made-up text to the AI at the operator's cost.
       (`AI_GLOBAL_DAILY_LIMIT`, default 500), so many sign-ups can't run up
       the bill. Users get a plain "AI is busy today" message.
 - [x] Tests for each of the above.
+
+### CL-2: Close the local database lock gap
+
+**Status:** Done · **Priority:** High
+
+**Problem:** PGlite corrupts its data directory if two processes open it, so
+`src/db/pglite-lock.ts` writes a PID lockfile. In one manual test,
+`npm run dev` appeared to start while `npm run db:serve` held the lock. It
+was never confirmed whether the lock was bypassed or the test was flawed.
+
+**Acceptance criteria:**
+- [x] Reproduce or rule out the bypass: with `npm run db:serve` running,
+      `npm run dev`, `npm run db:migrate` and `npm run db:studio` each exit
+      with the "in use by another process" message and don't open the
+      database. Record what you found in the PR.
+- [x] Fix any bypass found. The lock is taken by the process that actually
+      opens PGlite (or its long-lived parent), and is released on exit,
+      SIGINT, SIGTERM and SIGHUP.
+- [x] A lockfile left by a process that no longer exists doesn't block.
+- [x] Unit tests for `lockPgliteDir`: no lock, own lock, live other process,
+      stale lock.
+
+**Notes:** To test without disturbing your own checkout, set `PGLITE_DIR` to
+a temporary directory.
 
 ### CL-1: Database test harness and data-layer tests
 

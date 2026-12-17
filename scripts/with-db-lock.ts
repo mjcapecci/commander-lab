@@ -23,5 +23,5 @@ try {
 
 const [cmd, ...args] = process.argv.slice(2).map((a) => a.replaceAll("{dir}", dir));
 const child = spawn(cmd, args, { stdio: "inherit", shell: false });
-for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => child.kill(sig));
+for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(sig, () => child.kill(sig));
 child.on("exit", (code) => process.exit(code ?? 0));
