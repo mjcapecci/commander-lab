@@ -549,7 +549,7 @@ third party.
 | CL-7 | Edit a deck in place | 2026-12-17 | cl-7-edit-deck / #12 |
 | CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #13 |
 | CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #14 |
-| CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #TBD |
+| CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #15 |
 
 ### CL-0: Foundation
 
