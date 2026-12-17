@@ -555,7 +555,7 @@ third party.
 | CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #18 |
 | CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #19 |
 | CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #20 |
-| CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #TBD |
+| CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #21 |
 
 ### CL-0: Foundation
 
