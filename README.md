@@ -49,6 +49,26 @@ To browse the data:
 | `npm test` | unit tests (parser, analysis, goldfish engine) |
 | `npm run typecheck` / `npm run lint` | |
 
+## Setting up Google and Discord sign-in
+
+Both are optional. A provider's button appears on the sign-in and sign-up pages only when its client ID and secret are both set. Restart the server after changing env vars.
+
+| Provider | Create the app at | Env vars |
+|---|---|---|
+| Google | [Google Cloud Console](https://console.cloud.google.com/apis/credentials): create an OAuth client ID of type "Web application" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Discord | [Discord Developer Portal](https://discord.com/developers/applications): New Application, then OAuth2 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` |
+
+Add these redirect (callback) URLs to each app:
+
+| | Local | Production |
+|---|---|---|
+| Google | `http://localhost:3000/api/auth/callback/google` | `https://<your-domain>/api/auth/callback/google` |
+| Discord | `http://localhost:3000/api/auth/callback/discord` | `https://<your-domain>/api/auth/callback/discord` |
+
+Set `BETTER_AUTH_URL` to the app's origin (`http://localhost:3000` locally). Google also needs the app's origin under "Authorized JavaScript origins".
+
+Signing in with a provider links to an existing account with the same email only if the provider says the email is verified (Google's `email_verified`, Discord's `verified`). If the existing account's own email was never verified, linking also removes its password and signs out its other sessions, so only the provider's owner keeps access.
+
 ## Deploying (Vercel + Neon)
 
 1. Create a Neon project and copy its pooled connection string.

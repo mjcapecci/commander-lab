@@ -6,12 +6,8 @@ import { nextCookies } from "better-auth/next-js";
 
 import { db, schema } from "@/db";
 
-function oauth(id?: string, secret?: string) {
-  return id && secret ? { clientId: id, clientSecret: secret } : undefined;
-}
-
-const google = oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
-const discord = oauth(process.env.DISCORD_CLIENT_ID, process.env.DISCORD_CLIENT_SECRET);
+import { secureLinkedAccount } from "./account-security";
+import { enabledProviders, socialProviderConfigs } from "./oauth-providers";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -24,16 +20,29 @@ export const auth = betterAuth({
     },
   }),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
-  socialProviders: {
-    ...(google && { google }),
-    ...(discord && { discord }),
+  socialProviders: socialProviderConfigs(process.env),
+  account: {
+    accountLinking: {
+      enabled: true,
+      // No trusted providers: linking needs the provider to report a verified email.
+      trustedProviders: [],
+      // Sign-up doesn't verify email, so local accounts are usually unverified. Linking is
+      // allowed anyway; secureLinkedAccount then removes the password and other sessions.
+      requireLocalEmailVerified: false,
+    },
+  },
+  databaseHooks: {
+    account: {
+      create: {
+        after: async (acct) => {
+          await secureLinkedAccount(acct.userId, acct.providerId);
+        },
+      },
+    },
   },
   // Must be last: lets server actions set auth cookies.
   plugins: [nextCookies()],
 });
 
 /** Which OAuth buttons to show on the sign-in page. */
-export const enabledSocialProviders = [
-  ...(google ? (["google"] as const) : []),
-  ...(discord ? (["discord"] as const) : []),
-];
+export const enabledSocialProviders = enabledProviders(process.env);

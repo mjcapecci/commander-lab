@@ -20,6 +20,17 @@ export async function UserMenu() {
   }
   return (
     <div className="flex items-center gap-3 text-sm">
+      {session.user.image && (
+        // eslint-disable-next-line @next/next/no-img-element -- provider avatars come from arbitrary CDNs
+        <img
+          src={session.user.image}
+          alt=""
+          width={28}
+          height={28}
+          referrerPolicy="no-referrer"
+          className="h-7 w-7 rounded-full border border-border object-cover"
+        />
+      )}
       <span className="hidden text-muted sm:inline">{session.user.name}</span>
       <SignOutButton />
     </div>
