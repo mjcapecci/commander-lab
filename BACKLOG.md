@@ -552,7 +552,7 @@ third party.
 | CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #15 |
 | CL-11 | Email verification and password reset | 2026-12-17 | cl-11-email-verification / #16 |
 | CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #17 |
-| CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #TBD |
+| CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #18 |
 
 ### CL-0: Foundation
 
