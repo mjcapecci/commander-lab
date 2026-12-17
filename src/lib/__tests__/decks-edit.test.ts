@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { card, deck, deckCard } from "@/db/schema";
 import { createTestDb, seedUsers } from "@/test/db";
 
-import { addCard, getDeck, importDeck, removeCard, saveAiAnalysis, setCardQuantity } from "../decks";
+import { addCard, getDeck, importDeck, removeCard, saveAiAnalysis, setCardQuantity, setCardRoles } from "../decks";
 import { UserError } from "../errors";
 
 const sf = (name: string) => ({
@@ -126,6 +126,20 @@ describe("editing a deck", () => {
     await new Promise((r) => setTimeout(r, 5));
     await saveAiAnalysis("alice", deckId, analysis);
     expect((await getDeck("alice", deckId))!.aiStale).toBe(false);
+  });
+
+  it("overrides a card's roles and resets them to detected", async () => {
+    const roles = async () => (await getDeck("alice", deckId))!.entries.find((e) => e.name === "Arcane Signet")!.roleOverride;
+    expect(await roles()).toBeNull();
+    await setCardRoles("alice", deckId, "or-Arcane Signet", ["draw", "ramp", "nope"]);
+    expect(await roles()).toEqual(["ramp", "draw"]);
+    await setCardRoles("alice", deckId, "or-Arcane Signet", []);
+    expect(await roles()).toEqual([]);
+    await setCardRoles("alice", deckId, "or-Arcane Signet", null);
+    expect(await roles()).toBeNull();
+    await expect(setCardRoles("alice", deckId, "or-Missing", ["ramp"])).rejects.toThrow(UserError);
+    await expect(setCardRoles("bob", deckId, "or-Arcane Signet", ["ramp"])).rejects.toThrow("Deck not found.");
+    expect(await roles()).toBeNull();
   });
 
   it("refuses edits to other users' decks", async () => {

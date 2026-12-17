@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { analyzeDeck, cardRoles, countPips, hypergeometric, hypergeometricAtLeast } from "../analysis";
+import { analyzeDeck, cardRoles, countPips, effectiveRoles, hypergeometric, hypergeometricAtLeast } from "../analysis";
 import type { DeckEntry } from "../deck-types";
 
 const entry = (over: Partial<DeckEntry>): DeckEntry => ({
@@ -91,5 +91,40 @@ describe("opening hand with MDFC lands", () => {
     const mean = (r: typeof without) => r.openingHand.landsDist.reduce((s, d) => s + d.lands * d.probability, 0);
     expect(mean(withMdfc)).toBeCloseTo(7 * 0.35, 5);
     expect(mean(without)).toBeCloseTo(7 * 0.3, 5);
+  });
+});
+
+describe("role overrides", () => {
+  const commander = entry({ name: "Cmdr", isCommander: true, typeLine: "Legendary Creature — Elf" });
+  const ring = (over: Partial<DeckEntry> = {}) => entry({ name: "Sol Ring", oracleText: "{T}: Add {C}{C}.", ...over });
+  const roleRow = (cards: DeckEntry[], role: string) =>
+    analyzeDeck([commander, ...cards]).roles.find((r) => r.role === role)!;
+
+  it("uses detected roles when there is no override", () => {
+    expect(effectiveRoles(ring())).toEqual(["ramp"]);
+    expect(effectiveRoles(ring({ roleOverride: null }))).toEqual(["ramp"]);
+  });
+
+  it("replaces detected roles; an empty override means no roles; unknown names are dropped", () => {
+    expect(effectiveRoles(ring({ roleOverride: ["draw", "ramp", "bogus"] }))).toEqual(["ramp", "draw"]);
+    expect(effectiveRoles(ring({ roleOverride: [] }))).toEqual([]);
+  });
+
+  it("feeds role counts and the opening-hand ramp odds", () => {
+    const filler = entry({ name: "Filler" });
+    expect(analyzeDeck([commander, ring(), filler]).openingHand.rampInOpener).toBeGreaterThan(0);
+    expect(analyzeDeck([commander, ring({ roleOverride: [] }), filler]).openingHand.rampInOpener).toBe(0);
+    expect(roleRow([ring({ roleOverride: [] })], "ramp").count).toBe(0);
+
+    const added = roleRow([filler, entry({ name: "Odd", roleOverride: ["removal"] })], "removal");
+    expect(added).toMatchObject({ count: 1, cards: ["Odd"] });
+  });
+
+  it("changes the low-role issues", () => {
+    const issues = (cards: DeckEntry[]) => analyzeDeck([commander, ...cards]).issues.map((i) => i.message).join("\n");
+    const many = (over: Partial<DeckEntry>) =>
+      Array.from({ length: 10 }, (_, i) => entry({ name: `Rock ${i}`, ...over }));
+    expect(issues(many({}))).toContain("Ramp: 0 found");
+    expect(issues(many({ roleOverride: ["ramp"] }))).not.toContain("Ramp:");
   });
 });

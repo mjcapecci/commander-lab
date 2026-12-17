@@ -3,10 +3,10 @@
 import { useOptimistic, useState, useTransition } from "react";
 
 import { ManaCost } from "@/components/mana";
-import { allowsMultiple, CARD_TYPES, cardRoles, primaryType, ROLE_LABELS } from "@/lib/analysis";
+import { allowsMultiple, CARD_TYPES, effectiveRoles, primaryType, ROLE_LABELS, ROLES, type Role } from "@/lib/analysis";
 import type { DeckEntry } from "@/lib/deck-types";
 
-import { removeCardAction, setCardQuantityAction, setCommanderAction } from "../actions";
+import { removeCardAction, setCardQuantityAction, setCardRolesAction, setCommanderAction } from "../actions";
 import { AddCard } from "./add-card";
 
 export function CardList({ deckId, entries }: { deckId: string; entries: DeckEntry[] }) {
@@ -31,6 +31,14 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
     runEdit(() => setCardQuantityAction({ deckId, oracleId: e.oracleId, quantity }));
   const remove = (e: DeckEntry) => runEdit(() => removeCardAction({ deckId, oracleId: e.oracleId }));
 
+  const [rolesOpen, setRolesOpen] = useState<string | null>(null);
+  const setRoles = (e: DeckEntry, roles: Role[] | null) =>
+    runEdit(() => setCardRolesAction({ deckId, oracleId: e.oracleId, roles }));
+  const toggleRole = (e: DeckEntry, role: Role) => {
+    const current = effectiveRoles(e);
+    setRoles(e, current.includes(role) ? current.filter((r) => r !== role) : [...current, role]);
+  };
+
   const toggle = (e: DeckEntry) =>
     startTransition(async () => {
       setOptimistic({ oracleId: e.oracleId, isCommander: !e.isCommander });
@@ -45,12 +53,12 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
 
   const Row = ({ e }: { e: DeckEntry }) => {
     const canLead = /\bLegendary\b/.test(e.typeLine) && /\b(Creature|Planeswalker)\b/.test(e.typeLine);
-    const roles = cardRoles(e);
+    const roles = effectiveRoles(e);
+    const overridden = !!e.roleOverride;
+    const open = rolesOpen === e.oracleId;
     return (
-      <li
-        className="group flex items-center gap-2 rounded px-1.5 py-0.5 text-sm hover:bg-surface-2"
-        onMouseEnter={() => setPreview(e)}
-      >
+      <li className="rounded px-1.5 py-0.5 text-sm hover:bg-surface-2" onMouseEnter={() => setPreview(e)}>
+      <div className="group flex items-center gap-2">
         {editing ? (
           <span className="flex items-center gap-1">
             <button
@@ -77,6 +85,18 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
         <span className="min-w-0 flex-1 truncate" title={roles.map((r) => ROLE_LABELS[r]).join(", ")}>
           {e.name}
         </span>
+        {overridden && (
+          <span className="text-xs text-accent" title="Roles set by you">
+            Custom roles
+          </span>
+        )}
+        <button
+          className={`text-xs hover:underline ${open || overridden ? "text-accent" : "hidden text-faint group-hover:inline"}`}
+          aria-expanded={open}
+          onClick={() => setRolesOpen(open ? null : e.oracleId)}
+        >
+          Roles
+        </button>
         {editing && e.quantity > 1 && !allowsMultiple(e) && (
           <span className="text-xs text-warning" title="Commander decks are singleton">
             Singleton
@@ -101,6 +121,27 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
           </button>
         )}
         <ManaCost cost={e.manaCost} />
+      </div>
+      {open && (
+        <div className="flex flex-wrap items-center gap-1.5 py-1 pl-7">
+          {ROLES.map((r) => (
+            <button
+              key={r}
+              className={`btn btn-sm ${roles.includes(r) ? "text-accent" : "text-muted"}`}
+              aria-pressed={roles.includes(r)}
+              disabled={editPending}
+              onClick={() => toggleRole(e, r)}
+            >
+              {ROLE_LABELS[r]}
+            </button>
+          ))}
+          {overridden && (
+            <button className="text-xs hover:underline" disabled={editPending} onClick={() => setRoles(e, null)}>
+              Reset to detected
+            </button>
+          )}
+        </div>
+      )}
       </li>
     );
   };

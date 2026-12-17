@@ -100,7 +100,7 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
 
       <section className="card p-5">
         <h2 className="title-section mb-1">Deck roles</h2>
-        <p className="mb-4 text-xs text-muted">Detected from card text. Heuristic, so use it as a checklist rather than gospel.</p>
+        <p className="mb-4 text-xs text-muted">Detected from card text, plus any roles you set in the card list. Use it as a checklist rather than gospel.</p>
         <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           {report.roles.map((r) => {
             const target = ROLE_TARGETS[r.role];

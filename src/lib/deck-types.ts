@@ -15,6 +15,8 @@ export type DeckEntry = {
   backImageNormal: string | null;
   commanderLegal: boolean;
   priceUsd: string | null;
+  /** Roles the user set for this card; null/absent means use the detected ones. */
+  roleOverride?: string[] | null;
 };
 
 export const COLORS = ["W", "U", "B", "R", "G"] as const;

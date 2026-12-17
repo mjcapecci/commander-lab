@@ -85,6 +85,16 @@ export function cardRoles(entry: Pick<DeckEntry, "oracleText" | "typeLine">): Ro
   return roles;
 }
 
+/** Keeps only known role names, deduplicated, in canonical order. */
+export function normalizeRoles(roles: readonly string[] | null | undefined): Role[] {
+  return ROLES.filter((r) => roles?.includes(r));
+}
+
+/** The user's roles for a card if they set any (even none), otherwise the detected ones. */
+export function effectiveRoles(entry: Pick<DeckEntry, "oracleText" | "typeLine" | "roleOverride">): Role[] {
+  return entry.roleOverride ? normalizeRoles(entry.roleOverride) : cardRoles(entry);
+}
+
 // ---------------------------------------------------------------------------
 // Card types
 // ---------------------------------------------------------------------------
@@ -215,7 +225,7 @@ export function analyzeDeck(entries: DeckEntry[]): DeckReport {
 
   // Roles
   const roleMap = new Map<Role, DeckEntry[]>();
-  for (const e of library) for (const r of cardRoles(e)) roleMap.set(r, [...(roleMap.get(r) ?? []), e]);
+  for (const e of library) for (const r of effectiveRoles(e)) roleMap.set(r, [...(roleMap.get(r) ?? []), e]);
   const roles = ROLES.map((role) => ({
     role,
     count: count(roleMap.get(role) ?? []),
@@ -283,7 +293,7 @@ export function analyzeDeck(entries: DeckEntry[]): DeckReport {
   for (const [role, [min]] of Object.entries(ROLE_TARGETS) as [Role, [number, number]][]) {
     const n = roles.find((r) => r.role === role)!.count;
     if (n < min) {
-      issues.push({ severity: "info", message: `${ROLE_LABELS[role]}: ${n} detected (typical: ${min}+). Detection is heuristic; check the card list.` });
+      issues.push({ severity: "info", message: `${ROLE_LABELS[role]}: ${n} found (typical: ${min}+). Detection is heuristic; check the card list and adjust roles there.` });
     }
   }
   for (const c of colorIdentity) {
