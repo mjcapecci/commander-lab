@@ -5,7 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
 import { parseDecklist } from "@/lib/decklist/parse";
 
-import { extractFromImagesAction, importDeckAction } from "../actions";
+import { extractFromImagesAction, importDeckAction, importFromLinkAction } from "../actions";
 
 const MAX_EDGE = 1568; // Claude's vision sweet spot; larger images are downscaled server-side anyway.
 const MAX_TILES = 8;
@@ -44,6 +44,8 @@ export function ImportForm() {
   const [notice, setNotice] = useState<string | null>(null);
   const [missing, setMissing] = useState<string[]>([]);
   const [corrected, setCorrected] = useState<{ input: string; matched: string }[]>([]);
+  const [link, setLink] = useState("");
+  const [loadingLink, startLink] = useTransition();
   const [reading, startReading] = useTransition();
   const [importing, startImport] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -84,6 +86,22 @@ export function ImportForm() {
     });
   }
 
+  function loadLink() {
+    setError(null);
+    setNotice(null);
+    startLink(async () => {
+      const result = await importFromLinkAction({ url: link });
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setText(result.data.text);
+      setMissing([]);
+      if (result.data.name && !name) setName(result.data.name);
+      setNotice("Deck loaded from Archidekt. Review it below, then import.");
+    });
+  }
+
   function submit(allowMissing: boolean) {
     setError(null);
     startImport(async () => {
@@ -110,6 +128,21 @@ export function ImportForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
+        </div>
+        <div>
+          <label className="label" htmlFor="deck-link">Archidekt link</label>
+          <div className="flex gap-2">
+            <input
+              id="deck-link"
+              className="input"
+              placeholder="archidekt.com/decks/123456/my-deck"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+            />
+            <button type="button" className="btn" disabled={!link.trim() || loadingLink} onClick={loadLink}>
+              {loadingLink ? "Loading…" : "Load"}
+            </button>
+          </div>
         </div>
         <div>
           <div className="mb-1 flex items-end justify-between">
