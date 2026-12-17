@@ -1,11 +1,12 @@
 import { count, eq, sql } from "drizzle-orm";
 
 import type { DB } from "@/db";
-import { deck, importUsage } from "@/db/schema";
+import { autocompleteUsage, deck, importUsage } from "@/db/schema";
 
 import { UserError } from "./errors";
 
 export const DEFAULT_IMPORT_HOURLY_LIMIT = 30;
+export const DEFAULT_AUTOCOMPLETE_PER_MINUTE = 60;
 export const DEFAULT_MAX_DECKS_PER_USER = 250;
 
 const intEnv = (value: string | undefined, fallback: number) => {
@@ -37,4 +38,19 @@ export async function assertDeckCapacity(db: DB, userId: string) {
   if (row.n >= max) {
     throw new UserError(`You've reached the limit of ${max} decks. Delete one to import another.`);
   }
+}
+
+/** Counts one autocomplete request against the user's per-minute limit; throws past it. */
+export async function consumeAutocompleteQuota(db: DB, userId: string, now = new Date()) {
+  const limit = intEnv(process.env.AUTOCOMPLETE_PER_MINUTE, DEFAULT_AUTOCOMPLETE_PER_MINUTE);
+  const minute = now.toISOString().slice(0, 16);
+  const [row] = await db
+    .insert(autocompleteUsage)
+    .values({ userId, minute, count: 1 })
+    .onConflictDoUpdate({
+      target: [autocompleteUsage.userId, autocompleteUsage.minute],
+      set: { count: sql`${autocompleteUsage.count} + 1` },
+    })
+    .returning({ count: autocompleteUsage.count });
+  if (row.count > limit) throw new UserError("Too many searches. Please wait a moment.");
 }

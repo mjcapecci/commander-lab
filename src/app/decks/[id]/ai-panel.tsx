@@ -22,11 +22,13 @@ export function AiPanel({
   deckId,
   analysis,
   analyzedAt,
+  stale,
   canAnalyze,
 }: {
   deckId: string;
   analysis: DeckAnalysisAI | null;
   analyzedAt: string | null;
+  stale: boolean;
   canAnalyze: boolean;
 }) {
   const [pending, start] = useTransition();
@@ -54,6 +56,9 @@ export function AiPanel({
           {pending ? "Analyzing… (up to a minute)" : analysis ? "Re-analyze" : "Analyze deck"}
         </button>
       </div>
+      {stale && analysis && (
+        <p className="mt-3 text-sm text-warning">Deck changed since analysis. Re-analyze to refresh it.</p>
+      )}
       {!canAnalyze && <p className="mt-3 text-sm text-muted">Mark your commander first so the analysis knows what the deck is built around.</p>}
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
       {analysis && (

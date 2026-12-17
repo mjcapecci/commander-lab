@@ -152,6 +152,8 @@ export const deck = pgTable(
     sourceText: text("source_text"),
     aiAnalysis: jsonb("ai_analysis").$type<DeckAnalysisAI>(),
     aiAnalyzedAt: timestamp("ai_analyzed_at"),
+    // Last time the card list was edited; newer than aiAnalyzedAt means the analysis is out of date.
+    cardsChangedAt: timestamp("cards_changed_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -206,6 +208,19 @@ export const importUsage = pgTable(
     count: integer("count").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.userId, t.hour] })],
+);
+
+// Per-user per-minute counter capping card name autocomplete requests.
+export const autocompleteUsage = pgTable(
+  "autocomplete_usage",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    minute: text("minute").notNull(), // YYYY-MM-DDTHH:mm (UTC)
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.minute] })],
 );
 
 // Better Auth's database-backed rate limiter (model "rateLimit").
