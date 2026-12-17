@@ -544,7 +544,7 @@ third party.
 | CL-29 | Hydration warning from browser extensions | 2026-12-16 | cl-29-hydration-warning / #6 |
 | CL-4 | End-to-end tests | 2026-12-17 | cl-4-e2e-tests / #8 |
 | CL-5 | Google and Discord sign-in | 2026-12-17 | cl-5-oauth-sign-in / #9 |
-| CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #TBD |
+| CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #10 |
 
 ### CL-0: Foundation
 
