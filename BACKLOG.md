@@ -551,7 +551,7 @@ third party.
 | CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #14 |
 | CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #15 |
 | CL-11 | Email verification and password reset | 2026-12-17 | cl-11-email-verification / #16 |
-| CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #TBD |
+| CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #17 |
 
 ### CL-0: Foundation
 
