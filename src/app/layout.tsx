@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { FAN_CONTENT_NOTICE } from "@/components/legal";
 import { HeaderUserSkeleton } from "@/components/skeletons";
+import { ThemeInitScript } from "@/components/theme-init-script";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
-import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -19,7 +20,11 @@ export const metadata: Metadata = {
   description: "Import, analyze and goldfish your Commander decks.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// Per-request CSP nonces mean no static shell: every route renders on demand.
+export const instant = false;
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
   return (
     // Browser extensions add attributes to <html> before React hydrates; only
     // <html> is exempt, so <body> and its children are still checked.
@@ -28,10 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
       <body className="flex min-h-full flex-col font-sans">
+        <Suspense>
+          <ThemeInitScript />
+        </Suspense>
         <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
             <Link href="/" className="font-semibold tracking-tight">
