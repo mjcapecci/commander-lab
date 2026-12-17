@@ -12,7 +12,8 @@ import * as schema from "./schema";
 /**
  * Both drivers speak Postgres, so the app codes against the shared base type.
  * - DATABASE_URL set   -> Neon (production / preview deployments)
- * - DATABASE_URL unset -> embedded PGlite stored in PGLITE_DIR (local dev)
+ * - DATABASE_URL unset -> embedded PGlite stored in PGLITE_DIR (local dev);
+ *                         PGLITE_DIR=memory:// keeps it in memory (tests)
  */
 export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
 
@@ -22,7 +23,8 @@ function createDb(): DB {
     return drizzleNeon({ client: new Pool({ connectionString: url }), schema }) as unknown as DB;
   }
   const dir = process.env.PGLITE_DIR ?? "./.data/pglite";
-  lockPgliteDir(dir);
+  // `memory://` is a throwaway in-process database (tests): nothing to lock or create.
+  if (dir !== "memory://") lockPgliteDir(dir);
   const client = new PGlite(dir);
   return drizzlePglite({ client, schema }) as unknown as DB;
 }
