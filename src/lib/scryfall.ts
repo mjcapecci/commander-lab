@@ -5,12 +5,14 @@ import { inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { card, type CardFace } from "@/db/schema";
 
+import { scryfallUserAgent } from "./user-agent";
+
 // Scryfall asks for a descriptive UA, an Accept header, and <= 10 req/s.
-const HEADERS = {
-  "User-Agent": "CommanderLab/0.1 (+https://github.com/commander-lab)",
+const headers = () => ({
+  "User-Agent": scryfallUserAgent(),
   Accept: "application/json",
   "Content-Type": "application/json",
-};
+});
 const API = "https://api.scryfall.com";
 const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14; // refresh card data every two weeks
 
@@ -126,7 +128,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function fetchCollection(names: string[]): Promise<{ found: ScryfallCard[]; notFound: string[] }> {
   const res = await fetch(`${API}/cards/collection`, {
     method: "POST",
-    headers: HEADERS,
+    headers: headers(),
     body: JSON.stringify({ identifiers: names.map((name) => ({ name })) }),
     cache: "no-store",
   });
@@ -137,7 +139,7 @@ async function fetchCollection(names: string[]): Promise<{ found: ScryfallCard[]
 
 async function fetchFuzzy(name: string): Promise<ScryfallCard | null> {
   const res = await fetch(`${API}/cards/named?fuzzy=${encodeURIComponent(name)}`, {
-    headers: HEADERS,
+    headers: headers(),
     cache: "no-store",
   });
   if (res.status === 404) return null;

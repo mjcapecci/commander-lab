@@ -238,7 +238,8 @@ export function analyzeDeck(entries: DeckEntry[]): DeckReport {
 
   // Opening hand math (library only; commander starts in the command zone)
   const N = count(library);
-  const L = count(lands);
+  // MDFCs with a land back face count as lands for the opening-hand odds.
+  const L = count(lands) + mdfcLandCount;
   const rampCount = count(roleMap.get("ramp") ?? []);
   const handSize = Math.min(7, N);
   const landsDist = Array.from({ length: handSize + 1 }, (_, k) => ({
@@ -293,7 +294,7 @@ export function analyzeDeck(entries: DeckEntry[]): DeckReport {
     totalCards,
     commanders: commanders.map((c) => c.name),
     colorIdentity,
-    landCount: L,
+    landCount: count(lands),
     mdfcLandCount,
     nonlandCount,
     averageCmc: nonlandCount ? cmcSum / nonlandCount : 0,

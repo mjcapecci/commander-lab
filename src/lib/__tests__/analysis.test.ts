@@ -71,3 +71,25 @@ describe("analyzeDeck", () => {
     expect(report.openingHand.keepable).toBeGreaterThan(0);
   });
 });
+
+describe("opening hand with MDFC lands", () => {
+  const filler = (n: number) =>
+    Array.from({ length: n }, (_, i) => entry({ name: `Spell ${i}`, oracleId: `s${i}`, typeLine: "Artifact" }));
+  const land = entry({ name: "Forest", oracleId: "f", typeLine: "Basic Land - Forest", quantity: 30 });
+
+  it("counts MDFC land backs as lands in the odds, but keeps the Lands stat separate", () => {
+    const mdfc = entry({
+      name: "Sea Gate Restoration // Sea Gate, Reborn",
+      oracleId: "m",
+      typeLine: "Sorcery // Land",
+      quantity: 5,
+    });
+    const without = analyzeDeck([land, ...filler(70)]);
+    const withMdfc = analyzeDeck([land, mdfc, ...filler(65)]);
+    expect(withMdfc.landCount).toBe(30);
+    expect(withMdfc.mdfcLandCount).toBe(5);
+    const mean = (r: typeof without) => r.openingHand.landsDist.reduce((s, d) => s + d.lands * d.probability, 0);
+    expect(mean(withMdfc)).toBeCloseTo(7 * 0.35, 5);
+    expect(mean(without)).toBeCloseTo(7 * 0.3, 5);
+  });
+});

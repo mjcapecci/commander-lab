@@ -5,6 +5,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { card, deck, deckCard } from "@/db/schema";
 
+import { curveCmc } from "./card-data";
 import type { DeckEntry } from "./deck-types";
 import { parseDecklist } from "./decklist/parse";
 import { resolveCardNames, type ResolveResult } from "./scryfall";
@@ -41,7 +42,7 @@ export async function getDeck(userId: string, deckId: string) {
       quantity,
       isCommander,
       manaCost: c.manaCost,
-      cmc: c.cmc,
+      cmc: curveCmc(c),
       typeLine: c.typeLine,
       oracleText: c.oracleText,
       colorIdentity: c.colorIdentity,
