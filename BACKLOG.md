@@ -25,7 +25,7 @@ reports these at the end of a run.
 | [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | Done | High |
 | [CL-10](#cl-10-production-readiness) | Production readiness | Done | High |
 | [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | Done | Medium |
-| [CL-12](#cl-12-account-settings) | Account settings | To do | Medium |
+| [CL-12](#cl-12-account-settings) | Account settings | Done | Medium |
 | [CL-13](#cl-13-export-a-decklist) | Export a decklist | To do | Medium |
 | [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | To do | Medium |
 | [CL-15](#cl-15-custom-card-roles) | Custom card roles | To do | Medium |
@@ -261,24 +261,24 @@ a forgotten password.
 
 ## CL-12: Account settings
 
-**Status:** To do · **Priority:** Medium · **Depends on:** CL-9
+**Status:** Done · **Priority:** Medium · **Depends on:** CL-9
 
 **Problem:** Users can't change their name or password, see their linked
 sign-in methods, see how many AI requests they have left, or delete their
 account.
 
 **Acceptance criteria:**
-- [ ] `/settings` (linked from the user menu): change name; change password
+- [x] `/settings` (linked from the user menu): change name; change password
       (current password required); list linked Google/Discord accounts with
       link and unlink (can't unlink the last sign-in method).
-- [ ] "AI requests today: N of M", also shown next to the AI buttons.
-- [ ] "Sign out of other sessions".
-- [ ] "Delete account": type your email to confirm, and re-enter your
+- [x] "AI requests today: N of M", also shown next to the AI buttons.
+- [x] "Sign out of other sessions".
+- [x] "Delete account": type your email to confirm, and re-enter your
       password (or sign in again with your provider if you have none);
       deletes the user and all their decks, sessions and AI usage; signs out.
       Tested in `src/lib/`.
-- [ ] Changing the password offers to sign out other sessions (on by default).
-- [ ] `/privacy` updated to describe self-service deletion.
+- [x] Changing the password offers to sign out other sessions (on by default).
+- [x] `/privacy` updated to describe self-service deletion.
 
 ## CL-13: Export a decklist
 
@@ -551,6 +551,7 @@ third party.
 | CL-9 | Legal pages and attribution | 2026-12-17 | cl-9-legal-pages / #14 |
 | CL-10 | Production readiness | 2026-12-17 | cl-10-production-readiness / #15 |
 | CL-11 | Email verification and password reset | 2026-12-17 | cl-11-email-verification / #16 |
+| CL-12 | Account settings | 2026-12-17 | cl-12-account-settings / #TBD |
 
 ### CL-0: Foundation
 

@@ -25,6 +25,17 @@ export function assertPromptWithinBudget(
   if (size > budget) throw new AiError("That request is too large for the AI. Try a smaller deck or a shorter question.");
 }
 
+/** How many AI requests the user has made today (UTC) and their daily cap. */
+export async function getAiUsage(db: DB, userId: string, now = new Date()) {
+  const limit = intEnv(process.env.AI_DAILY_LIMIT, 25);
+  const day = now.toISOString().slice(0, 10);
+  const [row] = await db
+    .select({ count: aiUsage.count })
+    .from(aiUsage)
+    .where(and(eq(aiUsage.userId, userId), eq(aiUsage.day, day)));
+  return { used: Math.min(row?.count ?? 0, limit), limit };
+}
+
 /** Per-user daily cap, then a global daily cap across all users. */
 export async function consumeQuota(db: DB, userId: string, now = new Date()) {
   const userLimit = intEnv(process.env.AI_DAILY_LIMIT, 25);

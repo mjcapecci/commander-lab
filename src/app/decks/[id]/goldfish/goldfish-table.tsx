@@ -22,6 +22,7 @@ import {
   type Zone,
 } from "@/lib/goldfish/engine";
 
+import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
 import { adviseTurnAction } from "../../actions";
 
 type Ctx = {
@@ -346,6 +347,7 @@ function Coach({ deckId, state }: { deckId: string; state: GameState }) {
         libraryCount: state.zones.library.length,
         question: question || undefined,
       });
+      refreshAiUsage();
       if (result.ok) setAdvice(result.data);
       else setError(result.error);
     });
@@ -365,6 +367,7 @@ function Coach({ deckId, state }: { deckId: string; state: GameState }) {
         onChange={(e) => setQuestion(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && ask()}
       />
+      <AiUsageNote className="mt-2 text-xs text-muted" />
       {error && <p className="mt-2 text-xs text-danger">{error}</p>}
       {advice && (
         <div className={`mt-3 space-y-2 ${pending ? "opacity-50" : ""}`}>
