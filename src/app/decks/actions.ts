@@ -5,7 +5,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
 import { adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
-import { AdviceRequestSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
+import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
 import { analyzeDeck } from "@/lib/analysis";
 import { formatDecklist } from "@/lib/decklist/parse";
 import * as decks from "@/lib/decks";
@@ -40,20 +40,10 @@ export async function importDeckAction(input: z.infer<typeof ImportInput>) {
   return result;
 }
 
-const ImagesInput = z
-  .array(
-    z.object({
-      data: z.string().max(8_000_000),
-      mediaType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
-    }),
-  )
-  .min(1)
-  .max(8);
-
-export async function extractFromImagesAction(images: z.infer<typeof ImagesInput>) {
+export async function extractFromImagesAction(images: z.infer<typeof ImagesSchema>) {
   const user = await requireUser();
-  const parsed = ImagesInput.safeParse(images);
-  if (!parsed.success) return { ok: false, error: "Upload between 1 and 8 images." } as const;
+  const parsed = ImagesSchema.safeParse(images);
+  if (!parsed.success) return { ok: false, error: "Upload between 1 and 8 images, 8 MB or less in total." } as const;
   return attempt(async () => {
     await consumeAiQuota(user.id);
     const deck = await extractDecklistFromImages(parsed.data);

@@ -56,6 +56,25 @@ export async function consumeQuota(db: DB, userId: string, now = new Date()) {
 }
 
 // ---------------------------------------------------------------------------
+// Image extraction input
+// ---------------------------------------------------------------------------
+
+export const MAX_IMAGES = 8;
+export const MAX_IMAGES_TOTAL_CHARS = 8_000_000; // base64 characters across all images (about 6 MB of files)
+
+/** Checked before the AI is called or any quota is spent. */
+export const ImagesSchema = z
+  .array(
+    z.object({
+      data: z.string().min(1).max(MAX_IMAGES_TOTAL_CHARS),
+      mediaType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
+    }),
+  )
+  .min(1)
+  .max(MAX_IMAGES)
+  .refine((imgs) => imgs.reduce((n, i) => n + i.data.length, 0) <= MAX_IMAGES_TOTAL_CHARS);
+
+// ---------------------------------------------------------------------------
 // Goldfish coach input
 // ---------------------------------------------------------------------------
 

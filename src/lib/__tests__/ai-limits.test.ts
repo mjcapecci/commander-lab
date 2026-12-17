@@ -6,6 +6,7 @@ import { createTestDb, seedUsers } from "@/test/db";
 import {
   AdviceRequestSchema,
   AiError,
+  ImagesSchema,
   assertNamesInDeck,
   assertPromptWithinBudget,
   consumeQuota,
@@ -137,5 +138,20 @@ describe("assertNamesInDeck", () => {
     expect(() => assertNamesInDeck({ ...valid, battlefield: [{ name: "x", tapped: false }] }, deck)).toThrow(UserError);
     expect(() => assertNamesInDeck({ ...valid, graveyard: ["x"] }, deck)).toThrow(UserError);
     expect(() => assertNamesInDeck({ ...valid, command: [{ name: "x", tax: 0 }] }, deck)).toThrow(UserError);
+  });
+});
+
+describe("ImagesSchema", () => {
+  const img = (n: number) => ({ data: "a".repeat(n), mediaType: "image/png" as const });
+
+  it("accepts up to 8 images within 8 MB total", () => {
+    expect(ImagesSchema.safeParse(Array.from({ length: 8 }, () => img(1_000_000))).success).toBe(true);
+  });
+
+  it("rejects more than 8 images, none, or an oversized total", () => {
+    expect(ImagesSchema.safeParse(Array.from({ length: 9 }, () => img(10))).success).toBe(false);
+    expect(ImagesSchema.safeParse([]).success).toBe(false);
+    expect(ImagesSchema.safeParse([img(4_000_000), img(4_000_001)]).success).toBe(false);
+    expect(ImagesSchema.safeParse([img(8_000_001)]).success).toBe(false);
   });
 });

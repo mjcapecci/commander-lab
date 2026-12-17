@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 
 import { db, schema } from "@/db";
 
+import { authRateLimitConfig } from "./auth-rate-limits";
 import { secureLinkedAccount } from "./account-security";
 import { enabledProviders, socialProviderConfigs } from "./oauth-providers";
 
@@ -17,8 +18,10 @@ export const auth = betterAuth({
       session: schema.session,
       account: schema.account,
       verification: schema.verification,
+      rateLimit: schema.rateLimit,
     },
   }),
+  rateLimit: authRateLimitConfig(process.env),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
   socialProviders: socialProviderConfigs(process.env),
   account: {
