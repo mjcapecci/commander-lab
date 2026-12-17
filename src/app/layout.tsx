@@ -17,7 +17,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    // Browser extensions add attributes to <html> before React hydrates; only
+    // <html> is exempt, so <body> and its children are still checked.
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col font-sans">
         <header className="border-b border-border bg-surface">
           <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
