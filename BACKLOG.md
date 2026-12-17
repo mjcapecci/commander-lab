@@ -545,7 +545,7 @@ third party.
 | CL-4 | End-to-end tests | 2026-12-17 | cl-4-e2e-tests / #8 |
 | CL-5 | Google and Discord sign-in | 2026-12-17 | cl-5-oauth-sign-in / #9 |
 | CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #10 |
-| CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #TBD |
+| CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #11 |
 
 ### CL-0: Foundation
 
