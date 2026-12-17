@@ -15,6 +15,8 @@ export type DeckEntry = {
   backImageNormal: string | null;
   commanderLegal: boolean;
   priceUsd: string | null;
+  /** Scryfall's game_changer flag; null/absent when unknown. */
+  gameChanger?: boolean | null;
   /** Roles the user set for this card; null/absent means use the detected ones. */
   roleOverride?: string[] | null;
 };

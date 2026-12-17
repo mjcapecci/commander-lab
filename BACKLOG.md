@@ -29,7 +29,7 @@ reports these at the end of a run.
 | [CL-13](#cl-13-export-a-decklist) | Export a decklist | Done | Medium |
 | [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | Done | Medium |
 | [CL-15](#cl-15-custom-card-roles) | Custom card roles | Done | Medium |
-| [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | To do | Medium |
+| [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | Done | Medium |
 | [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | To do | Medium |
 | [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | To do | Medium |
 | [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | To do | Medium |
@@ -341,22 +341,22 @@ wrong for their deck.
 
 ## CL-16: Commander bracket estimate
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** Players need to say what power bracket their deck is in before
 a game. The app has the data to estimate it.
 
 **Acceptance criteria:**
-- [ ] Store Scryfall's `game_changer` flag on cards (new column and
+- [x] Store Scryfall's `game_changer` flag on cards (new column and
       migration; existing cached cards are refreshed on next use).
-- [ ] Count game changers, mass land denial, extra-turn cards and tutors
+- [x] Count game changers, mass land denial, extra-turn cards and tutors
       (from oracle text), and show an "Estimated bracket" with the reasons
       (e.g. "4 Game Changers → at least bracket 3") following the official
       Commander bracket definitions.
-- [ ] The bracket thresholds live in one table in `src/lib/` with a comment
+- [x] The bracket thresholds live in one table in `src/lib/` with a comment
       naming the definitions they follow, so they're easy to update.
-- [ ] It's clearly labeled an estimate that can't detect two-card combos.
-- [ ] Tests for the detection and the bracket rules.
+- [x] It's clearly labeled an estimate that can't detect two-card combos.
+- [x] Tests for the detection and the bracket rules.
 
 **Needs a person:** Check the thresholds against the current official
 bracket definitions, which Wizards revises from time to time.
@@ -555,6 +555,7 @@ third party.
 | CL-13 | Export a decklist | 2026-12-17 | cl-13-export-decklist / #18 |
 | CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #19 |
 | CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #20 |
+| CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #TBD |
 
 ### CL-0: Foundation
 

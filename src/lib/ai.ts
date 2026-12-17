@@ -128,6 +128,7 @@ export async function analyzeDeckWithAI(entries: DeckEntry[], report: DeckReport
     curve: report.curve.map((c) => c.permanents + c.spells),
     detectedRoles: Object.fromEntries(report.roles.map((r) => [r.role, r.count])),
     keepableOpeners: `${Math.round(report.openingHand.keepable * 100)}%`,
+    estimatedBracket: `${report.bracket.bracket} (${report.bracket.reasons.join("; ")})`,
     issues: report.issues.map((i) => i.message),
   };
   return structured({

@@ -113,6 +113,8 @@ export const card = pgTable(
     commanderLegal: boolean("commander_legal").notNull().default(true),
     edhrecRank: integer("edhrec_rank"),
     priceUsd: text("price_usd"),
+    // null = not fetched since this column was added; refreshed on next lookup.
+    gameChanger: boolean("game_changer"),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (t) => [

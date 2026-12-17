@@ -108,6 +108,21 @@ describe("resolveCardNames", () => {
     expect(res.resolved.get("Sol Ring")!.updatedAt.getTime()).toBeGreaterThan(old.getTime());
   });
 
+  it("stores game_changer and refetches rows cached without it, in one batch", async () => {
+    mockScryfall(["Sol Ring", "Mana Crypt"]);
+    await resolveCardNames(["Sol Ring", "Mana Crypt"]);
+    await db.update(card).set({ gameChanger: null });
+
+    const again = mockScryfall(["Sol Ring", "Mana Crypt"]);
+    const res = await resolveCardNames(["Sol Ring", "Mana Crypt"]);
+    expect(again.calls).toHaveLength(1);
+    expect(res.resolved.get("Sol Ring")!.gameChanger).toBe(false);
+
+    const third = mockScryfall(["Sol Ring"]);
+    await resolveCardNames(["Sol Ring"]);
+    expect(third.fn).not.toHaveBeenCalled();
+  });
+
   it("turns a Scryfall 429 into a plain error and saves nothing", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 429 })));
     const err = await resolveCardNames(["Mox Pearl"]).catch((e) => e);

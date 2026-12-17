@@ -92,6 +92,22 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
         />
       </div>
 
+      <section className="card p-5">
+        <h2 className="title-section mb-1">Estimated bracket</h2>
+        <p className="text-2xl font-semibold tabular-nums">
+          Bracket {report.bracket.bracket} <span className="text-base font-normal text-muted">{report.bracket.name}</span>
+        </p>
+        <ul className="mt-2 list-disc pl-5 text-sm">
+          {report.bracket.reasons.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-muted">
+          This is an estimate from card data only. It can&apos;t detect two-card combos, and the choice between brackets
+          1 and 2 (or 4 and 5) depends on how you play. Decide with your table.
+        </p>
+      </section>
+
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card p-5"><ManaCurveChart curve={report.curve} /></div>
         <div className="card p-5"><ColorBalanceChart report={report} /></div>
