@@ -15,7 +15,37 @@ export type CardInstance = {
   isLand: boolean;
   isCommander: boolean;
   tapped: boolean;
+  /** Tokens only exist on the battlefield; they vanish when they leave it. */
+  isToken: boolean;
+  typeLine: string | null;
+  power: string | null;
+  toughness: string | null;
+  /** +1/+1 counters and generic counters; cleared when the card leaves the battlefield. */
+  plusCounters: number;
+  counters: number;
 };
+
+export type TokenSpec = {
+  name: string;
+  typeLine: string;
+  power?: string | null;
+  toughness?: string | null;
+};
+
+export const MAX_TOKEN_QUANTITY = 100;
+export const MAX_TOKENS_ON_TABLE = 500;
+export const MAX_COUNTERS = 999;
+
+export const TOKEN_PRESETS: TokenSpec[] = [
+  { name: "Treasure", typeLine: "Token Artifact — Treasure" },
+  { name: "Clue", typeLine: "Token Artifact — Clue" },
+  { name: "Food", typeLine: "Token Artifact — Food" },
+  { name: "Gold", typeLine: "Token Artifact — Gold" },
+  { name: "Goblin", typeLine: "Token Creature — Goblin", power: "1", toughness: "1" },
+  { name: "Soldier", typeLine: "Token Creature — Soldier", power: "1", toughness: "1" },
+  { name: "Zombie", typeLine: "Token Creature — Zombie", power: "2", toughness: "2" },
+  { name: "Saproling", typeLine: "Token Creature — Saproling", power: "1", toughness: "1" },
+];
 
 export type GoldfishSettings = {
   startingLife: number;
@@ -48,6 +78,8 @@ export type GameState = {
   toBottom: number;
   /** Times each commander has been cast from the command zone (tax = 2 × casts). */
   commanderCasts: Record<string, number>;
+  /** Tokens created so far, for unique iids. */
+  tokensCreated: number;
   log: LogEntry[];
 };
 
@@ -62,7 +94,10 @@ export type Action =
   | { type: "untap-all" }
   | { type: "shuffle" }
   | { type: "mill"; count: number }
-  | { type: "life"; delta: number };
+  | { type: "life"; delta: number }
+  | { type: "create-token"; token: TokenSpec; quantity: number }
+  | { type: "set-tapped"; iids: string[]; tapped: boolean }
+  | { type: "counter"; iid: string; kind: "plus" | "generic"; delta: number };
 
 // ---------------------------------------------------------------------------
 // Seeded RNG (mulberry32) — state lives in GameState so reducers stay pure.
@@ -160,6 +195,12 @@ export function newGame(entries: DeckEntry[], seed: number, settings: GoldfishSe
         isLand: isLand(e),
         isCommander: e.isCommander,
         tapped: false,
+        isToken: false,
+        typeLine: null,
+        power: null,
+        toughness: null,
+        plusCounters: 0,
+        counters: 0,
       };
       (e.isCommander ? command : library).push(iid);
     }
@@ -177,9 +218,31 @@ export function newGame(entries: DeckEntry[], seed: number, settings: GoldfishSe
     mulligans: 0,
     toBottom: 0,
     commanderCasts: {},
+    tokensCreated: 0,
     log: [],
   };
   return log(drawOpeningHand(base), "Drew an opening hand of 7.");
+}
+
+function clean(text: string | null | undefined, max: number): string {
+  return (text ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+/** Identical tokens (same name, type line, P/T and counters) share a group. */
+export type TokenGroup = { key: string; iids: string[]; tapped: number; sample: CardInstance };
+
+export function groupTokens(state: GameState): TokenGroup[] {
+  const groups = new Map<string, TokenGroup>();
+  for (const iid of state.zones.battlefield) {
+    const c = state.cards[iid];
+    if (!c.isToken) continue;
+    const key = [c.name, c.typeLine, c.power, c.toughness, c.plusCounters, c.counters].join("|");
+    const g = groups.get(key) ?? { key, iids: [], tapped: 0, sample: c };
+    g.iids.push(iid);
+    if (c.tapped) g.tapped += 1;
+    groups.set(key, g);
+  }
+  return [...groups.values()];
 }
 
 export function commanderTax(state: GameState, iid: string): number {
@@ -238,12 +301,23 @@ export function reduce(state: GameState, action: Action): GameState {
       const card = state.cards[action.iid];
       if (from === action.to && action.to !== "library") return state;
 
+      if (card.isToken) {
+        // Tokens cease to exist outside the battlefield.
+        const rest = Object.fromEntries(Object.entries(state.cards).filter(([k]) => k !== action.iid));
+        const gone: GameState = {
+          ...state,
+          cards: rest,
+          zones: { ...state.zones, [from]: state.zones[from].filter((i) => i !== action.iid) },
+        };
+        return log(gone, `${card.name} token went to ${ZONE_LABEL[action.to]} and ceased to exist.`);
+      }
+
       const zones = { ...state.zones, [from]: state.zones[from].filter((i) => i !== action.iid) };
       const target = zones[action.to];
       zones[action.to] =
         action.to === "library" && action.position !== "bottom" ? [action.iid, ...target] : [...target, action.iid];
 
-      const cards = { ...state.cards, [action.iid]: { ...card, tapped: false } };
+      const cards = { ...state.cards, [action.iid]: { ...card, tapped: false, plusCounters: 0, counters: 0 } };
       const s: GameState = { ...state, zones, cards };
 
       if (from === "command" && action.to === "battlefield") {
@@ -286,6 +360,72 @@ export function reduce(state: GameState, action: Action): GameState {
         },
       };
       return log(s, `Milled ${milled.map((i) => state.cards[i].name).join(", ") || "nothing"}.`);
+    }
+    case "create-token": {
+      const name = clean(action.token.name, 60);
+      if (!name || !Number.isFinite(action.quantity)) return state;
+      const onTable = state.zones.battlefield.filter((i) => state.cards[i].isToken).length;
+      const quantity = Math.min(
+        Math.max(1, Math.floor(action.quantity)),
+        MAX_TOKEN_QUANTITY,
+        MAX_TOKENS_ON_TABLE - onTable,
+      );
+      if (quantity < 1) return log(state, "Too many tokens on the table.");
+      const typeLine = clean(action.token.typeLine, 100) || "Token";
+      const power = clean(action.token.power, 4) || null;
+      const toughness = clean(action.token.toughness, 4) || null;
+      const cards = { ...state.cards };
+      const created: string[] = [];
+      for (let i = 0; i < quantity; i++) {
+        const iid = `t${state.tokensCreated + i}`;
+        cards[iid] = {
+          iid,
+          oracleId: `token:${name}`,
+          name,
+          isLand: false,
+          isCommander: false,
+          tapped: false,
+          isToken: true,
+          typeLine,
+          power,
+          toughness,
+          plusCounters: 0,
+          counters: 0,
+        };
+        created.push(iid);
+      }
+      const s: GameState = {
+        ...state,
+        cards,
+        tokensCreated: state.tokensCreated + quantity,
+        zones: { ...state.zones, battlefield: [...state.zones.battlefield, ...created] },
+      };
+      const pt = power && toughness ? ` ${power}/${toughness}` : "";
+      return log(s, `Created ${quantity} ${name}${pt} token${quantity === 1 ? "" : "s"}.`);
+    }
+    case "set-tapped": {
+      const cards = { ...state.cards };
+      let changed = false;
+      for (const iid of action.iids) {
+        const c = cards[iid];
+        if (!c || !state.zones.battlefield.includes(iid) || c.tapped === action.tapped) continue;
+        cards[iid] = { ...c, tapped: action.tapped };
+        changed = true;
+      }
+      return changed ? { ...state, cards } : state;
+    }
+    case "counter": {
+      const card = state.cards[action.iid];
+      if (!card || !state.zones.battlefield.includes(action.iid) || !Number.isFinite(action.delta)) return state;
+      const field = action.kind === "plus" ? "plusCounters" : "counters";
+      const value = Math.min(MAX_COUNTERS, Math.max(0, card[field] + Math.trunc(action.delta)));
+      if (value === card[field]) return state;
+      const label = action.kind === "plus" ? "+1/+1 counter" : "counter";
+      const diff = value - card[field];
+      return log(
+        { ...state, cards: { ...state.cards, [action.iid]: { ...card, [field]: value } } },
+        `${diff > 0 ? "Added" : "Removed"} ${Math.abs(diff)} ${label}${Math.abs(diff) === 1 ? "" : "s"} ${diff > 0 ? "to" : "from"} ${card.name} (now ${value}).`,
+      );
     }
     case "life": {
       const life = state.life + action.delta;

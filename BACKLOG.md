@@ -21,7 +21,7 @@ reports these at the end of a run.
 | [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | Done | High |
 | [CL-21](#cl-21-visual-refresh) | Visual refresh | Done | High |
 | [CL-7](#cl-7-edit-a-deck-in-place) | Edit a deck in place | Done | High |
-| [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | To do | High |
+| [CL-8](#cl-8-goldfish-tokens-and-counters) | Goldfish tokens and counters | Done | High |
 | [CL-9](#cl-9-legal-pages-and-attribution) | Legal pages and attribution | To do | High |
 | [CL-10](#cl-10-production-readiness) | Production readiness | To do | High |
 | [CL-11](#cl-11-email-verification-and-password-reset) | Email verification and password reset | To do | Medium |
@@ -153,26 +153,26 @@ before the feature items so new UI is built in the final style.
 
 ## CL-8: Goldfish tokens and counters
 
-**Status:** To do · **Priority:** High · **Depends on:** CL-28
+**Status:** Done · **Priority:** High · **Depends on:** CL-28
 
 **Problem:** Many commanders make tokens or use counters (Krenko, Atraxa),
 and the goldfish table can't represent either, so those decks can't really
 be practiced.
 
 **Acceptance criteria:**
-- [ ] "Create token" with presets (Treasure, Clue, Food, Gold, 1/1 Goblin,
+- [x] "Create token" with presets (Treasure, Clue, Food, Gold, 1/1 Goblin,
       1/1 Soldier, 2/2 Zombie, 1/1 Saproling) and a custom token (name, type
       line, power/toughness, quantity up to 100).
-- [ ] Tokens appear on the battlefield, can be tapped, and stop existing when
+- [x] Tokens appear on the battlefield, can be tapped, and stop existing when
       they leave it (sent to graveyard/exile/hand they're removed, with a
       log line).
-- [ ] Identical tokens are grouped with a count and can be tapped one at a
+- [x] Identical tokens are grouped with a count and can be tapped one at a
       time or all at once.
-- [ ] +1/+1 counters and a generic counter on any permanent, shown on the
+- [x] +1/+1 counters and a generic counter on any permanent, shown on the
       card, cleared when it leaves the battlefield.
-- [ ] The AI coach sees tokens and counters; CL-28's name check accepts
+- [x] The AI coach sees tokens and counters; CL-28's name check accepts
       token names that exist in the current game.
-- [ ] Engine tests for tokens and counters, including undo.
+- [x] Engine tests for tokens and counters, including undo.
 
 ## CL-9: Legal pages and attribution
 
@@ -547,6 +547,7 @@ third party.
 | CL-6 | Rate limits and abuse protection | 2026-12-17 | cl-6-rate-limits / #10 |
 | CL-21 | Visual refresh | 2026-12-17 | cl-21-visual-refresh / #11 |
 | CL-7 | Edit a deck in place | 2026-12-17 | cl-7-edit-deck / #12 |
+| CL-8 | Goldfish tokens and counters | 2026-12-17 | cl-8-goldfish-tokens / #TBD |
 
 ### CL-0: Foundation
 

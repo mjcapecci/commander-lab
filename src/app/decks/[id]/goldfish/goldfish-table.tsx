@@ -7,6 +7,10 @@ import type { DeckEntry } from "@/lib/deck-types";
 import {
   availableManaSources,
   commanderTax,
+  groupTokens,
+  MAX_TOKEN_QUANTITY,
+  TOKEN_PRESETS,
+  type TokenSpec,
   DEFAULT_SETTINGS,
   newGame,
   reduce,
@@ -36,6 +40,156 @@ const MOVE_TARGETS: { label: string; to: Zone; position?: "top" | "bottom" }[] =
   { label: "Library (bottom)", to: "library", position: "bottom" },
   { label: "Command zone", to: "command" },
 ];
+
+// ---------------------------------------------------------------------------
+// Counters
+// ---------------------------------------------------------------------------
+
+function CounterBadges({ card }: { card: CardInstance }) {
+  if (!card.plusCounters && !card.counters) return null;
+  return (
+    <div className="pointer-events-none absolute right-0 bottom-1 left-0 flex flex-wrap justify-center gap-1 text-[10px] leading-4">
+      {card.plusCounters > 0 && <span className="rounded bg-accent px-1 text-white">+{card.plusCounters}/+{card.plusCounters}</span>}
+      {card.counters > 0 && <span className="rounded bg-surface px-1 text-foreground ring-1 ring-border">● {card.counters}</span>}
+    </div>
+  );
+}
+
+function CounterControls({ card, ctx }: { card: CardInstance; ctx: Ctx }) {
+  const row = "flex items-center justify-between px-3 py-1";
+  const step = "btn btn-sm px-1.5";
+  return (
+    <div className="mb-1 border-b border-border pb-1">
+      <div className={row}>
+        <span>+1/+1</span>
+        <span className="flex items-center gap-1">
+          <button className={step} aria-label="Remove a +1/+1 counter" onClick={() => ctx.dispatch({ type: "counter", iid: card.iid, kind: "plus", delta: -1 })}>−</button>
+          <span className="w-5 text-center tabular-nums">{card.plusCounters}</span>
+          <button className={step} aria-label="Add a +1/+1 counter" onClick={() => ctx.dispatch({ type: "counter", iid: card.iid, kind: "plus", delta: 1 })}>+</button>
+        </span>
+      </div>
+      <div className={row}>
+        <span>Counter</span>
+        <span className="flex items-center gap-1">
+          <button className={step} aria-label="Remove a counter" onClick={() => ctx.dispatch({ type: "counter", iid: card.iid, kind: "generic", delta: -1 })}>−</button>
+          <span className="w-5 text-center tabular-nums">{card.counters}</span>
+          <button className={step} aria-label="Add a counter" onClick={() => ctx.dispatch({ type: "counter", iid: card.iid, kind: "generic", delta: 1 })}>+</button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Tokens
+// ---------------------------------------------------------------------------
+
+const TOKEN_EXITS: { label: string; to: Zone }[] = [
+  { label: "Graveyard", to: "graveyard" },
+  { label: "Exile", to: "exile" },
+  { label: "Hand", to: "hand" },
+];
+
+function statLine(c: CardInstance): string | null {
+  if (!c.power || !c.toughness) return null;
+  const p = Number(c.power);
+  const t = Number(c.toughness);
+  if (Number.isNaN(p) || Number.isNaN(t)) return `${c.power}/${c.toughness}`;
+  return `${p + c.plusCounters}/${t + c.plusCounters}`;
+}
+
+function TokenGroupView({ group, ctx }: { group: ReturnType<typeof groupTokens>[number]; ctx: Ctx }) {
+  const { sample, iids, tapped } = group;
+  const untapped = iids.filter((i) => !ctx.state.cards[i].tapped);
+  const firstTapped = iids.find((i) => ctx.state.cards[i].tapped);
+  const stats = statLine(sample);
+  return (
+    <div className="card w-[170px] shrink-0 p-2 text-xs">
+      <div className="flex items-center justify-between gap-1">
+        <span className="truncate font-semibold" title={sample.name}>{sample.name}</span>
+        <span className="rounded bg-surface-2 px-1.5 tabular-nums">×{iids.length}</span>
+      </div>
+      <div className="truncate text-muted" title={sample.typeLine ?? ""}>{sample.typeLine}</div>
+      <div className="mt-1 flex min-h-5 flex-wrap items-center gap-1">
+        {stats && <span>{stats}</span>}
+        {sample.plusCounters > 0 && <span className="rounded bg-accent px-1 text-white">+{sample.plusCounters}/+{sample.plusCounters}</span>}
+        {sample.counters > 0 && <span className="rounded bg-surface px-1 ring-1 ring-border">● {sample.counters}</span>}
+        <span className="ml-auto text-muted">{tapped} tapped</span>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-1">
+        <button className="btn btn-sm" disabled={!untapped.length} onClick={() => ctx.dispatch({ type: "set-tapped", iids: [untapped[0]], tapped: true })}>Tap one</button>
+        <button className="btn btn-sm" disabled={!firstTapped} onClick={() => ctx.dispatch({ type: "set-tapped", iids: [firstTapped!], tapped: false })}>Untap one</button>
+        <button className="btn btn-sm" disabled={!untapped.length} onClick={() => ctx.dispatch({ type: "set-tapped", iids, tapped: true })}>Tap all</button>
+        <button className="btn btn-sm" disabled={!tapped} onClick={() => ctx.dispatch({ type: "set-tapped", iids, tapped: false })}>Untap all</button>
+        <button className="btn btn-sm" onClick={() => ctx.dispatch({ type: "counter", iid: iids[0], kind: "plus", delta: 1 })}>+1/+1 on one</button>
+        <button className="btn btn-sm" onClick={() => ctx.dispatch({ type: "counter", iid: iids[0], kind: "generic", delta: 1 })}>Counter on one</button>
+      </div>
+      <div className="mt-2 text-muted">Remove one to:</div>
+      <div className="mt-1 flex gap-1">
+        {TOKEN_EXITS.map((t) => (
+          <button key={t.to} className="btn btn-sm flex-1 px-1" onClick={() => ctx.dispatch({ type: "move", iid: iids[iids.length - 1], to: t.to })}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TokenModal({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [typeLine, setTypeLine] = useState("Token Creature");
+  const [power, setPower] = useState("");
+  const [toughness, setToughness] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const qty = Math.min(MAX_TOKEN_QUANTITY, Math.max(1, Math.floor(quantity) || 1));
+  const create = (token: TokenSpec, n: number) => {
+    ctx.dispatch({ type: "create-token", token, quantity: n });
+    onClose();
+  };
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+      <div className="card max-h-[85vh] w-full max-w-lg overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="title-section">Create token</h2>
+          <button className="btn btn-sm" onClick={onClose}>Close</button>
+        </div>
+        <label className="label" htmlFor="token-qty">Quantity (1 to {MAX_TOKEN_QUANTITY})</label>
+        <input
+          id="token-qty"
+          type="number"
+          min={1}
+          max={MAX_TOKEN_QUANTITY}
+          className="input mb-3 w-24 py-1 text-sm"
+          value={quantity}
+          onChange={(e) => setQuantity(Number(e.target.value))}
+        />
+        <h3 className="label">Presets</h3>
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {TOKEN_PRESETS.map((t) => (
+            <button key={t.name} className="btn btn-sm" onClick={() => create(t, qty)}>
+              {t.power ? `${t.power}/${t.toughness} ` : ""}{t.name}
+            </button>
+          ))}
+        </div>
+        <h3 className="label">Custom</h3>
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          <input className="input py-1" placeholder="Name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label="Token name" />
+          <input className="input py-1" placeholder="Type line" maxLength={100} value={typeLine} onChange={(e) => setTypeLine(e.target.value)} aria-label="Token type line" />
+          <input className="input py-1" placeholder="Power" maxLength={4} value={power} onChange={(e) => setPower(e.target.value)} aria-label="Power" />
+          <input className="input py-1" placeholder="Toughness" maxLength={4} value={toughness} onChange={(e) => setToughness(e.target.value)} aria-label="Toughness" />
+        </div>
+        <button
+          className="btn btn-primary mt-3"
+          disabled={!name.trim()}
+          onClick={() => create({ name, typeLine, power, toughness }, qty)}
+        >
+          Create {qty} custom token{qty === 1 ? "" : "s"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Card
@@ -76,9 +230,13 @@ function CardView({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={img} alt={card.name} className="w-full" draggable={false} />
         ) : (
-          <div className="flex aspect-[63/88] items-center justify-center bg-surface-2 p-1 text-center text-xs">{card.name}</div>
+          <div className="flex aspect-[63/88] flex-col items-center justify-center bg-surface-2 p-1 text-center text-xs">
+            <span>{card.name}</span>
+            {card.isToken && <span className="mt-1 text-[10px] text-muted">{card.typeLine}</span>}
+          </div>
         )}
       </button>
+      <CounterBadges card={card} />
       <button
         className="absolute top-1 right-1 hidden rounded bg-black/70 px-1.5 text-xs leading-5 text-white group-hover:block"
         onClick={() => setMenu((m) => !m)}
@@ -88,6 +246,7 @@ function CardView({
       </button>
       {menu && (
         <div className={`absolute top-7 right-1 z-30 w-40 rounded-md border border-border bg-surface py-1 text-sm shadow-xl ${card.tapped ? "-rotate-90" : ""}`}>
+          {zone === "battlefield" && <CounterControls card={card} ctx={ctx} />}
           {MOVE_TARGETS.filter((t) => (t.to !== zone || t.to === "library") && (t.to !== "command" || card.isCommander)).map((t) => (
             <button
               key={t.label}
@@ -168,7 +327,20 @@ function Coach({ deckId, state }: { deckId: string; state: GameState }) {
         life: state.life,
         landsPlayed: state.landsPlayed,
         hand: names("hand"),
-        battlefield: state.zones.battlefield.map((i) => ({ name: state.cards[i].name, tapped: state.cards[i].tapped })),
+        battlefield: state.zones.battlefield
+          .map((i) => state.cards[i])
+          .filter((c) => !c.isToken)
+          .map((c) => ({ name: c.name, tapped: c.tapped, plusCounters: c.plusCounters, counters: c.counters })),
+        tokens: groupTokens(state).map((g) => ({
+          name: g.sample.name,
+          typeLine: g.sample.typeLine ?? "Token",
+          power: g.sample.power,
+          toughness: g.sample.toughness,
+          count: g.iids.length,
+          tapped: g.tapped,
+          plusCounters: g.sample.plusCounters,
+          counters: g.sample.counters,
+        })),
         graveyard: names("graveyard"),
         command: state.zones.command.map((i) => ({ name: state.cards[i].name, tax: commanderTax(state, i) })),
         libraryCount: state.zones.library.length,
@@ -221,6 +393,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
   const [history, setHistory] = useState<GameState[]>([]);
   const [hover, setHover] = useState<CardInstance | null>(null);
   const [modal, setModal] = useState<{ zone: Zone; topN?: number } | null>(null);
+  const [tokenModal, setTokenModal] = useState(false);
   const state = history.at(-1);
 
   const byOracle = useMemo(() => new Map(entries.map((e) => [e.oracleId, e])), [entries]);
@@ -269,7 +442,9 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
   const cards = (z: Zone) => state.zones[z].map((i) => state.cards[i]);
   const battlefield = cards("battlefield");
   const lands = battlefield.filter((c) => c.isLand);
-  const permanents = battlefield.filter((c) => !c.isLand);
+  const permanents = battlefield.filter((c) => !c.isLand && !c.isToken);
+  const tokenGroups = groupTokens(state);
+  const tokenTotal = tokenGroups.reduce((n, g) => n + g.iids.length, 0);
   const hoverEntry = hover ? byOracle.get(hover.oracleId) : null;
   const topOf = (z: Zone) => cards(z).at(-1);
 
@@ -330,6 +505,17 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
             <div className="flex min-h-[150px] flex-wrap items-center gap-2">
               {permanents.map((c) => (
                 <CardView key={c.iid} card={c} ctx={ctx} onClick={() => dispatch({ type: "toggle-tap", iid: c.iid })} clickHint="click to tap/untap" />
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="label">Tokens ({tokenTotal})</h3>
+              <button className="btn btn-sm" onClick={() => setTokenModal(true)}>Create token</button>
+            </div>
+            <div className="flex min-h-[40px] flex-wrap items-start gap-2">
+              {tokenGroups.map((g) => (
+                <TokenGroupView key={g.key} group={g} ctx={ctx} />
               ))}
             </div>
           </div>
@@ -437,6 +623,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
         <p className="text-xs text-faint">Shortcuts: N next turn · D draw · U undo · Esc close</p>
       </aside>
 
+      {tokenModal && <TokenModal ctx={ctx} onClose={() => setTokenModal(false)} />}
       {modal && <ZoneModal zone={modal.zone} topN={modal.topN} ctx={ctx} onClose={() => setModal(null)} />}
     </div>
   );
