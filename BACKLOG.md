@@ -14,7 +14,7 @@ reports these at the end of a run.
 | ID | Title | Status | Priority |
 | --- | --- | --- | --- |
 | [CL-2](#cl-2-close-the-local-database-lock-gap) | Close the local database lock gap | Done | High |
-| [CL-3](#cl-3-card-data-fixes) | Card data fixes | To do | High |
+| [CL-3](#cl-3-card-data-fixes) | Card data fixes | Done | High |
 | [CL-4](#cl-4-end-to-end-tests) | End-to-end tests | To do | High |
 | [CL-5](#cl-5-google-and-discord-sign-in) | Google and Discord sign-in | To do | High |
 | [CL-6](#cl-6-rate-limits-and-abuse-protection) | Rate limits and abuse protection | To do | High |
@@ -41,25 +41,6 @@ reports these at the end of a run.
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
 
 ---
-
-## CL-3: Card data fixes
-
-**Status:** To do · **Priority:** High
-
-**Problem:** A few card-data details are wrong or rough. Split cards like
-Fire // Ice count at their combined mana value (4) on the curve, though
-you'd cast either half for 2. MDFCs with a land back count as spells only in
-the opening-hand math. And the Scryfall User-Agent names a placeholder URL.
-
-**Acceptance criteria:**
-- [ ] Cards with Scryfall `layout` `split` (which includes aftermath cards)
-      are placed on the curve at the lower of their halves' mana values; the
-      card list still shows both costs.
-- [ ] The opening-hand land odds count MDFCs with a land back face as lands
-      (the "Lands" stat still shows them as "+N MDFC").
-- [ ] The Scryfall User-Agent comes from `SCRYFALL_USER_AGENT` (documented in
-      `.env.example`), defaulting to `CommanderLab/<package version>`.
-- [ ] Tests for each of the above.
 
 ## CL-4: End-to-end tests
 
@@ -585,6 +566,7 @@ third party.
 | CL-28 | Security fixes for the foundation | 2026-12-16 | cl-28-security-fixes / #1 |
 | CL-1 | Database test harness and data-layer tests | 2026-12-16 | cl-1-db-test-harness / #2 |
 | CL-2 | Close the local database lock gap | 2026-12-16 | cl-2-pglite-lock / #3 |
+| CL-3 | Card data fixes | 2026-12-16 | cl-3-card-data-fixes / #5 |
 
 ### CL-0: Foundation
 
@@ -685,3 +667,22 @@ Later items depend on this harness.
       its commander changed.
 - [x] `consumeAiQuota` allows exactly `AI_DAILY_LIMIT` calls per user per UTC
       day, then throws `AiError`.
+
+### CL-3: Card data fixes
+
+**Status:** Done · **Priority:** High
+
+**Problem:** A few card-data details are wrong or rough. Split cards like
+Fire // Ice count at their combined mana value (4) on the curve, though
+you'd cast either half for 2. MDFCs with a land back count as spells only in
+the opening-hand math. And the Scryfall User-Agent names a placeholder URL.
+
+**Acceptance criteria:**
+- [x] Cards with Scryfall `layout` `split` (which includes aftermath cards)
+      are placed on the curve at the lower of their halves' mana values; the
+      card list still shows both costs.
+- [x] The opening-hand land odds count MDFCs with a land back face as lands
+      (the "Lands" stat still shows them as "+N MDFC").
+- [x] The Scryfall User-Agent comes from `SCRYFALL_USER_AGENT` (documented in
+      `.env.example`), defaulting to `CommanderLab/<package version>`.
+- [x] Tests for each of the above.
