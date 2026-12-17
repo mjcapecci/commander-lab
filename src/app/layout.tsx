@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { FAN_CONTENT_NOTICE } from "@/components/legal";
 import { HeaderUserSkeleton } from "@/components/skeletons";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
@@ -53,6 +54,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="flex-1">{children}</main>
+        <footer className="border-t border-border text-xs text-muted">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6">
+            <p>{FAN_CONTENT_NOTICE}</p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              <span>
+                Card data and images from{" "}
+                <a href="https://scryfall.com" className="hover:text-foreground underline underline-offset-2" target="_blank" rel="noreferrer">
+                  Scryfall
+                </a>
+              </span>
+              <Link href="/privacy" className="hover:text-foreground">
+                Privacy
+              </Link>
+              <Link href="/terms" className="hover:text-foreground">
+                Terms
+              </Link>
+            </p>
+          </div>
+        </footer>
       </body>
     </html>
   );
