@@ -9,6 +9,7 @@ import type { DeckAnalysisAI } from "@/db/schema";
 
 import { AiError, assertPromptWithinBudget, consumeQuota } from "./ai-limits";
 import type { DeckReport } from "./analysis";
+import { assembleAnalysis, type AnalysisEvent } from "./analysis-stream";
 import type { DeckEntry } from "./deck-types";
 
 const MODEL = "claude-opus-5-5";
@@ -120,7 +121,15 @@ export function decklistForPrompt(entries: DeckEntry[]): string {
     .join("\n");
 }
 
-export async function analyzeDeckWithAI(entries: DeckEntry[], report: DeckReport): Promise<DeckAnalysisAI> {
+/**
+ * Streams the analysis: yields each section as it completes, then `done` with the
+ * validated whole. Throws an AiError on any failure; nothing is saved here.
+ */
+export async function* streamDeckAnalysis(
+  entries: DeckEntry[],
+  report: DeckReport,
+  signal?: AbortSignal,
+): AsyncGenerator<AnalysisEvent> {
   const stats = {
     totalCards: report.totalCards,
     lands: report.landCount,
@@ -131,18 +140,47 @@ export async function analyzeDeckWithAI(entries: DeckEntry[], report: DeckReport
     estimatedBracket: `${report.bracket.bracket} (${report.bracket.reasons.join("; ")})${report.bracket.unknownCount ? `; ${report.bracket.unknownCount} cards not yet checked for Game Changers, so this is a minimum` : ""}`,
     issues: report.issues.map((i) => i.message),
   };
-  return structured({
-    schema: DeckAnalysisSchema,
-    effort: "high",
-    system:
-      "You are an expert Commander (EDH) deck coach helping a player learn to pilot their deck. Be specific to this list: reference actual cards in the deck, explain synergies, and give practical play advice. Assume a casual-to-focused multiplayer table unless the list is clearly cEDH. The heuristic stats provided may miscount roles; trust the decklist over the stats.",
-    content: [
-      {
-        type: "text",
-        text: `Decklist (quantity name | mana cost | type):\n${decklistForPrompt(entries)}\n\nComputed stats:\n${JSON.stringify(stats, null, 2)}`,
-      },
-    ],
-  });
+  if (!process.env.ANTHROPIC_API_KEY) throw new AiError("AI features are not configured (missing ANTHROPIC_API_KEY).");
+  const system =
+    "You are an expert Commander (EDH) deck coach helping a player learn to pilot their deck. Be specific to this list: reference actual cards in the deck, explain synergies, and give practical play advice. Assume a casual-to-focused multiplayer table unless the list is clearly cEDH. The heuristic stats provided may miscount roles; trust the decklist over the stats.";
+  const content: Anthropic.Beta.BetaContentBlockParam[] = [
+    {
+      type: "text",
+      text: `Decklist (quantity name | mana cost | type):\n${decklistForPrompt(entries)}\n\nComputed stats:\n${JSON.stringify(stats, null, 2)}`,
+    },
+  ];
+  assertPromptWithinBudget({ system, content });
+
+  const stream = anthropic().beta.messages.stream(
+    {
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "high", format: betaZodOutputFormat(DeckAnalysisSchema) },
+      system,
+      messages: [{ role: "user", content }],
+    },
+    { signal },
+  );
+  async function* textChunks() {
+    for await (const event of stream) {
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
+    }
+    const final = await stream.finalMessage();
+    if (final.stop_reason === "refusal") throw new AiError("The AI declined this request.");
+    if (final.stop_reason === "max_tokens") throw new AiError("The AI response was cut off. Try again.");
+  }
+  try {
+    yield* assembleAnalysis(textChunks(), DeckAnalysisSchema);
+  } catch (err) {
+    if (err instanceof AiError) throw err;
+    if (err instanceof Anthropic.RateLimitError) throw new AiError("The AI service is busy. Try again in a minute.");
+    if (err instanceof Anthropic.AuthenticationError) throw new AiError("AI is misconfigured (invalid API key).");
+    if (err instanceof Anthropic.APIError) throw new AiError(`AI request failed (${err.status ?? "network"}).`);
+    console.error("Deck analysis stream failed", err);
+    throw new AiError("The AI returned an unexpected response. Try again.");
+  }
 }
 
 // ---------------------------------------------------------------------------

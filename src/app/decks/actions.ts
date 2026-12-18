@@ -5,9 +5,9 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
+import { adviseTurn, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
 import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
-import { analyzeDeck, ROLES } from "@/lib/analysis";
+import { ROLES } from "@/lib/analysis";
 import { GameSummarySchema } from "@/lib/goldfish/summary";
 import { deleteAllGoldfishGames, deleteGoldfishGame, saveGoldfishGame } from "@/lib/goldfish-games";
 import { importFromLink, parseDeckLink } from "@/lib/decklist/archidekt";
@@ -186,20 +186,6 @@ export async function deleteAllGoldfishGamesAction(input: z.infer<typeof Ids>) {
 }
 
 // --- AI ---------------------------------------------------------------------
-
-export async function analyzeDeckAction(deckId: string) {
-  const user = await requireUser();
-  return attempt(async () => {
-    const deck = await decks.getDeck(user.id, deckId);
-    if (!deck) throw new UserError("Deck not found.");
-    assertEmailVerifiedForAi(user.emailVerified);
-    await consumeAiQuota(user.id);
-    const analysis = await analyzeDeckWithAI(deck.entries, analyzeDeck(deck.entries));
-    await decks.saveAiAnalysis(user.id, deckId, analysis);
-    refresh();
-    return analysis;
-  });
-}
 
 export async function adviseTurnAction(deckId: string, state: AdviceRequest): Promise<Result<TurnAdvice>> {
   const user = await requireUser();
