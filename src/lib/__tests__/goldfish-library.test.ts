@@ -54,6 +54,16 @@ describe("goldfish library tools", () => {
     expect(reduce(s, { type: "look", kind: "scry", top: [], bottom: [], graveyard: [] })).toBe(s);
   });
 
+  it("rejects a look larger than the library and handles a tiny library", () => {
+    const s = playing();
+    const lib = s.zones.library;
+    const small: GameState = { ...s, zones: { ...s.zones, library: lib.slice(0, 2) } };
+    const [a, b, c] = lib;
+    expect(reduce(small, { type: "look", kind: "scry", top: [a, b, c], bottom: [], graveyard: [] })).toBe(small);
+    const r = reduce(small, { type: "look", kind: "scry", top: [b], bottom: [a], graveyard: [] });
+    expect(r.zones.library).toEqual([b, a]);
+  });
+
   it("search moves the chosen card and shuffles deterministically", () => {
     const s = playing();
     const target = s.zones.library[10];

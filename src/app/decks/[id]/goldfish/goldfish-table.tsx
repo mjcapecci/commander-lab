@@ -249,6 +249,9 @@ function CardView({
   onClick,
   clickHint,
   draggable = true,
+  showMenu = true,
+  onDragBegin,
+  onDragEnd,
 }: {
   card: CardInstance;
   ctx: Ctx;
@@ -256,6 +259,9 @@ function CardView({
   onClick?: () => void;
   clickHint?: string;
   draggable?: boolean;
+  showMenu?: boolean;
+  onDragBegin?: () => void;
+  onDragEnd?: () => void;
 }) {
   const [menu, setMenu] = useState(false);
   const zone = zoneOf(ctx.state, card.iid);
@@ -269,7 +275,9 @@ function CardView({
         e.dataTransfer.setData(DRAG_TYPE, card.iid);
         e.dataTransfer.effectAllowed = "move";
         setMenu(false);
+        onDragBegin?.();
       }}
+      onDragEnd={onDragEnd}
       onMouseEnter={() => ctx.setHover(card)}
       onMouseLeave={() => {
         ctx.setHover(null);
@@ -292,14 +300,16 @@ function CardView({
         )}
       </button>
       <CounterBadges card={card} />
-      <button
-        className="absolute top-1 right-1 hidden rounded bg-black/70 px-1.5 text-xs leading-5 text-white group-hover:block"
-        onClick={() => setMenu((m) => !m)}
-        aria-label={`Move ${card.name}`}
-      >
-        ⋯
-      </button>
-      {menu && (
+      {showMenu && (
+        <button
+          className="absolute top-1 right-1 hidden rounded bg-black/70 px-1.5 text-xs leading-5 text-white group-hover:block"
+          onClick={() => setMenu((m) => !m)}
+          aria-label={`Move ${card.name}`}
+        >
+          ⋯
+        </button>
+      )}
+      {showMenu && menu && (
         <div className={`absolute top-7 right-1 z-30 w-40 rounded-md border border-border bg-surface py-1 text-sm shadow-xl ${card.tapped ? "-rotate-90" : ""}`}>
           {zone === "battlefield" && <CounterControls card={card} ctx={ctx} />}
           {MOVE_TARGETS.filter((t) => (t.to !== zone || t.to === "library") && (t.to !== "command" || card.isCommander)).map((t) => (
@@ -337,8 +347,18 @@ function ZoneModal({ zone, ctx, onClose }: { zone: Zone; ctx: Ctx; onClose: () =
     ctx.dispatch({ type: "search", iid, to });
     onClose();
   };
+  // While a card is dragged out of the pile, let the overlay stop blocking the
+  // drop targets. It stays mounted so the drag isn't cancelled, and closes after.
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const size = ctx.state.zones[zone].length;
+  useEffect(() => {
+    if (dragFrom !== null && size < dragFrom) onClose();
+  }, [dragFrom, size, onClose]);
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+    <div
+      className={`fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 ${dragFrom !== null ? "pointer-events-none opacity-0" : ""}`}
+      onClick={onClose}
+    >
       <div className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="title-section">
@@ -369,7 +389,14 @@ function ZoneModal({ zone, ctx, onClose }: { zone: Zone; ctx: Ctx; onClose: () =
         <div className="flex flex-wrap gap-3">
           {cards.map((c) => (
             <div key={c.iid} className="flex flex-col items-center gap-1">
-              <CardView card={c} ctx={ctx} size="md" draggable={!searching} />
+              <CardView
+                card={c}
+                ctx={ctx}
+                size="md"
+                draggable={!searching}
+                onDragBegin={() => setTimeout(() => setDragFrom(size), 0)}
+                onDragEnd={onClose}
+              />
               {searching && (
                 <div className="flex gap-1">
                   <button className="btn btn-sm px-1.5" onClick={() => take(c.iid, "hand")}>To hand</button>
@@ -437,7 +464,7 @@ function LookModal({ kind, count, ctx, onClose }: { kind: "scry" | "surveil"; co
             const dest = pick(iid);
             return (
               <div key={iid} className="flex flex-col items-center gap-1">
-                <CardView card={c} ctx={ctx} size="md" draggable={false} />
+                <CardView card={c} ctx={ctx} size="md" draggable={false} showMenu={false} />
                 <div className="flex gap-1">
                   {options.map((o) => (
                     <button
@@ -773,9 +800,29 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
           {(["library", "graveyard", "exile"] as const).map((z) => {
             const top = z === "library" ? undefined : topOf(z);
             const img = top && byOracle.get(top.oracleId)?.imageNormal;
+            const dragIid = z === "library" ? state.zones.library[0] : top?.iid;
             return (
               <DropZone key={z} zone={z} ctx={ctx} className="rounded-lg">
-              <button className="card w-full overflow-hidden p-2 hover:border-accent" onClick={() => setModal({ zone: z })}>
+              {/* Dragging a pile moves its top card (the library's top is its first card). */}
+              <div
+                role="button"
+                tabIndex={0}
+                className="card w-full cursor-pointer overflow-hidden p-2 hover:border-accent"
+                title={dragIid ? `Drag to move the top card of the ${z}` : undefined}
+                draggable={!!dragIid}
+                onDragStart={(e) => {
+                  if (!dragIid) return;
+                  e.dataTransfer.setData(DRAG_TYPE, dragIid);
+                  e.dataTransfer.effectAllowed = "move";
+                }}
+                onClick={() => setModal({ zone: z })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setModal({ zone: z });
+                  }
+                }}
+              >
                 <div className="relative mx-auto aspect-[63/88] w-full rounded bg-surface-2">
                   {img && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -786,7 +833,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
                   </span>
                 </div>
                 <div className="mt-1 capitalize">{z}</div>
-              </button>
+              </div>
               </DropZone>
             );
           })}
