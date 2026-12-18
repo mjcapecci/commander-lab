@@ -129,7 +129,7 @@ export type Action =
 // Seeded RNG (mulberry32) — state lives in GameState so reducers stay pure.
 // ---------------------------------------------------------------------------
 
-function nextRandom(state: number): [number, number] {
+export function nextRandom(state: number): [number, number] {
   let t = (state + 0x6d2b79f5) | 0;
   const next = t;
   t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -137,7 +137,7 @@ function nextRandom(state: number): [number, number] {
   return [((t ^ (t >>> 14)) >>> 0) / 4294967296, next];
 }
 
-function shuffle<T>(items: T[], rng: number): [T[], number] {
+export function shuffle<T>(items: T[], rng: number): [T[], number] {
   const a = [...items];
   let r = rng;
   for (let i = a.length - 1; i > 0; i--) {

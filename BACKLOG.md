@@ -32,7 +32,7 @@ reports these at the end of a run.
 | [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | Done | Medium |
 | [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | Done | Medium |
 | [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | Done | Medium |
-| [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | To do | Medium |
+| [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | Done | Medium |
 | [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | To do | Medium |
 | [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | To do | Low |
 | [CL-23](#cl-23-public-share-links) | Public share links | To do | Low |
@@ -400,22 +400,22 @@ how a deck performs over many games.
 
 ## CL-19: Mana development simulator
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** The opening-hand odds only cover the first 7 cards. Players
 want to know how reliably the deck hits land drops and casts its commander
 on curve.
 
 **Acceptance criteria:**
-- [ ] A pure, seeded simulator in `src/lib/` that plays 2,000 games with a
+- [x] A pure, seeded simulator in `src/lib/` that plays 2,000 games with a
       simple policy: draw per the goldfish settings; play a land each turn if
       one is in hand; cast ramp permanents that produce mana when affordable
       (cheapest first); colors are ignored. No mulligans.
-- [ ] Results on the deck page: probability of having 3, 4 and 5 mana sources
+- [x] Results on the deck page: probability of having 3, 4 and 5 mana sources
       by turns 3, 4 and 5, and the probability of being able to cast the
       commander by turns 2–6.
-- [ ] The UI states the assumptions in one line.
-- [ ] Runs off the main thread or in under 200 ms; tests use small seeded
+- [x] The UI states the assumptions in one line.
+- [x] Runs off the main thread or in under 200 ms; tests use small seeded
       decks with known answers (e.g. an all-land deck).
 
 ## CL-20: Stream the AI deck analysis
@@ -558,6 +558,7 @@ third party.
 | CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #21 |
 | CL-17 | Goldfish library tools and drag and drop | 2026-12-17 | cl-17-goldfish-tools / #22 |
 | CL-18 | Saved goldfish games and stats | 2026-12-17 | cl-18-goldfish-stats / #23 |
+| CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #24 |
 
 ### CL-0: Foundation
 
