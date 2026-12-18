@@ -90,6 +90,12 @@ export type GameState = {
   tokensCreated: number;
   /** Floating mana; emptied when the next turn starts. */
   pool: ManaPool;
+  /** Lands on the battlefield at the end of each finished turn (index 0 is turn 1). */
+  landsByTurn: number[];
+  /** Spells cast per turn (index 0 is turn 1): nonland cards from hand, and commanders from the command zone. */
+  castsByTurn: number[];
+  /** The turn each commander (by iid) was first cast. */
+  commanderFirstCast: Record<string, number>;
   log: LogEntry[];
 };
 
@@ -162,6 +168,19 @@ export function zoneOf(state: GameState, iid: string): Zone | undefined {
 
 function log(state: GameState, text: string): GameState {
   return { ...state, log: [...state.log, { turn: state.turn, text }] };
+}
+
+function countLands(state: GameState): number {
+  return state.zones.battlefield.filter((i) => state.cards[i].isLand).length;
+}
+
+/** Counts a cast on the current turn (none before turn 1). */
+function recordCast(state: GameState): number[] {
+  if (state.turn < 1) return state.castsByTurn;
+  const casts = [...state.castsByTurn];
+  while (casts.length < state.turn) casts.push(0);
+  casts[state.turn - 1] += 1;
+  return casts;
 }
 
 function draw(state: GameState, count: number): GameState {
@@ -240,6 +259,9 @@ export function newGame(entries: DeckEntry[], seed: number, settings: GoldfishSe
     commanderCasts: {},
     tokensCreated: 0,
     pool: emptyPool(),
+    landsByTurn: [],
+    castsByTurn: [],
+    commanderFirstCast: {},
     log: [],
   };
   return log(drawOpeningHand(base), "Drew an opening hand of 7.");
@@ -309,7 +331,20 @@ export function reduce(state: GameState, action: Action): GameState {
       if (state.phase !== "playing") return state;
       const cards = { ...state.cards };
       for (const iid of state.zones.battlefield) if (cards[iid].tapped) cards[iid] = { ...cards[iid], tapped: false };
-      const s = draw({ ...state, cards, turn: state.turn + 1, landsPlayed: 0, pool: emptyPool() }, 1);
+      const casts = [...state.castsByTurn];
+      while (casts.length < state.turn) casts.push(0);
+      const s = draw(
+        {
+          ...state,
+          cards,
+          turn: state.turn + 1,
+          landsPlayed: 0,
+          pool: emptyPool(),
+          landsByTurn: [...state.landsByTurn, countLands(state)],
+          castsByTurn: casts,
+        },
+        1,
+      );
       return log(s, `Turn ${s.turn}: untapped and drew a card.`);
     }
     case "draw": {
@@ -345,6 +380,12 @@ export function reduce(state: GameState, action: Action): GameState {
       if (from === "command" && action.to === "battlefield") {
         const tax = commanderTax(state, action.iid);
         s.commanderCasts = { ...s.commanderCasts, [action.iid]: (s.commanderCasts[action.iid] ?? 0) + 1 };
+        if (state.turn >= 1) {
+          s.castsByTurn = recordCast(state);
+          if (s.commanderFirstCast[action.iid] === undefined) {
+            s.commanderFirstCast = { ...s.commanderFirstCast, [action.iid]: state.turn };
+          }
+        }
         return log(s, `Cast ${card.name} from the command zone${tax ? ` (+${tax} tax)` : ""}.`);
       }
       if (from === "hand" && action.to === "battlefield") {
@@ -352,6 +393,7 @@ export function reduce(state: GameState, action: Action): GameState {
           s.landsPlayed += 1;
           return log(s, `Played ${card.name}${s.landsPlayed > 1 ? ` (land #${s.landsPlayed} this turn)` : ""}.`);
         }
+        s.castsByTurn = recordCast(state);
         return log(s, `Cast ${card.name}.`);
       }
       const where = action.to === "library" ? `the ${action.position === "bottom" ? "bottom" : "top"} of the library` : ZONE_LABEL[action.to];

@@ -182,6 +182,29 @@ export const deckCard = pgTable(
   (t) => [primaryKey({ columns: [t.deckId, t.oracleId] })],
 );
 
+// A finished goldfish game, saved by "End game" so a deck's results can be averaged.
+export const goldfishGame = pgTable(
+  "goldfish_game",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    deckId: text("deck_id")
+      .notNull()
+      .references(() => deck.id, { onDelete: "cascade" }),
+    playedAt: timestamp("played_at").notNull().defaultNow(),
+    mulligans: integer("mulligans").notNull(),
+    turns: integer("turns").notNull(),
+    landsByTurn: jsonb("lands_by_turn").$type<number[]>().notNull(),
+    castsByTurn: jsonb("casts_by_turn").$type<number[]>().notNull(),
+    commanderCasts: jsonb("commander_casts").$type<{ name: string; turn: number }[]>().notNull(),
+  },
+  (t) => [index("goldfish_game_deck_idx").on(t.deckId, t.userId)],
+);
+
 // Per-user daily counter used to cap AI spend for public users.
 export const aiUsage = pgTable(
   "ai_usage",

@@ -24,8 +24,10 @@ import {
   type Zone,
 } from "@/lib/goldfish/engine";
 
+import { summarizeGame } from "@/lib/goldfish/summary";
+
 import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
-import { adviseTurnAction } from "../../actions";
+import { adviseTurnAction, saveGoldfishGameAction } from "../../actions";
 
 type Ctx = {
   state: GameState;
@@ -606,6 +608,8 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
   const [look, setLook] = useState<{ kind: "scry" | "surveil"; count: number } | null>(null);
   const [lookCount, setLookCount] = useState(1);
   const [tokenModal, setTokenModal] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [saving, saveGame] = useTransition();
   const state = history.at(-1);
 
   const byOracle = useMemo(() => new Map(entries.map((e) => [e.oracleId, e])), [entries]);
@@ -613,7 +617,24 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
 
   const dispatch = useCallback((a: Action) => setHistory((h) => [...h.slice(-199), reduce(h.at(-1)!, a)]), []);
   const undo = useCallback(() => setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h)), []);
-  const start = () => setHistory([newGame(entries, Math.floor(Math.random() * 2 ** 31), settings)]);
+  const start = () => {
+    setNotice(null);
+    setHistory([newGame(entries, Math.floor(Math.random() * 2 ** 31), settings)]);
+  };
+  const endGame = () => {
+    const summary = state && summarizeGame(state);
+    if (!summary) return;
+    setNotice(null);
+    saveGame(async () => {
+      const result = await saveGoldfishGameAction({ deckId, summary });
+      if (result.ok) {
+        setHistory([]);
+        setNotice({ ok: true, text: "Game saved. Your stats are on the deck page." });
+      } else {
+        setNotice({ ok: false, text: result.error });
+      }
+    });
+  };
 
   useEffect(() => {
     if (!state) return;
@@ -648,6 +669,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
             Draw on turn 1 (multiplayer)
           </label>
         </div>
+        {notice && <p className={`mt-4 text-sm ${notice.ok ? "text-muted" : "text-danger"}`} role="status">{notice.text}</p>}
         <button className="btn btn-primary mt-5 w-full" onClick={start}>Shuffle up</button>
       </div>
     );
@@ -687,9 +709,16 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
             <button className="btn btn-sm" onClick={() => dispatch({ type: "draw" })} title="Shortcut: D">Draw</button>
             <button className="btn btn-sm" onClick={() => dispatch({ type: "untap-all" })}>Untap all</button>
             <button className="btn btn-sm" onClick={undo} disabled={history.length < 2} title="Shortcut: U">Undo</button>
+            {state.phase === "playing" && (
+              <button className="btn btn-sm btn-primary" disabled={saving} onClick={endGame} title="Save this game to your deck's stats">
+                {saving ? "Saving…" : "End game"}
+              </button>
+            )}
             <button className="btn btn-sm" onClick={() => setHistory([])}>New game</button>
           </div>
         </div>
+
+        {notice && !notice.ok && <p className="text-sm text-danger" role="alert">{notice.text}</p>}
 
         {/* Mulligan prompt */}
         {state.phase !== "playing" && (
