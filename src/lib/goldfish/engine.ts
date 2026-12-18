@@ -47,6 +47,14 @@ export const TOKEN_PRESETS: TokenSpec[] = [
   { name: "Saproling", typeLine: "Token Creature — Saproling", power: "1", toughness: "1" },
 ];
 
+export const MANA_COLORS = ["W", "U", "B", "R", "G", "C"] as const;
+export type ManaColor = (typeof MANA_COLORS)[number];
+export type ManaPool = Record<ManaColor, number>;
+export const MAX_POOL = 99;
+export const MAX_LOOK = 20;
+
+export const emptyPool = (): ManaPool => ({ W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 });
+
 export type GoldfishSettings = {
   startingLife: number;
   /** Commander uses a free first mulligan (draw 7 again without bottoming). */
@@ -80,6 +88,8 @@ export type GameState = {
   commanderCasts: Record<string, number>;
   /** Tokens created so far, for unique iids. */
   tokensCreated: number;
+  /** Floating mana; emptied when the next turn starts. */
+  pool: ManaPool;
   log: LogEntry[];
 };
 
@@ -97,7 +107,17 @@ export type Action =
   | { type: "life"; delta: number }
   | { type: "create-token"; token: TokenSpec; quantity: number }
   | { type: "set-tapped"; iids: string[]; tapped: boolean }
-  | { type: "counter"; iid: string; kind: "plus" | "generic"; delta: number };
+  | { type: "counter"; iid: string; kind: "plus" | "generic"; delta: number }
+  /**
+   * Resolve a scry or surveil. The three lists must together be exactly the top
+   * `top.length + bottom.length + graveyard.length` cards of the library, in any
+   * order. `top` is listed top card first. Graveyard is surveil only.
+   */
+  | { type: "look"; kind: "scry" | "surveil"; top: string[]; bottom: string[]; graveyard: string[] }
+  /** Tutor a card out of the library, then shuffle. */
+  | { type: "search"; iid: string; to: "hand" | "battlefield" }
+  | { type: "pool"; color: ManaColor; delta: number }
+  | { type: "empty-pool" };
 
 // ---------------------------------------------------------------------------
 // Seeded RNG (mulberry32) — state lives in GameState so reducers stay pure.
@@ -219,6 +239,7 @@ export function newGame(entries: DeckEntry[], seed: number, settings: GoldfishSe
     toBottom: 0,
     commanderCasts: {},
     tokensCreated: 0,
+    pool: emptyPool(),
     log: [],
   };
   return log(drawOpeningHand(base), "Drew an opening hand of 7.");
@@ -288,7 +309,7 @@ export function reduce(state: GameState, action: Action): GameState {
       if (state.phase !== "playing") return state;
       const cards = { ...state.cards };
       for (const iid of state.zones.battlefield) if (cards[iid].tapped) cards[iid] = { ...cards[iid], tapped: false };
-      const s = draw({ ...state, cards, turn: state.turn + 1, landsPlayed: 0 }, 1);
+      const s = draw({ ...state, cards, turn: state.turn + 1, landsPlayed: 0, pool: emptyPool() }, 1);
       return log(s, `Turn ${s.turn}: untapped and drew a card.`);
     }
     case "draw": {
@@ -300,6 +321,7 @@ export function reduce(state: GameState, action: Action): GameState {
       if (!from) return state;
       const card = state.cards[action.iid];
       if (from === action.to && action.to !== "library") return state;
+      if (action.to === "command" && !card.isCommander) return state;
 
       if (card.isToken) {
         // Tokens cease to exist outside the battlefield.
@@ -427,6 +449,53 @@ export function reduce(state: GameState, action: Action): GameState {
         `${diff > 0 ? "Added" : "Removed"} ${Math.abs(diff)} ${label}${Math.abs(diff) === 1 ? "" : "s"} ${diff > 0 ? "to" : "from"} ${card.name} (now ${value}).`,
       );
     }
+    case "look": {
+      const { top, bottom, graveyard } = action;
+      if (action.kind === "scry" && graveyard.length) return state;
+      const all = [...top, ...bottom, ...graveyard];
+      const n = all.length;
+      if (n < 1 || n > MAX_LOOK) return state;
+      const expected = new Set(state.zones.library.slice(0, n));
+      if (expected.size !== n || new Set(all).size !== n || !all.every((i) => expected.has(i))) return state;
+      const rest = state.zones.library.slice(n);
+      const s: GameState = {
+        ...state,
+        zones: {
+          ...state.zones,
+          library: [...top, ...rest, ...bottom],
+          graveyard: [...state.zones.graveyard, ...graveyard],
+        },
+      };
+      const verb = action.kind === "scry" ? "Scried" : "Surveilled";
+      const parts = [`${top.length} on top`, `${bottom.length} on the bottom`];
+      if (action.kind === "surveil") parts.push(`${graveyard.length} in the graveyard`);
+      return log(s, `${verb} ${n}: ${parts.join(", ")}.`);
+    }
+    case "search": {
+      if (!state.zones.library.includes(action.iid)) return state;
+      const card = state.cards[action.iid];
+      const library = state.zones.library.filter((i) => i !== action.iid);
+      const [shuffled, rng] = shuffle(library, state.rng);
+      const zones = {
+        ...state.zones,
+        library: shuffled,
+        [action.to]: [...state.zones[action.to], action.iid],
+      };
+      // Putting a land onto the battlefield from the library is not a land drop.
+      return log(
+        { ...state, rng, zones },
+        `Searched the library for ${card.name}, put it ${action.to === "hand" ? "into your hand" : "onto the battlefield"} and shuffled.`,
+      );
+    }
+    case "pool": {
+      const current = state.pool[action.color];
+      if (current === undefined || !Number.isFinite(action.delta)) return state;
+      const value = Math.min(MAX_POOL, Math.max(0, current + Math.trunc(action.delta)));
+      if (value === current) return state;
+      return { ...state, pool: { ...state.pool, [action.color]: value } };
+    }
+    case "empty-pool":
+      return { ...state, pool: emptyPool() };
     case "life": {
       const life = state.life + action.delta;
       return log({ ...state, life }, `Life ${action.delta > 0 ? "+" : ""}${action.delta} → ${life}.`);
