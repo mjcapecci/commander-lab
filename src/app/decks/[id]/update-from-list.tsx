@@ -31,6 +31,7 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [dropped, setDropped] = useState<string[]>([]);
   const [loadingLink, startLink] = useTransition();
   const [comparing, startCompare] = useTransition();
   const [applying, startApply] = useTransition();
@@ -78,6 +79,8 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
         setError(result.error);
         return;
       }
+      const listed = new Set(preview?.notFound ?? []);
+      setDropped(result.data.resolution.notFound.filter((n) => !listed.has(n)));
       setPreview(null);
       setText("");
       setLink("");
@@ -108,6 +111,7 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
         Paste the new list or load it from Archidekt. You&apos;ll see what changes before anything is applied. The deck
         keeps its name and saved goldfish games.
       </p>
+      <p className="text-xs text-muted">If the list doesn&apos;t mark a commander, the current commanders stay.</p>
       <div className="flex gap-2">
         <input
           aria-label="Archidekt link"
@@ -133,6 +137,10 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
 
       {error && <p className="text-sm text-danger">{error}</p>}
       {done && <p className="text-sm text-success">Deck updated. The AI analysis is now out of date.</p>}
+
+      {done && dropped.length > 0 && (
+        <p className="text-sm text-warning">Couldn&apos;t find these, so they were left out: {dropped.join(", ")}</p>
+      )}
 
       {diff && (
         <div className="space-y-3 rounded-md border border-border p-3">

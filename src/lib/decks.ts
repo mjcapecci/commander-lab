@@ -7,7 +7,7 @@ import { card, deck, deckCard } from "@/db/schema";
 
 import { normalizeRoles } from "./analysis";
 import { curveCmc } from "./card-data";
-import { collapseLines, diffDecks, type DeckDiff, type DiffRow } from "./deck-diff";
+import { carryOverCommanders, collapseLines, diffDecks, type DeckDiff, type DiffRow } from "./deck-diff";
 import type { DeckEntry } from "./deck-types";
 import { parseDecklist } from "./decklist/parse";
 import { UserError } from "./errors";
@@ -283,7 +283,8 @@ export async function previewDeckUpdate(userId: string, deckId: string, text: st
   await assertOwner(userId, deckId);
   await consumeImportQuota(db, userId);
   const { rows, corrected, notFound } = await resolveNewList(text);
-  return { resolution: { corrected, notFound }, diff: diffDecks(await currentRows(db, deckId), rows) };
+  const current = await currentRows(db, deckId);
+  return { resolution: { corrected, notFound }, diff: diffDecks(current, carryOverCommanders(current, rows)) };
 }
 
 /**
@@ -300,13 +301,22 @@ export async function applyDeckUpdate(opts: {
 }): Promise<UpdatePreview & { applied: boolean }> {
   await assertOwner(opts.userId, opts.deckId);
   await consumeImportQuota(db, opts.userId);
-  const { rows, corrected, notFound } = await resolveNewList(opts.text);
+  const resolved = await resolveNewList(opts.text);
+  const { corrected, notFound } = resolved;
   const resolution = { corrected, notFound };
   if (notFound.length && !opts.allowMissing) {
-    return { resolution, diff: diffDecks(await currentRows(db, opts.deckId), rows), applied: false };
+    const current = await currentRows(db, opts.deckId);
+    return { resolution, diff: diffDecks(current, carryOverCommanders(current, resolved.rows)), applied: false };
   }
   return db.transaction(async (tx) => {
-    const diff = diffDecks(await currentRows(tx, opts.deckId), rows);
+    const [owned] = await tx
+      .select({ id: deck.id })
+      .from(deck)
+      .where(and(eq(deck.id, opts.deckId), eq(deck.userId, opts.userId)));
+    if (!owned) throw new UserError("Deck not found.");
+    const current = await currentRows(tx, opts.deckId);
+    const rows = carryOverCommanders(current, resolved.rows);
+    const diff = diffDecks(current, rows);
     if (!diff.hasChanges) return { resolution, diff, applied: true };
     const where = (oracleId: string) => and(eq(deckCard.deckId, opts.deckId), eq(deckCard.oracleId, oracleId));
     for (const r of diff.removed) await tx.delete(deckCard).where(where(r.oracleId));
@@ -332,6 +342,7 @@ export async function applyDeckUpdate(opts: {
       );
     }
     await touchCards(tx, opts.deckId);
+    await tx.update(deck).set({ sourceText: opts.text }).where(eq(deck.id, opts.deckId));
     return { resolution, diff, applied: true };
   });
 }

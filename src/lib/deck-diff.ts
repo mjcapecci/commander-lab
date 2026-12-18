@@ -34,6 +34,17 @@ export function collapseLines(
   return [...rows.values()];
 }
 
+/**
+ * Lists without commander information (no heading or tag, or an MTGO-style export) shouldn't clear
+ * the deck's commanders. If no row in the new list is a commander, cards that are still in the deck
+ * keep their current commander flag.
+ */
+export function carryOverCommanders(current: DiffRow[], next: DiffRow[]): DiffRow[] {
+  if (next.some((r) => r.isCommander)) return next;
+  const was = new Set(current.filter((r) => r.isCommander).map((r) => r.oracleId));
+  return next.map((r) => (was.has(r.oracleId) ? { ...r, isCommander: true } : r));
+}
+
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
 /**

@@ -6,6 +6,7 @@ import { deck, deckCard, goldfishGame } from "@/db/schema";
 import { createTestDb, seedUsers } from "@/test/db";
 
 import { applyDeckUpdate, getDeck, importDeck, previewDeckUpdate, saveAiAnalysis, setCardRoles } from "../decks";
+import { exportDecklist } from "../decklist/export";
 import { UserError } from "../errors";
 
 const sf = (name: string) => ({
@@ -129,6 +130,42 @@ describe("updating a deck from a new list", () => {
     const result = await applyDeckUpdate({ userId: "alice", deckId, text, allowMissing: false });
     expect(result.diff.hasChanges).toBe(false);
     expect((await getDeck("alice", deckId))!.aiStale).toBe(false);
+  });
+
+  const commanders = async () =>
+    (await getDeck("alice", deckId))!.entries.filter((e) => e.isCommander).map((e) => e.name);
+
+  it("keeps the commander when the new list has no commander information", async () => {
+    const text = "3 Sol Ring\n1 Arcane Signet\n1 Krenko, Mob Boss";
+    expect((await previewDeckUpdate("alice", deckId, text)).diff.hasChanges).toBe(false);
+    const result = await applyDeckUpdate({ userId: "alice", deckId, text, allowMissing: false });
+    expect(result.diff.hasChanges).toBe(false);
+    expect(await commanders()).toEqual(["Sol Ring"]);
+  });
+
+  it("keeps the commander when re-pasting an MTGO export", async () => {
+    const entries = (await getDeck("alice", deckId))!.entries;
+    const text = exportDecklist(entries, "mtgo");
+    const result = await applyDeckUpdate({ userId: "alice", deckId, text, allowMissing: false });
+    expect(result.diff.hasChanges).toBe(false);
+    expect(await commanders()).toEqual(["Sol Ring"]);
+  });
+
+  it("changes the commander when the new list marks a different one", async () => {
+    const text = "Commander\n1 Krenko, Mob Boss\n\nDeck\n3 Sol Ring\n1 Arcane Signet";
+    const { diff } = await previewDeckUpdate("alice", deckId, text);
+    expect(diff.commanderAdded.map((r) => r.name)).toEqual(["Krenko, Mob Boss"]);
+    expect(diff.commanderRemoved.map((r) => r.name)).toEqual(["Sol Ring"]);
+    await applyDeckUpdate({ userId: "alice", deckId, text, allowMissing: false });
+    expect(await commanders()).toEqual(["Krenko, Mob Boss"]);
+  });
+
+  it("shows a commander as removed when a list without commander info drops it", async () => {
+    const text = "3 Sol Ring\n1 Arcane Signet";
+    const { diff } = await previewDeckUpdate("alice", deckId, text);
+    expect(diff.removed.map((r) => r.name)).toEqual(["Krenko, Mob Boss"]);
+    expect(diff.commanderRemoved.map((r) => r.name)).toEqual(["Krenko, Mob Boss"]);
+    expect(diff.commanderAdded).toEqual([]);
   });
 
   it("rejects other users and empty lists", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { collapseLines, diffDecks, type DiffRow } from "../deck-diff";
+import { carryOverCommanders, collapseLines, diffDecks, type DiffRow } from "../deck-diff";
 
 const row = (name: string, quantity = 1, isCommander = false): DiffRow => ({
   oracleId: `or-${name}`,
@@ -56,6 +56,18 @@ describe("diffDecks", () => {
     const diff = diffDecks([], [row("A")]);
     expect(diff.added).toHaveLength(1);
     expect(diff.unchanged).toBe(0);
+  });
+});
+
+describe("carryOverCommanders", () => {
+  it("keeps current commanders that are still present when the new list marks none", () => {
+    const out = carryOverCommanders([row("A", 1, true), row("B")], [row("A"), row("C")]);
+    expect(out.map((r) => r.isCommander)).toEqual([true, false]);
+  });
+
+  it("leaves the list alone when it marks a commander", () => {
+    const next = [row("A"), row("B", 1, true)];
+    expect(carryOverCommanders([row("A", 1, true), row("B")], next)).toEqual(next);
   });
 });
 
