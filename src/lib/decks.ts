@@ -7,6 +7,7 @@ import { card, deck, deckCard } from "@/db/schema";
 
 import { normalizeRoles } from "./analysis";
 import { curveCmc } from "./card-data";
+import { collapseLines, diffDecks, type DeckDiff, type DiffRow } from "./deck-diff";
 import type { DeckEntry } from "./deck-types";
 import { parseDecklist } from "./decklist/parse";
 import { UserError } from "./errors";
@@ -241,4 +242,96 @@ export async function saveAiAnalysis(userId: string, deckId: string, analysis: t
     .update(deck)
     .set({ aiAnalysis: analysis, aiAnalyzedAt: new Date() })
     .where(and(eq(deck.id, deckId), eq(deck.userId, userId)));
+}
+
+// --- Update from a new list -------------------------------------------------
+
+export type UpdatePreview = {
+  resolution: Pick<ResolveResult, "corrected" | "notFound">;
+  diff: DeckDiff;
+};
+
+async function resolveNewList(text: string) {
+  const parsed = parseDecklist(text);
+  if (!parsed.cards.length) throw new UserError("No cards found in that list.");
+  const { resolved, corrected, notFound } = await resolveCardNames(parsed.cards.map((c) => c.name));
+  const rows = collapseLines(parsed.cards, resolved);
+  if (!rows.length) throw new UserError("None of those cards could be found.");
+  if (rows.length > MAX_DISTINCT_CARDS) {
+    throw new UserError(`A deck can hold at most ${MAX_DISTINCT_CARDS} different cards.`);
+  }
+  if (rows.some((r) => r.quantity > MAX_QUANTITY)) {
+    throw new UserError(`A deck can't hold more than ${MAX_QUANTITY} copies of a card.`);
+  }
+  return { rows, corrected, notFound };
+}
+
+const currentRows = (tx: Pick<typeof db, "select">, deckId: string): Promise<DiffRow[]> =>
+  tx
+    .select({
+      oracleId: deckCard.oracleId,
+      name: card.name,
+      quantity: deckCard.quantity,
+      isCommander: deckCard.isCommander,
+    })
+    .from(deckCard)
+    .innerJoin(card, eq(card.oracleId, deckCard.oracleId))
+    .where(eq(deckCard.deckId, deckId));
+
+/** Shows what updating the deck from `text` would change, without changing anything. Counts as an import. */
+export async function previewDeckUpdate(userId: string, deckId: string, text: string): Promise<UpdatePreview> {
+  await assertOwner(userId, deckId);
+  await consumeImportQuota(db, userId);
+  const { rows, corrected, notFound } = await resolveNewList(text);
+  return { resolution: { corrected, notFound }, diff: diffDecks(await currentRows(db, deckId), rows) };
+}
+
+/**
+ * Applies a new list to an existing deck in place: the deck row (id, name) and its saved goldfish
+ * games stay. Cards that stay keep their role override, also when only the quantity changes; a
+ * removed card takes its override with it. Marks the AI analysis out of date when anything changed.
+ * Changes nothing if cards were not found and `allowMissing` is false.
+ */
+export async function applyDeckUpdate(opts: {
+  userId: string;
+  deckId: string;
+  text: string;
+  allowMissing: boolean;
+}): Promise<UpdatePreview & { applied: boolean }> {
+  await assertOwner(opts.userId, opts.deckId);
+  await consumeImportQuota(db, opts.userId);
+  const { rows, corrected, notFound } = await resolveNewList(opts.text);
+  const resolution = { corrected, notFound };
+  if (notFound.length && !opts.allowMissing) {
+    return { resolution, diff: diffDecks(await currentRows(db, opts.deckId), rows), applied: false };
+  }
+  return db.transaction(async (tx) => {
+    const diff = diffDecks(await currentRows(tx, opts.deckId), rows);
+    if (!diff.hasChanges) return { resolution, diff, applied: true };
+    const where = (oracleId: string) => and(eq(deckCard.deckId, opts.deckId), eq(deckCard.oracleId, oracleId));
+    for (const r of diff.removed) await tx.delete(deckCard).where(where(r.oracleId));
+    const added = new Set(diff.added.map((r) => r.oracleId));
+    const touched = new Set([
+      ...diff.quantityChanged.map((q) => q.oracleId),
+      ...diff.commanderAdded.map((r) => r.oracleId),
+      ...diff.commanderRemoved.map((r) => r.oracleId),
+    ]);
+    for (const r of rows) {
+      if (touched.has(r.oracleId) && !added.has(r.oracleId)) {
+        await tx.update(deckCard).set({ quantity: r.quantity, isCommander: r.isCommander }).where(where(r.oracleId));
+      }
+    }
+    if (diff.added.length) {
+      await tx.insert(deckCard).values(
+        diff.added.map((r) => ({
+          deckId: opts.deckId,
+          oracleId: r.oracleId,
+          quantity: r.quantity,
+          isCommander: r.isCommander,
+        })),
+      );
+    }
+    await touchCards(tx, opts.deckId);
+    return { resolution, diff, applied: true };
+  });
 }
