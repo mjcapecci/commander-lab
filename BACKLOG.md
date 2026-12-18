@@ -556,7 +556,7 @@ third party.
 | CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #19 |
 | CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #20 |
 | CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #21 |
-| CL-17 | Goldfish library tools and drag and drop | 2026-12-17 | cl-17-goldfish-tools / #TBD |
+| CL-17 | Goldfish library tools and drag and drop | 2026-12-17 | cl-17-goldfish-tools / #22 |
 
 ### CL-0: Foundation
 
