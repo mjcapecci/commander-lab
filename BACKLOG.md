@@ -560,7 +560,7 @@ third party.
 | CL-18 | Saved goldfish games and stats | 2026-12-17 | cl-18-goldfish-stats / #23 |
 | CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #24 |
 | CL-20 | Stream the AI deck analysis | 2026-12-17 | cl-20-stream-analysis / #25 |
-| CL-22 | Update a deck from a new list | 2026-12-17 | cl-22-update-from-list / #TBD |
+| CL-22 | Update a deck from a new list | 2026-12-17 | cl-22-update-from-list / #26 |
 
 ### CL-0: Foundation
 
