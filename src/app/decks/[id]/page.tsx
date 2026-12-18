@@ -17,6 +17,7 @@ import { CardList } from "./card-list";
 import { DeckTitle, DeleteDeckButton } from "./deck-actions";
 import { ExportButtons } from "./export-buttons";
 import { GoldfishStats } from "./goldfish-stats";
+import { ManaDevelopment } from "./mana-development";
 
 export const metadata: Metadata = { title: "Deck" };
 
@@ -147,6 +148,8 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
           })}
         </div>
       </section>
+
+      <ManaDevelopment entries={deck.entries} />
 
       <Suspense fallback={<div className="card h-32 animate-pulse p-5" aria-hidden />}>
         <GoldfishStats userId={user.id} deckId={deck.id} />
