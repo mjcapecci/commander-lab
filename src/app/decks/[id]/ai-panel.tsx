@@ -9,6 +9,9 @@ import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
 
 import { parseAnalysisEvent } from "@/lib/analysis-stream";
 
+/** An error whose message came from our own API and is safe to show. */
+class ApiError extends Error {}
+
 function List({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
@@ -44,7 +47,7 @@ export function AiPanel({
     setPending(true);
     setError(null);
     setPartial(null);
-    let failure: string | null = null;
+    const outcome: { failure: string | null; finished: boolean } = { failure: null, finished: false };
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
@@ -53,15 +56,20 @@ export function AiPanel({
       });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => null);
-        throw new Error(typeof data?.error === "string" ? data.error : "Something went wrong.");
+        throw new ApiError(typeof data?.error === "string" ? data.error : "Something went wrong.");
       }
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
       const handle = (raw: string) => {
         const event = parseAnalysisEvent(raw);
         if (event?.type === "section") setPartial((p) => ({ ...p, [event.key]: event.value }));
-        else if (event?.type === "done") setPartial(event.analysis);
-        else if (event?.type === "error") failure = event.message;
+        else if (event?.type === "done") {
+          outcome.finished = true;
+          setPartial(event.analysis);
+        } else if (event?.type === "error") {
+          outcome.finished = true;
+          outcome.failure = event.message;
+        }
       };
       for (;;) {
         const { done, value } = await reader.read();
@@ -73,10 +81,11 @@ export function AiPanel({
       }
       if (buffer.trim()) handle(buffer);
     } catch (err) {
-      failure = err instanceof Error && err.message ? err.message : "Something went wrong.";
+      outcome.failure = err instanceof ApiError ? err.message : "Couldn't reach the server. Try again.";
     }
-    if (failure) {
-      setError(failure);
+    if (!outcome.failure && !outcome.finished) outcome.failure = "The analysis didn't finish. Try again.";
+    if (outcome.failure) {
+      setError(outcome.failure);
       setPartial(null); // keep the previous analysis on screen
     } else {
       router.refresh();

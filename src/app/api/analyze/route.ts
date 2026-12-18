@@ -9,6 +9,10 @@ import { toUserMessage } from "@/lib/errors";
 import { isOwnOrigin } from "@/lib/request-origin";
 import { getSession } from "@/lib/session";
 
+// A long analysis can run past a platform's default function timeout.
+export const maxDuration = 120;
+
+const MAX_BODY_BYTES = 10_000;
 const Body = z.object({ deckId: z.string().min(1).max(100) }).strict();
 
 const headers = { "Cache-Control": "no-store" };
@@ -21,14 +25,15 @@ export async function POST(request: Request) {
   if (!session) return fail("Sign in first.", 401);
   const userId = session.user.id;
 
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return fail("That request is too large.", 413);
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return fail("That request couldn't be read.", 400);
   const deckId = body.data.deckId;
 
   try {
+    if (aiBlockedUntilVerified(session.user.emailVerified)) return fail("Verify your email to use AI features.", 403);
     const deck = await decks.getDeck(userId, deckId);
     if (!deck) return fail("Deck not found.", 404);
-    if (aiBlockedUntilVerified(session.user.emailVerified)) return fail("Verify your email to use AI features.", 403);
     await consumeAiQuota(userId);
     const events = streamDeckAnalysis(deck.entries, analyzeDeck(deck.entries), request.signal);
     const stream = analysisNdjson(events, (analysis) => decks.saveAiAnalysis(userId, deckId, analysis), toUserMessage);

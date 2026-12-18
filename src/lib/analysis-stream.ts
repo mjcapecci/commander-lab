@@ -114,17 +114,34 @@ export function analysisNdjson(
 ): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const line = (e: AnalysisEvent) => encoder.encode(`${JSON.stringify(e)}\n`);
+  let cancelled = false;
   return new ReadableStream({
     async start(controller) {
+      const send = (e: AnalysisEvent) => {
+        if (!cancelled) controller.enqueue(line(e));
+      };
       try {
         for await (const event of events) {
+          if (cancelled) break;
           if (event.type === "done") await save(event.analysis);
-          controller.enqueue(line(event));
+          send(event);
         }
       } catch (err) {
-        controller.enqueue(line({ type: "error", message: toMessage(err) }));
+        const message = toMessage(err);
+        try {
+          send({ type: "error", message });
+        } catch {
+          // The client went away.
+        }
       }
-      controller.close();
+      try {
+        if (!cancelled) controller.close();
+      } catch {
+        // Already closed.
+      }
+    },
+    cancel() {
+      cancelled = true;
     },
   });
 }

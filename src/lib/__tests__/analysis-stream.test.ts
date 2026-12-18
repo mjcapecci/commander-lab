@@ -130,6 +130,25 @@ describe("analysisNdjson", () => {
     expect(JSON.stringify(out)).not.toContain("secret");
   });
 
+  it("survives the client cancelling mid-stream", async () => {
+    const save = vi.fn(async () => {});
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    async function* slow() {
+      yield { type: "section", key: "archetype", value: "A" } as AnalysisEvent;
+      await new Promise((r) => setTimeout(r, 10));
+      throw new Error("late failure");
+    }
+    const stream = analysisNdjson(slow(), save, () => "x");
+    const reader = stream.getReader();
+    await reader.read();
+    await reader.cancel();
+    await new Promise((r) => setTimeout(r, 40));
+    process.off("unhandledRejection", unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("reports an error if saving fails", async () => {
     const save = vi.fn(async () => {
       throw new Error("db down");
@@ -148,5 +167,20 @@ describe("isOwnOrigin", () => {
     expect(isOwnOrigin("http://lab.example.com", env)).toBe(false);
     expect(isOwnOrigin(null, env)).toBe(false);
     expect(isOwnOrigin("null", env)).toBe(false);
+  });
+
+  it("rejects a port mismatch and a suffix host", () => {
+    expect(isOwnOrigin("https://lab.example.com:8443", env)).toBe(false);
+    expect(isOwnOrigin("https://lab.example.com.evil.com", env)).toBe(false);
+  });
+
+  it("rejects everything in production when BETTER_AUTH_URL is unset", () => {
+    expect(isOwnOrigin("http://localhost:3000", { NODE_ENV: "production" })).toBe(false);
+    expect(isOwnOrigin("https://lab.example.com", { NODE_ENV: "production" })).toBe(false);
+  });
+
+  it("falls back to localhost:3000 outside production", () => {
+    expect(isOwnOrigin("http://localhost:3000", {})).toBe(true);
+    expect(isOwnOrigin("http://localhost:4000", {})).toBe(false);
   });
 });
