@@ -126,3 +126,75 @@ test("theme toggle is remembered and applied before paint", async ({ page }) => 
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("button", { name: /^Theme: Dark/ })).toBeVisible();
 });
+
+test.describe("mobile layout at 390 px", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  const noHorizontalScroll = async (page: Page, path: string) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth, `${path} scrolls horizontally`).toBeLessThanOrEqual(clientWidth);
+  };
+
+  test("no page scrolls sideways; goldfish sidebar is tabs; card actions open on tap", async ({ page }) => {
+    for (const path of ["/", "/sign-in", "/sign-up", "/forgot-password", "/privacy", "/terms", "/no-such-page"]) {
+      await noHorizontalScroll(page, path);
+    }
+
+    await signUp(page, "Mobile");
+    await page.goto("/decks/new");
+    await page.getByLabel("Deck name").fill("Mobile test");
+    await page.locator("#decklist").fill(DECKLIST);
+    await page.getByRole("button", { name: "Import deck" }).click();
+    await page.getByRole("button", { name: "Import anyway" }).click();
+    await expect(page.getByRole("heading", { name: "Mobile test" })).toBeVisible();
+    const deckUrl = page.url();
+
+    await noHorizontalScroll(page, "/decks");
+    await noHorizontalScroll(page, "/decks/new");
+    await noHorizontalScroll(page, "/settings");
+    await noHorizontalScroll(page, deckUrl);
+
+    // Card preview opens on tap; roles and commander controls are reachable without hover.
+    await page.getByRole("button", { name: "Krenko, Mob Boss" }).click();
+    await expect(page.getByRole("dialog", { name: "Krenko, Mob Boss" })).toBeVisible();
+    await page.getByRole("button", { name: "Close" }).click();
+    const krenko = page.locator("li", { hasText: "Krenko, Mob Boss" });
+    await expect(krenko.getByRole("button", { name: "Roles" })).toBeVisible();
+    await expect(krenko.getByRole("button", { name: "Make commander" })).toBeVisible();
+
+    // Share, then check the read-only pages.
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    const link = await page.getByLabel("Share link").inputValue();
+    await noHorizontalScroll(page, new URL(link).pathname);
+    await noHorizontalScroll(page, `${new URL(link).pathname}/goldfish`);
+
+    // Goldfish.
+    await page.goto(`${deckUrl}/goldfish`);
+    await page.getByRole("button", { name: "Shuffle up" }).click();
+    await page.getByRole("button", { name: "Keep", exact: true }).click();
+    await expect(page.getByRole("tab", { name: "Zones" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Coach" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Log" })).toBeVisible();
+    await expect(page.getByText("Shortcuts:")).toBeHidden();
+    await page.getByRole("tab", { name: "Log" }).click();
+    await expect(page.getByText("Shortcuts:")).toBeVisible();
+    await expect(page.getByText("Command zone")).toBeHidden();
+    await page.getByRole("tab", { name: "Coach" }).click();
+    await expect(page.getByText("AI coach")).toBeVisible();
+
+    const hand = page.getByTestId("hand");
+    expect(await hand.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+    // The card menu opens on tap.
+    await hand.getByRole("button", { name: /^Move / }).first().tap();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.getByRole("menu").getByRole("button", { name: "Graveyard" }).tap();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  });
+});

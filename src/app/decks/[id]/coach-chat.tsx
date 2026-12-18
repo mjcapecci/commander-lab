@@ -73,7 +73,7 @@ export function CoachChat({
           {messages.map((m) => (
             <li key={m.id} className={m.role === "user" ? "text-right" : ""}>
               <span
-                className={`inline-block max-w-[90%] whitespace-pre-wrap rounded-lg px-3 py-2 text-left ${m.role === "user" ? "bg-surface-2" : "border border-border"}`}
+                className={`inline-block max-w-[90%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-left ${m.role === "user" ? "bg-surface-2" : "border border-border"}`}
               >
                 {m.content}
               </span>

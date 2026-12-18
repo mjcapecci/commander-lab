@@ -37,7 +37,7 @@ reports these at the end of a run.
 | [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | Done | Low |
 | [CL-23](#cl-23-public-share-links) | Public share links | Done | Low |
 | [CL-24](#cl-24-deck-coach-chat) | Deck coach chat | Done | Low |
-| [CL-25](#cl-25-mobile-layout) | Mobile layout | To do | Low |
+| [CL-25](#cl-25-mobile-layout) | Mobile layout | Done | Low |
 | [CL-26](#cl-26-accessibility-pass) | Accessibility pass | To do | Low |
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
 
@@ -488,14 +488,14 @@ is to import a second copy.
 
 ## CL-25: Mobile layout
 
-**Status:** To do · **Priority:** Low
+**Status:** Done · **Priority:** Low
 
 **Problem:** The deck and goldfish pages assume a wide screen and hover.
 
 **Acceptance criteria:**
-- [ ] At 390 px wide, no page scrolls horizontally.
-- [ ] Deck page: card preview opens on tap.
-- [ ] Goldfish: the hand scrolls horizontally; the sidebar (zones, coach,
+- [x] At 390 px wide, no page scrolls horizontally.
+- [x] Deck page: card preview opens on tap.
+- [x] Goldfish: the hand scrolls horizontally; the sidebar (zones, coach,
       log) becomes tabs below the battlefield; card actions open on tap.
 
 **Needs a person:** Try it on a phone.
@@ -563,6 +563,7 @@ third party.
 | CL-22 | Update a deck from a new list | 2026-12-17 | cl-22-update-from-list / #26 |
 | CL-23 | Public share links | 2026-12-17 | cl-23-share-links / #27 |
 | CL-24 | Deck coach chat | 2026-12-17 | cl-24-deck-coach-chat / #28 |
+| CL-25 | Mobile layout | 2026-12-17 | cl-25-mobile-layout / #TBD |
 
 ### CL-0: Foundation
 
