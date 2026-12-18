@@ -29,7 +29,10 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
-  return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp);
+  const response = withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp);
+  // Public share links (/d/<token>) are open to anyone with the link but must stay out of search results.
+  if (pathname.startsWith("/d/")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
 }
 
 export const config = {

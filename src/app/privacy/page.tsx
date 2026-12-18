@@ -22,6 +22,11 @@ export default function Page() {
           <li>Your password, hashed. We never see or store it in plain text.</li>
           <li>Your sign-in sessions, including the IP address and browser they came from.</li>
           <li>Your decks: the decklists you import, the edits you make and any AI analysis you ask for.</li>
+          <li>
+            Share links: if you choose Share on a deck, anyone with the link can view that deck (its cards and
+            analysis, not your name or email) until you press Stop sharing. Shared pages ask search engines not to
+            index them.
+          </li>
           <li>Your saved goldfish games: the date, mulligans, turns, lands, spells cast and commander cast turn from each game you end.</li>
           <li>Usage counts used for limits, such as how many AI requests and imports you made each day.</li>
           <li>Short-lived counts of sign-in attempts by IP address, to slow down abuse.</li>
