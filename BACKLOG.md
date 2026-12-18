@@ -30,7 +30,7 @@ reports these at the end of a run.
 | [CL-14](#cl-14-import-from-an-archidekt-url) | Import from an Archidekt URL | Done | Medium |
 | [CL-15](#cl-15-custom-card-roles) | Custom card roles | Done | Medium |
 | [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | Done | Medium |
-| [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | To do | Medium |
+| [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | Done | Medium |
 | [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | To do | Medium |
 | [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | To do | Medium |
 | [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | To do | Medium |
@@ -363,21 +363,21 @@ bracket definitions, which Wizards revises from time to time.
 
 ## CL-17: Goldfish library tools and drag and drop
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** Common actions are clumsy: scry and surveil need several menu
 clicks per card, tutoring needs the search view plus a manual shuffle, and
 cards can only move through the ⋯ menu.
 
 **Acceptance criteria:**
-- [ ] Scry N and Surveil N: shows the top N; each card goes to top (in a
+- [x] Scry N and Surveil N: shows the top N; each card goes to top (in a
       chosen order), bottom, or graveyard (surveil only); one log line.
-- [ ] "Search library": pick a card to put into hand or onto the battlefield,
+- [x] "Search library": pick a card to put into hand or onto the battlefield,
       then the library shuffles automatically.
-- [ ] Cards can be dragged between hand, battlefield, graveyard, exile,
+- [x] Cards can be dragged between hand, battlefield, graveyard, exile,
       library and command zone; the ⋯ menu still works.
-- [ ] A mana pool with W/U/B/R/G/C counters that empties at the next turn.
-- [ ] Engine tests for scry, surveil and search.
+- [x] A mana pool with W/U/B/R/G/C counters that empties at the next turn.
+- [x] Engine tests for scry, surveil and search.
 
 ## CL-18: Saved goldfish games and stats
 
@@ -556,6 +556,7 @@ third party.
 | CL-14 | Import from an Archidekt URL | 2026-12-17 | cl-14-archidekt-import / #19 |
 | CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #20 |
 | CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #21 |
+| CL-17 | Goldfish library tools and drag and drop | 2026-12-17 | cl-17-goldfish-tools / #TBD |
 
 ### CL-0: Foundation
 

@@ -8,6 +8,8 @@ import {
   availableManaSources,
   commanderTax,
   groupTokens,
+  MANA_COLORS,
+  MAX_LOOK,
   MAX_TOKEN_QUANTITY,
   TOKEN_PRESETS,
   type TokenSpec,
@@ -193,6 +195,50 @@ function TokenModal({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
 }
 
 // ---------------------------------------------------------------------------
+// Drag and drop (native HTML5; touch users keep the ⋯ menu)
+// ---------------------------------------------------------------------------
+
+const DRAG_TYPE = "application/x-commander-lab-card";
+
+/** A region cards can be dropped onto. Library drops go on top. */
+function DropZone({
+  zone,
+  ctx,
+  className = "",
+  children,
+}: {
+  zone: Zone;
+  ctx: Ctx;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={`${className} ${over ? "ring-2 ring-accent" : ""}`}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
+      onDrop={(e) => {
+        setOver(false);
+        const iid = e.dataTransfer.getData(DRAG_TYPE);
+        if (!iid || !ctx.state.cards[iid]) return;
+        e.preventDefault();
+        ctx.dispatch({ type: "move", iid, to: zone, position: "top" });
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Card
 // ---------------------------------------------------------------------------
 
@@ -202,12 +248,14 @@ function CardView({
   size = "md",
   onClick,
   clickHint,
+  draggable = true,
 }: {
   card: CardInstance;
   ctx: Ctx;
   size?: "sm" | "md" | "lg";
   onClick?: () => void;
   clickHint?: string;
+  draggable?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
   const zone = zoneOf(ctx.state, card.iid);
@@ -216,6 +264,12 @@ function CardView({
   return (
     <div
       className={`group relative shrink-0 transition-transform ${width} ${card.tapped ? "mx-5 rotate-90" : ""}`}
+      draggable={draggable && !card.isToken}
+      onDragStart={(e) => {
+        e.dataTransfer.setData(DRAG_TYPE, card.iid);
+        e.dataTransfer.effectAllowed = "move";
+        setMenu(false);
+      }}
       onMouseEnter={() => ctx.setHover(card)}
       onMouseLeave={() => {
         ctx.setHover(null);
@@ -267,16 +321,22 @@ function CardView({
 }
 
 // ---------------------------------------------------------------------------
-// Zone viewer (graveyard, exile, library search / look at top N)
+// Zone viewer (graveyard, exile, library search)
 // ---------------------------------------------------------------------------
 
-function ZoneModal({ zone, topN, ctx, onClose }: { zone: Zone; topN?: number; ctx: Ctx; onClose: () => void }) {
-  let ids = ctx.state.zones[zone];
-  if (zone === "library" && topN) ids = ids.slice(0, topN);
-  const cards = ids.map((i) => ctx.state.cards[i]);
-  const sorted = zone === "library" && !topN ? [...cards].sort((a, b) => a.name.localeCompare(b.name)) : cards;
-  const title =
-    zone === "library" ? (topN ? `Top ${topN} of library (top first)` : "Search library") : zone[0].toUpperCase() + zone.slice(1);
+function ZoneModal({ zone, ctx, onClose }: { zone: Zone; ctx: Ctx; onClose: () => void }) {
+  const [filter, setFilter] = useState("");
+  const searching = zone === "library";
+  let cards = ctx.state.zones[zone].map((i) => ctx.state.cards[i]);
+  if (searching) {
+    const q = filter.trim().toLowerCase();
+    cards = cards.filter((c) => c.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const title = searching ? "Search library" : zone[0].toUpperCase() + zone.slice(1);
+  const take = (iid: string, to: "hand" | "battlefield") => {
+    ctx.dispatch({ type: "search", iid, to });
+    onClose();
+  };
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
@@ -285,7 +345,7 @@ function ZoneModal({ zone, topN, ctx, onClose }: { zone: Zone; topN?: number; ct
             {title} <span className="text-muted">({cards.length})</span>
           </h2>
           <div className="flex gap-2">
-            {zone === "library" && !topN && (
+            {searching && (
               <button className="btn btn-sm" onClick={() => { ctx.dispatch({ type: "shuffle" }); onClose(); }}>
                 Shuffle & close
               </button>
@@ -293,16 +353,136 @@ function ZoneModal({ zone, topN, ctx, onClose }: { zone: Zone; topN?: number; ct
             <button className="btn btn-sm" onClick={onClose}>Close</button>
           </div>
         </div>
-        {zone === "library" && topN ? (
-          <p className="mb-3 text-xs text-muted">Use ⋯ to keep a card on top, send it to the bottom, or take it.</p>
-        ) : null}
+        {searching && (
+          <>
+            <input
+              className="input mb-2 py-1 text-sm"
+              placeholder="Filter by name"
+              maxLength={100}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              aria-label="Filter library by name"
+            />
+            <p className="mb-3 text-xs text-muted">Pick a card to take it. The library shuffles afterwards.</p>
+          </>
+        )}
         <div className="flex flex-wrap gap-3">
-          {sorted.map((c) => (
-            <CardView key={c.iid} card={c} ctx={ctx} size="md" />
+          {cards.map((c) => (
+            <div key={c.iid} className="flex flex-col items-center gap-1">
+              <CardView card={c} ctx={ctx} size="md" draggable={!searching} />
+              {searching && (
+                <div className="flex gap-1">
+                  <button className="btn btn-sm px-1.5" onClick={() => take(c.iid, "hand")}>To hand</button>
+                  <button className="btn btn-sm px-1.5" onClick={() => take(c.iid, "battlefield")}>To battlefield</button>
+                </div>
+              )}
+            </div>
           ))}
-          {!cards.length && <p className="text-sm text-muted">Empty.</p>}
+          {!cards.length && <p className="text-sm text-muted">{filter ? "No matches." : "Empty."}</p>}
         </div>
       </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Scry and surveil
+// ---------------------------------------------------------------------------
+
+type LookChoice = "top" | "bottom" | "graveyard";
+
+function LookModal({ kind, count, ctx, onClose }: { kind: "scry" | "surveil"; count: number; ctx: Ctx; onClose: () => void }) {
+  const initial = ctx.state.zones.library.slice(0, count);
+  // `order` is the top-to-bottom order for cards kept on top.
+  const [order, setOrder] = useState<string[]>(initial);
+  const [choice, setChoice] = useState<Record<string, LookChoice>>({});
+  const pick = (iid: string) => choice[iid] ?? "top";
+  const move = (iid: string, dir: -1 | 1) =>
+    setOrder((o) => {
+      const i = o.indexOf(iid);
+      const j = i + dir;
+      if (j < 0 || j >= o.length) return o;
+      const next = [...o];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  const options: LookChoice[] = kind === "surveil" ? ["top", "bottom", "graveyard"] : ["top", "bottom"];
+  const label = { top: "Top", bottom: "Bottom", graveyard: "Graveyard" } as const;
+  const confirm = () => {
+    ctx.dispatch({
+      type: "look",
+      kind,
+      top: order.filter((i) => pick(i) === "top"),
+      bottom: order.filter((i) => pick(i) === "bottom"),
+      graveyard: order.filter((i) => pick(i) === "graveyard"),
+    });
+    onClose();
+  };
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+      <div className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="title-section">{kind === "scry" ? "Scry" : "Surveil"} {initial.length}</h2>
+          <div className="flex gap-2">
+            <button className="btn btn-sm btn-primary" onClick={confirm}>Done</button>
+            <button className="btn btn-sm" onClick={onClose}>Cancel</button>
+          </div>
+        </div>
+        <p className="mb-3 text-xs text-muted">
+          Choose where each card goes. Cards kept on top go back in the order shown, leftmost first. Use the arrows to reorder.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {order.map((iid, i) => {
+            const c = ctx.state.cards[iid];
+            const dest = pick(iid);
+            return (
+              <div key={iid} className="flex flex-col items-center gap-1">
+                <CardView card={c} ctx={ctx} size="md" draggable={false} />
+                <div className="flex gap-1">
+                  {options.map((o) => (
+                    <button
+                      key={o}
+                      className={`btn btn-sm px-1.5 ${dest === o ? "btn-primary" : ""}`}
+                      aria-pressed={dest === o}
+                      onClick={() => setChoice((m) => ({ ...m, [iid]: o }))}
+                    >
+                      {label[o]}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-1">
+                  <button className="btn btn-sm px-1.5" disabled={i === 0} onClick={() => move(iid, -1)} aria-label={`Move ${c.name} earlier`}>←</button>
+                  <button className="btn btn-sm px-1.5" disabled={i === order.length - 1} onClick={() => move(iid, 1)} aria-label={`Move ${c.name} later`}>→</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ManaPoolView({ ctx }: { ctx: Ctx }) {
+  const { pool } = ctx.state;
+  const total = MANA_COLORS.reduce((n, c) => n + pool[c], 0);
+  return (
+    <div className="card p-3">
+      <div className="flex items-center justify-between">
+        <h3 className="label">Mana pool</h3>
+        <button className="btn btn-sm" disabled={!total} onClick={() => ctx.dispatch({ type: "empty-pool" })}>Empty</button>
+      </div>
+      <div className="grid grid-cols-6 gap-1 text-center text-xs">
+        {MANA_COLORS.map((c) => (
+          <div key={c}>
+            <div className="font-semibold">{c}</div>
+            <button className="btn btn-sm w-full px-0" aria-label={`Add ${c} mana`} onClick={() => ctx.dispatch({ type: "pool", color: c, delta: 1 })}>+</button>
+            <div className="py-0.5 tabular-nums">{pool[c]}</div>
+            <button className="btn btn-sm w-full px-0" aria-label={`Remove ${c} mana`} disabled={!pool[c]} onClick={() => ctx.dispatch({ type: "pool", color: c, delta: -1 })}>−</button>
+          </div>
+        ))}
+      </div>
+      <p className="mt-1 text-xs text-faint">Empties when the next turn starts.</p>
     </div>
   );
 }
@@ -395,7 +575,9 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
   const [settings, setSettings] = useState<GoldfishSettings>(DEFAULT_SETTINGS);
   const [history, setHistory] = useState<GameState[]>([]);
   const [hover, setHover] = useState<CardInstance | null>(null);
-  const [modal, setModal] = useState<{ zone: Zone; topN?: number } | null>(null);
+  const [modal, setModal] = useState<{ zone: Zone } | null>(null);
+  const [look, setLook] = useState<{ kind: "scry" | "surveil"; count: number } | null>(null);
+  const [lookCount, setLookCount] = useState(1);
   const [tokenModal, setTokenModal] = useState(false);
   const state = history.at(-1);
 
@@ -413,7 +595,10 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
       if (e.key === "n" && state.phase === "playing") dispatch({ type: "next-turn" });
       else if (e.key === "d") dispatch({ type: "draw" });
       else if (e.key === "u" || e.key === "z") undo();
-      else if (e.key === "Escape") setModal(null);
+      else if (e.key === "Escape") {
+        setModal(null);
+        setLook(null);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -502,7 +687,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
         )}
 
         {/* Battlefield */}
-        <div className="min-h-[420px] space-y-4 rounded-lg border border-border bg-felt p-4">
+        <DropZone zone="battlefield" ctx={ctx} className="min-h-[420px] space-y-4 rounded-lg border border-border bg-felt p-4">
           <div>
             <h3 className="label">Permanents ({permanents.length})</h3>
             <div className="flex min-h-[150px] flex-wrap items-center gap-2">
@@ -530,10 +715,10 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
               ))}
             </div>
           </div>
-        </div>
+        </DropZone>
 
         {/* Hand */}
-        <div className="card p-3">
+        <DropZone zone="hand" ctx={ctx} className="card p-3">
           <h3 className="label">Hand ({state.zones.hand.length})</h3>
           <div className="flex min-h-[180px] flex-wrap gap-2">
             {cards("hand").map((c) => (
@@ -551,7 +736,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
               />
             ))}
           </div>
-        </div>
+        </DropZone>
       </div>
 
       {/* Sidebar */}
@@ -561,11 +746,11 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
             // eslint-disable-next-line @next/next/no-img-element
             <img src={hoverEntry.imageNormal} alt={hoverEntry.name} className="mx-auto w-full max-w-[260px] rounded-[4.75%]" />
           ) : (
-            <p className="text-xs text-faint">Hover a card to preview it. Use ⋯ on a card to move it between zones.</p>
+            <p className="text-xs text-faint">Hover a card to preview it. Drag cards between zones, or use ⋯ on a card.</p>
           )}
         </div>
 
-        <div className="card p-3">
+        <DropZone zone="command" ctx={ctx} className="card p-3">
           <h3 className="label">Command zone</h3>
           <div className="flex gap-2">
             {cards("command").map((c) => (
@@ -582,14 +767,15 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
             ))}
             {!state.zones.command.length && <p className="text-xs text-faint">Empty</p>}
           </div>
-        </div>
+        </DropZone>
 
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           {(["library", "graveyard", "exile"] as const).map((z) => {
             const top = z === "library" ? undefined : topOf(z);
             const img = top && byOracle.get(top.oracleId)?.imageNormal;
             return (
-              <button key={z} className="card overflow-hidden p-2 hover:border-accent" onClick={() => setModal({ zone: z })}>
+              <DropZone key={z} zone={z} ctx={ctx} className="rounded-lg">
+              <button className="card w-full overflow-hidden p-2 hover:border-accent" onClick={() => setModal({ zone: z })}>
                 <div className="relative mx-auto aspect-[63/88] w-full rounded bg-surface-2">
                   {img && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -601,14 +787,42 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
                 </div>
                 <div className="mt-1 capitalize">{z}</div>
               </button>
+              </DropZone>
             );
           })}
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <button className="btn btn-sm" onClick={() => setModal({ zone: "library", topN: 3 })}>Look at top 3</button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button className="btn btn-sm" onClick={() => setModal({ zone: "library" })}>Search library</button>
           <button className="btn btn-sm" onClick={() => dispatch({ type: "mill", count: 1 })}>Mill 1</button>
           <button className="btn btn-sm" onClick={() => dispatch({ type: "shuffle" })}>Shuffle</button>
         </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <input
+            type="number"
+            min={1}
+            max={MAX_LOOK}
+            className="input w-16 py-1 text-sm"
+            value={lookCount}
+            onChange={(e) => setLookCount(Number(e.target.value))}
+            aria-label="Number of cards to look at"
+          />
+          {(["scry", "surveil"] as const).map((kind) => (
+            <button
+              key={kind}
+              className="btn btn-sm"
+              disabled={!state.zones.library.length}
+              onClick={() =>
+                setLook({
+                  kind,
+                  count: Math.min(MAX_LOOK, Math.max(1, Math.floor(lookCount) || 1), state.zones.library.length),
+                })
+              }
+            >
+              {kind === "scry" ? "Scry" : "Surveil"}
+            </button>
+          ))}
+        </div>
+        <ManaPoolView ctx={ctx} />
 
         <Coach deckId={deckId} state={state} />
 
@@ -627,7 +841,8 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
       </aside>
 
       {tokenModal && <TokenModal ctx={ctx} onClose={() => setTokenModal(false)} />}
-      {modal && <ZoneModal zone={modal.zone} topN={modal.topN} ctx={ctx} onClose={() => setModal(null)} />}
+      {modal && <ZoneModal zone={modal.zone} ctx={ctx} onClose={() => setModal(null)} />}
+      {look && <LookModal kind={look.kind} count={look.count} ctx={ctx} onClose={() => setLook(null)} />}
     </div>
   );
 }
