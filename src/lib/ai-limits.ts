@@ -15,10 +15,12 @@ const intEnv = (value: string | undefined, fallback: number) => {
   return value !== undefined && value !== "" && Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
+export const promptBudget = () => intEnv(process.env.AI_MAX_PROMPT_CHARS, DEFAULT_PROMPT_BUDGET);
+
 /** Throws before any API call if the prompt text is over budget (images aren't counted). */
 export function assertPromptWithinBudget(
   parts: { system: string; content: { type: string; text?: string }[] },
-  budget = intEnv(process.env.AI_MAX_PROMPT_CHARS, DEFAULT_PROMPT_BUDGET),
+  budget = promptBudget(),
 ) {
   const size =
     parts.system.length + parts.content.reduce((n, b) => n + (b.type === "text" ? (b.text?.length ?? 0) : 0), 0);
