@@ -564,7 +564,7 @@ third party.
 | CL-23 | Public share links | 2026-12-17 | cl-23-share-links / #27 |
 | CL-24 | Deck coach chat | 2026-12-17 | cl-24-deck-coach-chat / #28 |
 | CL-25 | Mobile layout | 2026-12-17 | cl-25-mobile-layout / #29 |
-| CL-26 | Accessibility pass | 2026-12-17 | cl-26-accessibility / #TBD |
+| CL-26 | Accessibility pass | 2026-12-17 | cl-26-accessibility / #30 |
 
 ### CL-0: Foundation
 
