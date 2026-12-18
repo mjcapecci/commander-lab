@@ -176,6 +176,32 @@ export async function removeCardAction(input: z.infer<typeof RemoveInput>) {
   return result;
 }
 
+// --- Sharing ----------------------------------------------------------------
+
+/** Creates (or returns the existing) public read-only link token for the user's deck. */
+export async function shareDeckAction(input: z.infer<typeof Ids>) {
+  const user = await requireUser();
+  const parsed = Ids.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const result = await attempt(async () => {
+    const token = await decks.shareDeck(user.id, parsed.data.deckId);
+    if (!token) throw new UserError("Deck not found.");
+    return { token };
+  });
+  if (result.ok) refresh();
+  return result;
+}
+
+/** Revokes the public link immediately. */
+export async function stopSharingAction(input: z.infer<typeof Ids>) {
+  const user = await requireUser();
+  const parsed = Ids.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const result = await attempt(() => decks.stopSharingDeck(user.id, parsed.data.deckId));
+  if (result.ok) refresh();
+  return result;
+}
+
 // --- Goldfish games ---------------------------------------------------------
 
 const SaveGameInput = z.object({ deckId: z.string().min(1).max(100), summary: GameSummarySchema });

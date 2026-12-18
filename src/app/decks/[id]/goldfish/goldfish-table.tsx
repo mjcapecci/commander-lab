@@ -600,7 +600,8 @@ function Coach({ deckId, state }: { deckId: string; state: GameState }) {
 // Table
 // ---------------------------------------------------------------------------
 
-export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; deckName: string; entries: DeckEntry[] }) {
+/** `deckId` is null on the public share page: no End game save and no AI coach. */
+export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | null; deckName: string; entries: DeckEntry[] }) {
   const [settings, setSettings] = useState<GoldfishSettings>(DEFAULT_SETTINGS);
   const [history, setHistory] = useState<GameState[]>([]);
   const [hover, setHover] = useState<CardInstance | null>(null);
@@ -623,7 +624,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
   };
   const endGame = () => {
     const summary = state && summarizeGame(state);
-    if (!summary) return;
+    if (!summary || !deckId) return;
     setNotice(null);
     saveGame(async () => {
       const result = await saveGoldfishGameAction({ deckId, summary });
@@ -709,7 +710,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
             <button className="btn btn-sm" onClick={() => dispatch({ type: "draw" })} title="Shortcut: D">Draw</button>
             <button className="btn btn-sm" onClick={() => dispatch({ type: "untap-all" })}>Untap all</button>
             <button className="btn btn-sm" onClick={undo} disabled={history.length < 2} title="Shortcut: U">Undo</button>
-            {state.phase === "playing" && (
+            {deckId && state.phase === "playing" && (
               <button className="btn btn-sm btn-primary" disabled={saving} onClick={endGame} title="Save this game to your deck's stats">
                 {saving ? "Saving…" : "End game"}
               </button>
@@ -900,7 +901,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string; d
         </div>
         <ManaPoolView ctx={ctx} />
 
-        <Coach deckId={deckId} state={state} />
+        {deckId && <Coach deckId={deckId} state={state} />}
 
         <div className="card max-h-64 overflow-auto p-3 text-xs">
           <h3 className="label">Log</h3>

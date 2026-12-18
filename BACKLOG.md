@@ -35,7 +35,7 @@ reports these at the end of a run.
 | [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | Done | Medium |
 | [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | Done | Medium |
 | [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | Done | Low |
-| [CL-23](#cl-23-public-share-links) | Public share links | To do | Low |
+| [CL-23](#cl-23-public-share-links) | Public share links | Done | Low |
 | [CL-24](#cl-24-deck-coach-chat) | Deck coach chat | To do | Low |
 | [CL-25](#cl-25-mobile-layout) | Mobile layout | To do | Low |
 | [CL-26](#cl-26-accessibility-pass) | Accessibility pass | To do | Low |
@@ -454,21 +454,21 @@ is to import a second copy.
 
 ## CL-23: Public share links
 
-**Status:** To do · **Priority:** Low
+**Status:** Done · **Priority:** Low
 
 **Problem:** There's no way to show a deck to a friend.
 
 **Acceptance criteria:**
-- [ ] "Share" on the deck page creates an unguessable read-only link
+- [x] "Share" on the deck page creates an unguessable read-only link
       (`/d/<token>`, at least 128 bits from a secure random source);
       "Stop sharing" revokes it immediately. If the shared page is cached,
       revoking invalidates the cache.
-- [ ] The shared page shows the decklist, stats and charts, and can be
+- [x] The shared page shows the decklist, stats and charts, and can be
       goldfished, without signing in. It never shows the owner's name, email
       or user id, and AI features require signing in. Viewers can't call any
       server action that changes the deck.
-- [ ] Shared pages are `noindex`.
-- [ ] Tests that revoked and unknown tokens 404.
+- [x] Shared pages are `noindex`.
+- [x] Tests that revoked and unknown tokens 404.
 
 ## CL-24: Deck coach chat
 
@@ -561,6 +561,7 @@ third party.
 | CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #24 |
 | CL-20 | Stream the AI deck analysis | 2026-12-17 | cl-20-stream-analysis / #25 |
 | CL-22 | Update a deck from a new list | 2026-12-17 | cl-22-update-from-list / #26 |
+| CL-23 | Public share links | 2026-12-17 | cl-23-share-links / #TBD |
 
 ### CL-0: Foundation
 

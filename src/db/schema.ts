@@ -156,13 +156,15 @@ export const deck = pgTable(
     aiAnalyzedAt: timestamp("ai_analyzed_at"),
     // Last time the card list was edited; newer than aiAnalyzedAt means the analysis is out of date.
     cardsChangedAt: timestamp("cards_changed_at"),
+    // Unguessable token for the public read-only link (/d/<token>); null when not shared.
+    shareToken: text("share_token"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (t) => [index("deck_user_id_idx").on(t.userId)],
+  (t) => [index("deck_user_id_idx").on(t.userId), uniqueIndex("deck_share_token_idx").on(t.shareToken)],
 );
 
 export const deckCard = pgTable(

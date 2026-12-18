@@ -12,6 +12,7 @@ import type { DeckEntry } from "./deck-types";
 import { parseDecklist } from "./decklist/parse";
 import { UserError } from "./errors";
 import { assertDeckCapacity, consumeImportQuota } from "./limits";
+import { generateShareToken, isShareToken } from "./share-token";
 import { resolveCardNames, type ResolveResult } from "./scryfall";
 
 export async function listDecks(userId: string) {
@@ -39,7 +40,61 @@ export async function getDeck(userId: string, deckId: string) {
     with: { cards: { with: { card: true } } },
   });
   if (!row) return null;
-  const entries: DeckEntry[] = row.cards
+  const entries = toEntries(row.cards);
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    aiAnalysis: row.aiAnalysis,
+    aiAnalyzedAt: row.aiAnalyzedAt,
+    /** The cards changed after the stored AI analysis was written. */
+    aiStale:
+      !!row.aiAnalysis &&
+      !!row.cardsChangedAt &&
+      (!row.aiAnalyzedAt || row.cardsChangedAt.getTime() > row.aiAnalyzedAt.getTime()),
+    updatedAt: row.updatedAt,
+    shareToken: row.shareToken,
+    entries,
+  };
+}
+
+/**
+ * The public view of a shared deck, looked up by share token only. Selects just
+ * the deck name and its cards; never the owner or any id that identifies them.
+ */
+export async function getSharedDeck(token: string) {
+  if (!isShareToken(token)) return null;
+  const row = await db.query.deck.findFirst({
+    columns: { name: true },
+    where: eq(deck.shareToken, token),
+    with: { cards: { with: { card: true } } },
+  });
+  if (!row) return null;
+  return { name: row.name, entries: toEntries(row.cards) };
+}
+
+/** Turns sharing on (keeping the current link if already on). Null when the deck isn't the user's. */
+export async function shareDeck(userId: string, deckId: string): Promise<string | null> {
+  const [row] = await db
+    .update(deck)
+    .set({ shareToken: sql`coalesce(${deck.shareToken}, ${generateShareToken()})`, updatedAt: sql`${deck.updatedAt}` })
+    .where(and(eq(deck.id, deckId), eq(deck.userId, userId)))
+    .returning({ token: deck.shareToken });
+  return row?.token ?? null;
+}
+
+/** Revokes the link immediately; a later share makes a new token. */
+export async function stopSharingDeck(userId: string, deckId: string): Promise<void> {
+  await db
+    .update(deck)
+    .set({ shareToken: null, updatedAt: sql`${deck.updatedAt}` })
+    .where(and(eq(deck.id, deckId), eq(deck.userId, userId)));
+}
+
+type CardRows = { card: typeof card.$inferSelect; quantity: number; isCommander: boolean; roleOverride: string[] | null }[];
+
+function toEntries(cards: CardRows): DeckEntry[] {
+  return cards
     .map(({ card: c, quantity, isCommander, roleOverride }) => ({
       roleOverride: roleOverride ?? null,
       oracleId: c.oracleId,
@@ -60,20 +115,6 @@ export async function getDeck(userId: string, deckId: string) {
       gameChanger: c.gameChanger,
     }))
     .sort((a, b) => a.cmc - b.cmc || a.name.localeCompare(b.name));
-  return {
-    id: row.id,
-    name: row.name,
-    description: row.description,
-    aiAnalysis: row.aiAnalysis,
-    aiAnalyzedAt: row.aiAnalyzedAt,
-    /** The cards changed after the stored AI analysis was written. */
-    aiStale:
-      !!row.aiAnalysis &&
-      !!row.cardsChangedAt &&
-      (!row.aiAnalyzedAt || row.cardsChangedAt.getTime() > row.aiAnalyzedAt.getTime()),
-    updatedAt: row.updatedAt,
-    entries,
-  };
 }
 
 export type ImportOutcome = {
