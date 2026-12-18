@@ -1,3 +1,4 @@
+import { estimateBracket, type BracketEstimate } from "./bracket";
 import { COLORS, isLand, type Color, type DeckEntry } from "./deck-types";
 
 // ---------------------------------------------------------------------------
@@ -184,6 +185,7 @@ export type DeckReport = {
     rampInOpener: number; // P(>=1 ramp card)
   };
   totalPriceUsd: number;
+  bracket: BracketEstimate;
   issues: DeckIssue[];
 };
 
@@ -319,6 +321,7 @@ export function analyzeDeck(entries: DeckEntry[]): DeckReport {
     sources,
     openingHand: { landsDist, keepable, rampInOpener },
     totalPriceUsd,
+    bracket: estimateBracket(entries),
     issues,
   };
 }

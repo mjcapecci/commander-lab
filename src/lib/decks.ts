@@ -56,6 +56,7 @@ export async function getDeck(userId: string, deckId: string) {
       backImageNormal: c.faces[1]?.imageNormal ?? null,
       commanderLegal: c.commanderLegal,
       priceUsd: c.priceUsd,
+      gameChanger: c.gameChanger,
     }))
     .sort((a, b) => a.cmc - b.cmc || a.name.localeCompare(b.name));
   return {

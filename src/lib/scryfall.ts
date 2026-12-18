@@ -45,6 +45,7 @@ type ScryfallCard = {
   image_uris?: ScryfallImageUris;
   legalities?: Record<string, string>;
   edhrec_rank?: number;
+  game_changer?: boolean;
   prices?: { usd?: string | null; usd_foil?: string | null };
 };
 
@@ -88,6 +89,7 @@ function toRow(c: ScryfallCard): typeof card.$inferInsert | null {
     commanderLegal: !["not_legal", "banned"].includes(c.legalities?.commander ?? "legal"),
     edhrecRank: c.edhrec_rank ?? null,
     priceUsd: c.prices?.usd ?? c.prices?.usd_foil ?? null,
+    gameChanger: c.game_changer ?? false,
     updatedAt: new Date(),
   };
 }
@@ -121,6 +123,7 @@ async function upsert(rows: (typeof card.$inferInsert)[]) {
         commanderLegal: sql`excluded.commander_legal`,
         edhrecRank: sql`excluded.edhrec_rank`,
         priceUsd: sql`excluded.price_usd`,
+        gameChanger: sql`excluded.game_changer`,
         updatedAt: sql`excluded.updated_at`,
       },
     });
@@ -188,7 +191,8 @@ export async function resolveCardNames(names: string[]): Promise<ResolveResult> 
   const missing: string[] = [];
   for (const input of inputs) {
     const hit = lookupLocal(cached, input);
-    if (hit && hit.updatedAt.getTime() > staleBefore) result.resolved.set(input, hit);
+    // Rows cached before game_changer existed (null) are refetched, in the same 75-card batches.
+    if (hit && hit.updatedAt.getTime() > staleBefore && hit.gameChanger !== null) result.resolved.set(input, hit);
     else missing.push(input);
   }
   if (!missing.length) return result;
