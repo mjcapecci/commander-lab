@@ -561,7 +561,7 @@ third party.
 | CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #24 |
 | CL-20 | Stream the AI deck analysis | 2026-12-17 | cl-20-stream-analysis / #25 |
 | CL-22 | Update a deck from a new list | 2026-12-17 | cl-22-update-from-list / #26 |
-| CL-23 | Public share links | 2026-12-17 | cl-23-share-links / #TBD |
+| CL-23 | Public share links | 2026-12-17 | cl-23-share-links / #27 |
 
 ### CL-0: Foundation
 
