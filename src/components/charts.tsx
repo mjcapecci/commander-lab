@@ -3,9 +3,44 @@ import { COLOR_NAMES, type Color } from "@/lib/deck-types";
 
 function Tooltip({ children }: { children: React.ReactNode }) {
   return (
-    <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-md border border-border bg-surface px-2 py-1 text-xs whitespace-nowrap shadow-lg group-hover:block">
+    <div aria-hidden="true" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 rounded-md border border-border bg-surface px-2 py-1 text-xs whitespace-nowrap shadow-lg group-hover:block group-focus-visible:block">
       {children}
     </div>
+  );
+}
+
+/** The numbers behind a chart as a real table, for screen readers and anyone who wants exact values. */
+function ChartData({ caption, columns, rows }: { caption: string; columns: string[]; rows: (string | number)[][] }) {
+  return (
+    <details className="mt-3 text-xs">
+      <summary className="w-fit cursor-pointer text-muted hover:text-foreground">Show data as a table</summary>
+      <table className="mt-2 w-full max-w-lg text-left tabular-nums">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="text-muted">
+            {columns.map((c) => (
+              <th key={c} scope="col" className="pr-4 pb-1 font-medium">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r[0]} className="border-t border-border">
+              <th scope="row" className="py-1 pr-4 font-normal">
+                {r[0]}
+              </th>
+              {r.slice(1).map((v, i) => (
+                <td key={i} className="py-1 pr-4">
+                  {v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
   );
 }
 
@@ -43,7 +78,13 @@ export function ManaCurveChart({ curve }: { curve: DeckReport["curve"] }) {
         {curve.map((c) => {
           const total = c.permanents + c.spells;
           return (
-            <div key={c.mv} className="group relative flex h-full flex-1 flex-col items-center justify-end">
+            <div
+              key={c.mv}
+              tabIndex={0}
+              role="img"
+              aria-label={`Mana value ${c.mv === 7 ? "7 or more" : c.mv}: ${total} cards, ${c.permanents} permanents and ${c.spells} instants and sorceries`}
+              className="group relative flex h-full flex-1 flex-col items-center justify-end"
+            >
               <Tooltip>
                 <div className="font-medium">MV {c.mv === 7 ? "7+" : c.mv}: {total}</div>
                 <div className="text-muted">{c.permanents} permanents · {c.spells} spells</div>
@@ -64,6 +105,11 @@ export function ManaCurveChart({ curve }: { curve: DeckReport["curve"] }) {
           <span key={c.mv} className="flex-1 text-center tabular-nums">{c.mv === 7 ? "7+" : c.mv}</span>
         ))}
       </div>
+      <ChartData
+        caption="Nonland cards by mana value"
+        columns={["Mana value", "Permanents", "Instants & sorceries", "Total"]}
+        rows={curve.map((c) => [c.mv === 7 ? "7+" : c.mv, c.permanents, c.spells, c.permanents + c.spells])}
+      />
     </figure>
   );
 }
@@ -98,7 +144,13 @@ export function ColorBalanceChart({ report }: { report: DeckReport }) {
       </div>
       <div className="space-y-3">
         {rows.map((r) => (
-          <div key={r.color} className="group relative grid grid-cols-[4.5rem_1fr] items-center gap-3">
+          <div
+            key={r.color}
+            tabIndex={0}
+            role="img"
+            aria-label={`${COLOR_NAMES[r.color]}: ${Math.round(r.pipShare * 100)}% of pips, ${Math.round(r.srcShare * 100)}% of land sources, ${r.lands} lands and ${r.other} other sources`}
+            className="group relative grid grid-cols-[4.5rem_1fr] items-center gap-3"
+          >
             <Tooltip>
               <div className="font-medium">{COLOR_NAMES[r.color]}</div>
               <div className="text-muted">
@@ -120,6 +172,18 @@ export function ColorBalanceChart({ report }: { report: DeckReport }) {
           </div>
         ))}
       </div>
+      <ChartData
+        caption="Color demand compared with land sources"
+        columns={["Color", "Pips", "% of pips", "Lands", "% of land sources", "Other sources"]}
+        rows={rows.map((r) => [
+          COLOR_NAMES[r.color],
+          Math.round(r.pips),
+          `${Math.round(r.pipShare * 100)}%`,
+          r.lands,
+          `${Math.round(r.srcShare * 100)}%`,
+          r.other,
+        ])}
+      />
     </figure>
   );
 }
@@ -142,7 +206,13 @@ export function OpeningHandChart({ report }: { report: DeckReport }) {
           const keepable = d.lands >= 2 && d.lands <= 5;
           const pct = d.probability * 100;
           return (
-            <div key={d.lands} className="group relative flex h-full flex-1 flex-col items-center justify-end">
+            <div
+              key={d.lands}
+              tabIndex={0}
+              role="img"
+              aria-label={`${d.lands} land${d.lands === 1 ? "" : "s"}: ${pct.toFixed(1)}%${keepable ? ", keepable" : ""}`}
+              className="group relative flex h-full flex-1 flex-col items-center justify-end"
+            >
               <Tooltip>
                 {d.lands} land{d.lands === 1 ? "" : "s"}: {pct.toFixed(1)}%
               </Tooltip>
@@ -160,6 +230,11 @@ export function OpeningHandChart({ report }: { report: DeckReport }) {
           <span key={d.lands} className="flex-1 text-center tabular-nums">{d.lands}</span>
         ))}
       </div>
+      <ChartData
+        caption="Chance of each number of lands in the opening 7"
+        columns={["Lands", "Chance", "Keepable"]}
+        rows={dist.map((d) => [d.lands, `${(d.probability * 100).toFixed(1)}%`, d.lands >= 2 && d.lands <= 5 ? "Yes" : "No"])}
+      />
     </figure>
   );
 }

@@ -54,9 +54,11 @@ export function ResetPasswordForm() {
               maxLength={128}
               className="input"
               autoComplete="new-password"
+              aria-invalid={!!error}
+              aria-describedby={error ? "form-error" : undefined}
             />
           </div>
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <p id="form-error" className="text-sm text-danger" role="alert">{error}</p>}
           <button className="btn btn-primary w-full" disabled={pending}>
             {pending ? "…" : "Reset password"}
           </button>

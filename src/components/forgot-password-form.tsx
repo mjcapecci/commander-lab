@@ -26,14 +26,14 @@ export function ForgotPasswordForm() {
     <div className="mx-auto mt-16 w-full max-w-sm px-4">
       <h1 className="title-page mb-6">Forgot password</h1>
       {sent ? (
-        <p className="card p-5 text-sm">If that email has an account, we&apos;ve sent a link to reset your password.</p>
+        <p className="card p-5 text-sm" role="status">If that email has an account, we&apos;ve sent a link to reset your password.</p>
       ) : (
         <form action={onSubmit} className="card space-y-4 p-5">
           <div>
             <label className="label" htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required maxLength={320} className="input" autoComplete="email" />
+            <input id="email" name="email" type="email" required maxLength={320} className="input" autoComplete="email" aria-invalid={!!error} aria-describedby={error ? "form-error" : undefined} />
           </div>
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <p id="form-error" className="text-sm text-danger" role="alert">{error}</p>}
           <button className="btn btn-primary w-full" disabled={pending}>
             {pending ? "…" : "Send reset link"}
           </button>

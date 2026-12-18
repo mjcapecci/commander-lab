@@ -6,14 +6,15 @@
   --surface: #fcfcfb;
   --surface-2: #efeee9;
   --border: #dcdad3;
+  --border-strong: #8a8984;
   --foreground: #0b0b0b;
   --muted: #52514e;
-  --faint: #8a8984;
-  --accent: #2a78d6;
+  --faint: #6b6a66;
+  --accent: #256bc0;
   --accent-fg: #ffffff;
   --danger: #c8302f;
-  --warning: #a86b00;
-  --success: #1c7d4b;
+  --warning: #966000;
+  --success: #1a7a49;
   /* chart series (validated: see dataviz skill) */
   --series-1: #2a78d6;
   --series-2: #eb6834;
@@ -31,11 +32,12 @@
   --surface: #1a1a19;
   --surface-2: #242422;
   --border: #34342f;
+  --border-strong: #6b6b66;
   --foreground: #f4f4f1;
   --muted: #c3c2b7;
   --faint: #8d8c84;
-  --accent: #3987e5;
-  --accent-fg: #ffffff;
+  --accent: #4a95ee;
+  --accent-fg: #0d0d0c;
   --danger: #e66767;
   --warning: #e0a63a;
   --success: #4cbb84;
@@ -53,11 +55,12 @@
     --surface: #1a1a19;
     --surface-2: #242422;
     --border: #34342f;
+    --border-strong: #6b6b66;
     --foreground: #f4f4f1;
     --muted: #c3c2b7;
     --faint: #8d8c84;
-    --accent: #3987e5;
-    --accent-fg: #ffffff;
+    --accent: #4a95ee;
+    --accent-fg: #0d0d0c;
     --danger: #e66767;
     --warning: #e0a63a;
     --success: #4cbb84;
@@ -74,6 +77,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
@@ -127,7 +131,7 @@ body {
     @apply px-2 py-1 text-xs;
   }
   .input {
-    @apply w-full rounded-md border border-border bg-surface px-3 py-2 text-sm outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/30;
+    @apply w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm placeholder:text-faint focus:border-accent;
   }
   .card {
     @apply rounded-lg border border-border bg-surface shadow-card;
@@ -140,8 +144,13 @@ body {
   }
 }
 
+/* Respect the OS setting: no animation, and transitions finish instantly. */
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -16,11 +16,14 @@ export function ManaDevelopment({ entries }: { entries: DeckEntry[] }) {
         <div>
           <h3 className="label mb-2">Chance of having at least N mana sources</h3>
           <table className="w-full text-sm tabular-nums">
+            <caption className="sr-only">Chance of having at least N mana sources, by turn</caption>
             <thead>
               <tr className="text-xs text-muted">
-                <th className="text-left font-normal" />
+                <th scope="col" className="text-left font-normal">
+                  <span className="sr-only">Mana sources</span>
+                </th>
                 {turns.map((t) => (
-                  <th key={t} className="text-right font-normal">
+                  <th key={t} scope="col" className="text-right font-normal">
                     Turn {t}
                   </th>
                 ))}
@@ -29,7 +32,7 @@ export function ManaDevelopment({ entries }: { entries: DeckEntry[] }) {
             <tbody>
               {result.sources.map((row) => (
                 <tr key={row.target}>
-                  <th className="text-left font-normal">{row.target} sources</th>
+                  <th scope="row" className="text-left font-normal">{row.target} sources</th>
                   {row.byTurn.map((c) => (
                     <td key={c.turn} className="text-right">
                       {pct(c.p)}

@@ -117,7 +117,9 @@ export function AiPanel({
         <p className="mt-3 text-sm text-warning">Deck changed since analysis. Re-analyze to refresh it.</p>
       )}
       {!canAnalyze && <p className="mt-3 text-sm text-muted">Mark your commander first so the analysis knows what the deck is built around.</p>}
-      {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+      {error && <p className="mt-3 text-sm text-danger" role="alert">{error}</p>}
+      {/* Sections are announced as they arrive; aria-busy holds the announcement until each one is complete. */}
+      <div aria-live="polite" aria-busy={pending}>
       {shown && (
         <div className={`mt-5 space-y-5 ${dimmed ? "opacity-50" : ""}`}>
           {(shown.archetype || shown.gameplan) && (
@@ -178,6 +180,7 @@ export function AiPanel({
           )}
         </div>
       )}
+      </div>
     </section>
   );
 }

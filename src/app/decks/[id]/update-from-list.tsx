@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import type { DeckDiff } from "@/lib/deck-diff";
 
@@ -35,6 +35,16 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
   const [loadingLink, startLink] = useTransition();
   const [comparing, startCompare] = useTransition();
   const [applying, startApply] = useTransition();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const wasOpen = useRef(false);
+
+  // Move focus into the panel when it opens, and back to the button when it closes.
+  useEffect(() => {
+    if (open) panel.current?.focus();
+    else if (wasOpen.current) trigger.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   function edit(next: string) {
     setText(next);
@@ -90,7 +100,7 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
 
   if (!open) {
     return (
-      <button className="btn" onClick={() => setOpen(true)}>
+      <button ref={trigger} className="btn" aria-expanded="false" onClick={() => setOpen(true)}>
         Update from list
       </button>
     );
@@ -100,9 +110,17 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
   const busy = loadingLink || comparing || applying;
 
   return (
-    <div className="card mb-4 w-full space-y-3 p-4">
+    <section
+      ref={panel}
+      tabIndex={-1}
+      className="card mb-4 w-full space-y-3 p-4"
+      aria-labelledby="update-title"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
       <div className="flex items-center justify-between">
-        <h3 className="title-section">Update from list</h3>
+        <h3 id="update-title" className="title-section">Update from list</h3>
         <button className="btn btn-sm" onClick={() => setOpen(false)}>
           Close
         </button>
@@ -135,11 +153,11 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
         {comparing ? "Comparing…" : "Show changes"}
       </button>
 
-      {error && <p className="text-sm text-danger">{error}</p>}
-      {done && <p className="text-sm text-success">Deck updated. The AI analysis is now out of date.</p>}
+      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {done && <p className="text-sm text-success" role="status">Deck updated. The AI analysis is now out of date.</p>}
 
       {done && dropped.length > 0 && (
-        <p className="text-sm text-warning">Couldn&apos;t find these, so they were left out: {dropped.join(", ")}</p>
+        <p className="text-sm text-warning" role="status">Couldn&apos;t find these, so they were left out: {dropped.join(", ")}</p>
       )}
 
       {diff && (
@@ -180,6 +198,6 @@ export function UpdateFromList({ deckId }: { deckId: string }) {
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

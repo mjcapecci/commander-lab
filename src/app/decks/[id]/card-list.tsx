@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 
 import { ManaCost } from "@/components/mana";
+import { Modal } from "@/components/modal";
 import { allowsMultiple, CARD_TYPES, effectiveRoles, primaryType, ROLE_LABELS, ROLES, type Role } from "@/lib/analysis";
 import type { DeckEntry } from "@/lib/deck-types";
 
@@ -99,7 +100,8 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
           </span>
         )}
         <button
-          className={`text-xs hover:underline ${open || overridden ? "text-accent" : "text-faint max-md:inline pointer-coarse:inline md:hidden md:group-hover:inline"}`}
+          className={`text-xs hover:underline ${open || overridden ? "text-accent" : "text-muted md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"}`}
+          id={`roles-button-${e.oracleId}`}
           aria-expanded={open}
           onClick={() => setRolesOpen(open ? null : e.oracleId)}
         >
@@ -122,7 +124,7 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
         )}
         {(canLead || e.isCommander) && (
           <button
-            className={`text-xs ${e.isCommander ? "text-accent" : "text-faint max-md:inline pointer-coarse:inline md:hidden md:group-hover:inline"} hover:underline`}
+            className={`text-xs ${e.isCommander ? "text-accent" : "text-muted md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"} hover:underline`}
             onClick={() => toggle(e)}
           >
             {e.isCommander ? "Unset commander" : "Make commander"}
@@ -131,7 +133,14 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
         <ManaCost cost={e.manaCost} />
       </div>
       {open && (
-        <div className="flex flex-wrap items-center gap-1.5 py-1 pl-7">
+        <div className="flex flex-wrap items-center gap-1.5 py-1 pl-7" role="group"
+          aria-label={`Roles for ${e.name}`}
+          onKeyDown={(ev) => {
+            if (ev.key !== "Escape") return;
+            setRolesOpen(null);
+            document.getElementById(`roles-button-${e.oracleId}`)?.focus();
+          }}
+        >
           {ROLES.map((r) => (
             <button
               key={r}
@@ -164,7 +173,7 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
         {editing && <span className="text-xs text-muted">{optimistic.length} of 250 different cards</span>}
       </div>
       {editing && <AddCard deckId={deckId} />}
-      {editError && <p className="text-sm text-danger">{editError}</p>}
+      {editError && <p className="text-sm text-danger" role="alert">{editError}</p>}
     </div>
     <div className="grid gap-6 md:grid-cols-[1fr_250px]">
       <div className="columns-1 gap-6 sm:columns-2 xl:columns-3">
@@ -197,8 +206,13 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
       </div>
     </div>
     {sheet && preview && (
-      <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 md:hidden" onClick={() => setSheet(false)}>
-        <div className="max-h-full w-full max-w-[300px] space-y-2 overflow-auto" role="dialog" aria-label={preview.name}>
+      <Modal
+        onClose={() => setSheet(false)}
+        label={preview.name}
+        overlayClassName="md:hidden"
+        className="max-h-full w-full max-w-[300px] space-y-2 overflow-auto"
+      >
+        <>
           {preview.imageNormal ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview.imageNormal} alt={preview.name} className="w-full rounded-[4.75%] shadow-lg" />
@@ -213,8 +227,8 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
             <img src={preview.backImageNormal} alt={`${preview.name} (back)`} className="w-full rounded-[4.75%] shadow-lg" />
           )}
           <button className="btn btn-sm w-full" onClick={() => setSheet(false)}>Close</button>
-        </div>
-      </div>
+        </>
+      </Modal>
     )}
     </>
   );

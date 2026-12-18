@@ -51,7 +51,7 @@ export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; pro
         )}
         <div>
           <label className="label" htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" required className="input" autoComplete="email" />
+          <input id="email" name="email" type="email" required className="input" autoComplete="email" aria-invalid={!!error} aria-describedby={error ? "form-error" : undefined} />
         </div>
         <div>
           <label className="label" htmlFor="password">Password</label>
@@ -63,6 +63,8 @@ export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; pro
             minLength={8}
             className="input"
             autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+            aria-invalid={!!error}
+            aria-describedby={error ? "form-error" : undefined}
           />
         </div>
         {mode === "sign-in" && (
@@ -70,7 +72,7 @@ export function AuthForm({ mode, providers }: { mode: "sign-in" | "sign-up"; pro
             <Link className="text-accent" href="/forgot-password">Forgot password?</Link>
           </p>
         )}
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p id="form-error" className="text-sm text-danger" role="alert">{error}</p>}
         <button className="btn btn-primary w-full" disabled={pending}>
           {pending ? "…" : mode === "sign-in" ? "Sign in" : "Create account"}
         </button>

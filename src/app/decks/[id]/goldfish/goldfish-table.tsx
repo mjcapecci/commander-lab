@@ -28,6 +28,9 @@ import {
 import { summarizeGame } from "@/lib/goldfish/summary";
 
 import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
+import { Modal, useTitleId } from "@/components/modal";
+import { useDialog } from "@/components/use-dialog";
+import { tabKeyTarget } from "@/lib/focus";
 import { adviseTurnAction, saveGoldfishGameAction } from "../../actions";
 
 type SideTab = "zones" | "coach" | "log";
@@ -57,7 +60,7 @@ function CounterBadges({ card }: { card: CardInstance }) {
   if (!card.plusCounters && !card.counters) return null;
   return (
     <div className="pointer-events-none absolute right-0 bottom-1 left-0 flex flex-wrap justify-center gap-1 text-[10px] leading-4">
-      {card.plusCounters > 0 && <span className="rounded bg-accent px-1 text-white">+{card.plusCounters}/+{card.plusCounters}</span>}
+      {card.plusCounters > 0 && <span className="rounded bg-accent px-1 text-accent-fg">+{card.plusCounters}/+{card.plusCounters}</span>}
       {card.counters > 0 && <span className="rounded bg-surface px-1 text-foreground ring-1 ring-border">● {card.counters}</span>}
     </div>
   );
@@ -120,7 +123,7 @@ function TokenGroupView({ group, ctx }: { group: ReturnType<typeof groupTokens>[
       <div className="truncate text-muted" title={sample.typeLine ?? ""}>{sample.typeLine}</div>
       <div className="mt-1 flex min-h-5 flex-wrap items-center gap-1">
         {stats && <span>{stats}</span>}
-        {sample.plusCounters > 0 && <span className="rounded bg-accent px-1 text-white">+{sample.plusCounters}/+{sample.plusCounters}</span>}
+        {sample.plusCounters > 0 && <span className="rounded bg-accent px-1 text-accent-fg">+{sample.plusCounters}/+{sample.plusCounters}</span>}
         {sample.counters > 0 && <span className="rounded bg-surface px-1 ring-1 ring-border">● {sample.counters}</span>}
         <span className="ml-auto text-muted">{tapped} tapped</span>
       </div>
@@ -155,11 +158,11 @@ function TokenModal({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
     ctx.dispatch({ type: "create-token", token, quantity: n });
     onClose();
   };
+  const titleId = useTitleId();
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="card max-h-[85vh] w-full max-w-lg overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
+    <Modal onClose={onClose} labelledBy={titleId} className="card max-h-[85vh] w-full max-w-lg overflow-auto p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="title-section">Create token</h2>
+          <h2 id={titleId} className="title-section">Create token</h2>
           <button className="btn btn-sm" onClick={onClose}>Close</button>
         </div>
         <label className="label" htmlFor="token-qty">Quantity (1 to {MAX_TOKEN_QUANTITY})</label>
@@ -194,8 +197,7 @@ function TokenModal({ ctx, onClose }: { ctx: Ctx; onClose: () => void }) {
         >
           Create {qty} custom token{qty === 1 ? "" : "s"}
         </button>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -243,6 +245,87 @@ function DropZone({
   );
 }
 
+/**
+ * A menu of buttons. Focus moves to its first item when it opens, Tab stays in
+ * it, and Escape closes it and returns focus to the button that opened it.
+ */
+function MenuPanel({
+  onClose,
+  label,
+  modal = false,
+  className,
+  children,
+}: {
+  onClose: () => void;
+  label: string;
+  modal?: boolean;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const ref = useDialog<HTMLDivElement>(onClose);
+  return (
+    <div
+      ref={ref}
+      role={modal ? "dialog" : "group"}
+      aria-modal={modal || undefined}
+      aria-label={label}
+      tabIndex={-1}
+      className={className}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** One button per place a card can move to. Every drop target has a button here, so dragging is never required. */
+function MoveItems({ card, zone, ctx, onDone }: { card: CardInstance; zone: Zone | undefined; ctx: Ctx; onDone: () => void }) {
+  return (
+    <>
+      {MOVE_TARGETS.filter((t) => (t.to !== zone || t.to === "library") && (t.to !== "command" || card.isCommander)).map((t) => (
+        <button
+          key={t.label}
+          className="block w-full px-3 py-1 text-left hover:bg-surface-2 max-md:py-2"
+          onClick={() => {
+            onDone();
+            ctx.dispatch({ type: "move", iid: card.iid, to: t.to, position: t.position });
+          }}
+        >
+          {t.label}
+        </button>
+      ))}
+    </>
+  );
+}
+
+/** Keyboard and touch equivalent of dragging a pile's top card somewhere else. */
+function PileMenu({ zone, iid, ctx }: { zone: Zone; iid: string; ctx: Ctx }) {
+  const [open, setOpen] = useState(false);
+  const card = ctx.state.cards[iid];
+  return (
+    <div className="relative mt-1">
+      <button
+        className="btn btn-sm w-full"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        Move top card
+        <span className="sr-only"> of the {zone}</span>
+      </button>
+      {open && (
+        <MenuPanel
+          onClose={() => setOpen(false)}
+          label={`Move the top card of the ${zone}`}
+          className={`absolute bottom-full z-30 mb-1 w-40 ${zone === "exile" ? "right-0" : "left-0"} rounded-md border border-border bg-surface py-1 text-left text-sm shadow-xl`}
+        >
+          <MoveItems card={card} zone={zone} ctx={ctx} onDone={() => setOpen(false)} />
+        </MenuPanel>
+      )}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Card
 // ---------------------------------------------------------------------------
@@ -275,18 +358,7 @@ function CardView({
   const menuItems = (
     <>
       {zone === "battlefield" && <CounterControls card={card} ctx={ctx} />}
-      {MOVE_TARGETS.filter((t) => (t.to !== zone || t.to === "library") && (t.to !== "command" || card.isCommander)).map((t) => (
-        <button
-          key={t.label}
-          className="block w-full px-3 py-1 text-left hover:bg-surface-2 max-md:py-2"
-          onClick={() => {
-            setMenu(false);
-            ctx.dispatch({ type: "move", iid: card.iid, to: t.to, position: t.position });
-          }}
-        >
-          {t.label}
-        </button>
-      ))}
+      <MoveItems card={card} zone={zone} ctx={ctx} onDone={() => setMenu(false)} />
     </>
   );
   return (
@@ -324,31 +396,37 @@ function CardView({
       <CounterBadges card={card} />
       {showMenu && (
         <button
-          className="absolute top-1 right-1 hidden rounded bg-black/70 px-1.5 text-xs leading-5 text-white group-hover:block max-md:block pointer-coarse:block max-md:px-2 max-md:leading-6"
+          className="absolute top-1 right-1 hidden rounded bg-black/70 px-1.5 text-xs leading-5 text-white group-focus-within:block group-hover:block max-md:block pointer-coarse:block max-md:px-2 max-md:leading-6"
           onClick={() => setMenu((m) => !m)}
           aria-label={`Move ${card.name}`}
+          aria-haspopup="true"
+          aria-expanded={menu}
         >
           ⋯
         </button>
       )}
       {showMenu && menu && (
         <>
-          <div className={`absolute top-7 right-1 z-30 w-40 rounded-md border border-border bg-surface py-1 text-sm shadow-xl max-md:hidden ${card.tapped ? "-rotate-90" : ""}`}>
+          <MenuPanel
+            onClose={() => setMenu(false)}
+            label={`Move ${card.name}`}
+            className={`absolute top-7 right-1 z-30 w-40 rounded-md border border-border bg-surface py-1 text-sm shadow-xl max-md:hidden ${card.tapped ? "-rotate-90" : ""}`}
+          >
             {menuItems}
-          </div>
+          </MenuPanel>
           {/* On small screens the menu is a sheet at the bottom, outside the scrolling zones. */}
           {createPortal(
             <div className="fixed inset-0 z-50 flex items-end bg-black/60 p-2 md:hidden" onClick={() => setMenu(false)}>
-              <div
+              <MenuPanel
+                onClose={() => setMenu(false)}
+                label={`Move ${card.name}`}
+                modal
                 className="max-h-[70vh] w-full overflow-auto rounded-md border border-border bg-surface py-1 text-sm shadow-xl"
-                role="menu"
-                aria-label={card.name}
-                onClick={(e) => e.stopPropagation()}
               >
                 <div className="px-3 py-1 font-semibold">{card.name}</div>
                 {menuItems}
                 <button className="block w-full px-3 py-2 text-left text-muted" onClick={() => setMenu(false)}>Close</button>
-              </div>
+              </MenuPanel>
             </div>,
             document.body,
           )}
@@ -382,14 +460,16 @@ function ZoneModal({ zone, ctx, onClose }: { zone: Zone; ctx: Ctx; onClose: () =
   useEffect(() => {
     if (dragFrom !== null && size < dragFrom) onClose();
   }, [dragFrom, size, onClose]);
+  const titleId = useTitleId();
   return (
-    <div
-      className={`fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 ${dragFrom !== null ? "pointer-events-none opacity-0" : ""}`}
-      onClick={onClose}
+    <Modal
+      onClose={onClose}
+      labelledBy={titleId}
+      overlayClassName={dragFrom !== null ? "pointer-events-none opacity-0" : ""}
+      className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5"
     >
-      <div className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="title-section">
+          <h2 id={titleId} className="title-section">
             {title} <span className="text-muted">({cards.length})</span>
           </h2>
           <div className="flex gap-2">
@@ -435,8 +515,7 @@ function ZoneModal({ zone, ctx, onClose }: { zone: Zone; ctx: Ctx; onClose: () =
           ))}
           {!cards.length && <p className="text-sm text-muted">{filter ? "No matches." : "Empty."}</p>}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -473,11 +552,11 @@ function LookModal({ kind, count, ctx, onClose }: { kind: "scry" | "surveil"; co
     });
     onClose();
   };
+  const titleId = useTitleId();
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5" onClick={(e) => e.stopPropagation()}>
+    <Modal onClose={onClose} labelledBy={titleId} className="card max-h-[85vh] w-full max-w-5xl overflow-auto p-5">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="title-section">{kind === "scry" ? "Scry" : "Surveil"} {initial.length}</h2>
+          <h2 id={titleId} className="title-section">{kind === "scry" ? "Scry" : "Surveil"} {initial.length}</h2>
           <div className="flex gap-2">
             <button className="btn btn-sm btn-primary" onClick={confirm}>Done</button>
             <button className="btn btn-sm" onClick={onClose}>Cancel</button>
@@ -513,8 +592,7 @@ function LookModal({ kind, count, ctx, onClose }: { kind: "scry" | "surveil"; co
             );
           })}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -597,13 +675,15 @@ function Coach({ deckId, state }: { deckId: string; state: GameState }) {
       </div>
       <input
         className="input mt-2 py-1 text-xs"
+        aria-label="Optional question for the coach"
         placeholder="Optional question, e.g. 'Should I hold the wrath?'"
         value={question}
         onChange={(e) => setQuestion(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && ask()}
       />
       <AiUsageNote className="mt-2 text-xs text-muted" />
-      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+      {error && <p className="mt-2 text-xs text-danger" role="alert">{error}</p>}
+      <div aria-live="polite">
       {advice && (
         <div className={`mt-3 space-y-2 ${pending ? "opacity-50" : ""}`}>
           <p className="text-muted">{advice.assessment}</p>
@@ -618,6 +698,7 @@ function Coach({ deckId, state }: { deckId: string; state: GameState }) {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -667,7 +748,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
   useEffect(() => {
     if (!state) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey) return;
       if (e.key === "n" && state.phase === "playing") dispatch({ type: "next-turn" });
       else if (e.key === "d") dispatch({ type: "draw" });
       else if (e.key === "u" || e.key === "z") undo();
@@ -712,6 +793,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
   const tokenTotal = tokenGroups.reduce((n, g) => n + g.iids.length, 0);
   const hoverEntry = hover ? byOracle.get(hover.oracleId) : null;
   const topOf = (z: Zone) => cards(z).at(-1);
+  const sideTabs = (["zones", "coach", "log"] as const).filter((t) => t !== "coach" || deckId);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_300px]">
@@ -721,9 +803,9 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
           <span className="font-semibold">{state.phase === "playing" ? `Turn ${state.turn}` : "Opening hand"}</span>
           <span className="flex items-center gap-1">
             Life
-            <button className="btn btn-sm px-1.5" onClick={() => dispatch({ type: "life", delta: -1 })}>−</button>
+            <button className="btn btn-sm px-1.5" aria-label="Lose 1 life" onClick={() => dispatch({ type: "life", delta: -1 })}>−</button>
             <span className="w-7 text-center font-semibold tabular-nums">{state.life}</span>
-            <button className="btn btn-sm px-1.5" onClick={() => dispatch({ type: "life", delta: 1 })}>+</button>
+            <button className="btn btn-sm px-1.5" aria-label="Gain 1 life" onClick={() => dispatch({ type: "life", delta: 1 })}>+</button>
           </span>
           <span className={state.landsPlayed > 1 ? "text-warning" : "text-muted"}>Land drops: {state.landsPlayed}</span>
           <span className="text-muted">Mana sources untapped: {availableManaSources(state, producesMana)}</span>
@@ -825,22 +907,34 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
 
       {/* Sidebar */}
       <aside className="space-y-3">
-        <div role="tablist" aria-label="Table panels" className="flex gap-1.5 md:hidden">
-          {(["zones", "coach", "log"] as const)
-            .filter((t) => t !== "coach" || deckId)
-            .map((t) => (
-              <button
-                key={t}
-                role="tab"
-                aria-selected={tab === t}
-                className={`btn btn-sm flex-1 ${tab === t ? "btn-primary" : ""}`}
-                onClick={() => setTab(t)}
-              >
-                {t === "zones" ? "Zones" : t === "coach" ? "Coach" : "Log"}
-              </button>
-            ))}
+        <div
+          role="tablist"
+          aria-label="Table panels"
+          className="flex gap-1.5 md:hidden"
+          onKeyDown={(e) => {
+            const target = tabKeyTarget(e.key, sideTabs.indexOf(tab), sideTabs.length);
+            if (target === null) return;
+            e.preventDefault();
+            setTab(sideTabs[target]);
+            document.getElementById(`side-tab-${sideTabs[target]}`)?.focus();
+          }}
+        >
+          {sideTabs.map((t) => (
+            <button
+              key={t}
+              id={`side-tab-${t}`}
+              role="tab"
+              aria-selected={tab === t}
+              aria-controls={`side-panel-${t}`}
+              tabIndex={tab === t ? 0 : -1}
+              className={`btn btn-sm flex-1 ${tab === t ? "btn-primary" : ""}`}
+              onClick={() => setTab(t)}
+            >
+              {t === "zones" ? "Zones" : t === "coach" ? "Coach" : "Log"}
+            </button>
+          ))}
         </div>
-        <div className={`space-y-3 ${tab === "zones" ? "" : "max-md:hidden"}`} role="tabpanel">
+        <div id="side-panel-zones" aria-labelledby="side-tab-zones" className={`space-y-3 ${tab === "zones" ? "" : "max-md:hidden"}`} role="tabpanel">
         <div className="card min-h-[180px] p-3 max-md:hidden">
           {hoverEntry?.imageNormal ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -880,6 +974,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
               <div
                 role="button"
                 tabIndex={0}
+                aria-label={`${z[0].toUpperCase() + z.slice(1)}, ${state.zones[z].length} cards. Open to view`}
                 className="card w-full cursor-pointer overflow-hidden p-2 hover:border-accent"
                 title={dragIid ? `Drag to move the top card of the ${z}` : undefined}
                 draggable={!!dragIid}
@@ -907,6 +1002,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
                 </div>
                 <div className="mt-1 capitalize">{z}</div>
               </div>
+              {dragIid && <PileMenu zone={z} iid={dragIid} ctx={ctx} />}
               </DropZone>
             );
           })}
@@ -946,12 +1042,12 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
         </div>
 
         {deckId && (
-          <div className={tab === "coach" ? "" : "max-md:hidden"} role="tabpanel">
+          <div id="side-panel-coach" aria-labelledby="side-tab-coach" className={tab === "coach" ? "" : "max-md:hidden"} role="tabpanel">
             <Coach deckId={deckId} state={state} />
           </div>
         )}
 
-        <div className={`space-y-3 ${tab === "log" ? "" : "max-md:hidden"}`} role="tabpanel">
+        <div id="side-panel-log" aria-labelledby="side-tab-log" className={`space-y-3 ${tab === "log" ? "" : "max-md:hidden"}`} role="tabpanel">
         <div className="card max-h-64 overflow-auto p-3 text-xs">
           <h3 className="label">Log</h3>
           <ol className="space-y-0.5">
