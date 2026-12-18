@@ -37,6 +37,7 @@ export function ShareControls({ deckId, token }: { deckId: string; token: string
           <span className="text-muted">Anyone with this link can view this deck:</span>
           <input readOnly aria-label="Share link" className="input min-w-0 flex-1" value={url} onFocus={(e) => e.currentTarget.select()} />
           <button className="btn" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
+          <span className="sr-only" role="status">{copied ? "Link copied" : ""}</span>
           <button className="btn text-danger" disabled={pending} onClick={() => run(() => stopSharingAction({ deckId }))}>
             Stop sharing
           </button>

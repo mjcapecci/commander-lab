@@ -72,6 +72,8 @@ export function AddCard({ deckId }: { deckId: string }) {
           maxLength={60}
           placeholder="Add card"
           aria-label="Add card"
+          aria-invalid={!!error}
+          aria-describedby={error ? "add-card-error" : undefined}
           autoComplete="off"
           onChange={(e) => setText(e.target.value)}
         />
@@ -95,8 +97,8 @@ export function AddCard({ deckId }: { deckId: string }) {
           ))}
         </ul>
       )}
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-      {notice && !error && <p className="mt-2 text-sm text-muted">{notice}</p>}
+      {error && <p id="add-card-error" className="mt-2 text-sm text-danger" role="alert">{error}</p>}
+      {notice && !error && <p className="mt-2 text-sm text-muted" role="status">{notice}</p>}
     </div>
   );
 }

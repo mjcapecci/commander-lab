@@ -38,7 +38,7 @@ reports these at the end of a run.
 | [CL-23](#cl-23-public-share-links) | Public share links | Done | Low |
 | [CL-24](#cl-24-deck-coach-chat) | Deck coach chat | Done | Low |
 | [CL-25](#cl-25-mobile-layout) | Mobile layout | Done | Low |
-| [CL-26](#cl-26-accessibility-pass) | Accessibility pass | To do | Low |
+| [CL-26](#cl-26-accessibility-pass) | Accessibility pass | Done | Low |
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
 
 ---
@@ -502,17 +502,17 @@ is to import a second copy.
 
 ## CL-26: Accessibility pass
 
-**Status:** To do · **Priority:** Low · **Depends on:** CL-21
+**Status:** Done · **Priority:** Low · **Depends on:** CL-21
 
 **Problem:** Keyboard and screen-reader use hasn't been checked.
 
 **Acceptance criteria:**
-- [ ] Every action, including goldfish card menus and chart tooltips, is
+- [x] Every action, including goldfish card menus and chart tooltips, is
       reachable by keyboard with a visible focus ring.
-- [ ] Charts have a text or table alternative.
-- [ ] Icon-only buttons have labels; form errors are announced.
-- [ ] Text and UI tokens meet WCAG AA contrast in both themes.
-- [ ] Motion respects `prefers-reduced-motion`.
+- [x] Charts have a text or table alternative.
+- [x] Icon-only buttons have labels; form errors are announced.
+- [x] Text and UI tokens meet WCAG AA contrast in both themes.
+- [x] Motion respects `prefers-reduced-motion`.
 
 ## CL-27: Error monitoring
 
@@ -564,6 +564,7 @@ third party.
 | CL-23 | Public share links | 2026-12-17 | cl-23-share-links / #27 |
 | CL-24 | Deck coach chat | 2026-12-17 | cl-24-deck-coach-chat / #28 |
 | CL-25 | Mobile layout | 2026-12-17 | cl-25-mobile-layout / #29 |
+| CL-26 | Accessibility pass | 2026-12-17 | cl-26-accessibility / #30 |
 
 ### CL-0: Foundation
 

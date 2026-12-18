@@ -68,10 +68,17 @@ export function CoachChat({
           </button>
         )}
       </div>
-      {messages.length > 0 && (
-        <ul className="mt-4 max-h-96 space-y-3 overflow-y-auto text-sm" aria-live="polite">
+      {/* The log exists before the first reply so new replies are announced. */}
+      <ul
+        role="log"
+        aria-live="polite"
+        aria-label="Conversation with the coach"
+        tabIndex={messages.length > 0 ? 0 : undefined}
+        className={`${messages.length > 0 ? "mt-4" : ""} max-h-96 space-y-3 overflow-y-auto text-sm`}
+      >
           {messages.map((m) => (
             <li key={m.id} className={m.role === "user" ? "text-right" : ""}>
+              <span className="sr-only">{m.role === "user" ? "You: " : "Coach: "}</span>
               <span
                 className={`inline-block max-w-[90%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-left ${m.role === "user" ? "bg-surface-2" : "border border-border"}`}
               >
@@ -79,8 +86,7 @@ export function CoachChat({
               </span>
             </li>
           ))}
-        </ul>
-      )}
+      </ul>
       <form
         className="mt-4 space-y-2"
         onSubmit={(e) => {
@@ -96,6 +102,8 @@ export function CoachChat({
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Ask about this deck"
           aria-label="Message to the coach"
+          aria-invalid={!!error}
+          aria-describedby={error ? "chat-error" : undefined}
           disabled={!canChat}
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -106,7 +114,7 @@ export function CoachChat({
         </div>
       </form>
       {!canChat && <p className="mt-2 text-sm text-muted">Mark your commander first so the coach knows the deck.</p>}
-      {error && <p className="mt-2 text-sm text-danger" role="alert">{error}</p>}
+      {error && <p id="chat-error" className="mt-2 text-sm text-danger" role="alert">{error}</p>}
     </section>
   );
 }

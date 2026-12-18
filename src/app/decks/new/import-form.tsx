@@ -136,6 +136,8 @@ export function ImportForm() {
               id="deck-link"
               className="input"
               placeholder="archidekt.com/decks/123456/my-deck"
+            aria-invalid={!!error}
+            aria-describedby={error ? "import-error" : undefined}
               value={link}
               onChange={(e) => setLink(e.target.value)}
             />
@@ -162,6 +164,8 @@ export function ImportForm() {
           <AiUsageNote className="mb-1 text-xs text-muted" />
           <textarea
             id="decklist"
+            aria-invalid={!!error}
+            aria-describedby={error ? "import-error" : undefined}
             className="input h-[28rem] font-mono text-xs leading-5"
             placeholder={"Commander\n1 Krenko, Mob Boss\n\nDeck\n1 Sol Ring\n1 Goblin Chieftain\n30 Mountain\n…"}
             value={text}
@@ -179,10 +183,10 @@ export function ImportForm() {
           />
           <p className="mt-1 text-xs text-faint">Tip: you can drop screenshots or photos straight onto the text box.</p>
         </div>
-        {notice && <p className="rounded-md border border-border bg-surface-2 p-3 text-sm">{notice}</p>}
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {notice && <p className="rounded-md border border-border bg-surface-2 p-3 text-sm" role="status">{notice}</p>}
+        {error && <p id="import-error" className="text-sm text-danger" role="alert">{error}</p>}
         {missing.length > 0 && (
-          <div className="rounded-md border border-warning/50 p-3 text-sm">
+          <div className="rounded-md border border-warning/50 p-3 text-sm" role="alert">
             <p className="font-medium text-warning">Couldn&apos;t find {missing.length} card{missing.length === 1 ? "" : "s"}:</p>
             <p className="mt-1 text-muted">{missing.join(", ")}</p>
             <p className="mt-2">Fix the names above, or import without them.</p>

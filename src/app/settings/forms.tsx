@@ -14,7 +14,11 @@ type Message = { kind: "ok" | "error"; text: string } | null;
 
 function Status({ message }: { message: Message }) {
   if (!message) return null;
-  return <p className={`text-sm ${message.kind === "ok" ? "text-muted" : "text-danger"}`}>{message.text}</p>;
+  return (
+    <p className={`text-sm ${message.kind === "ok" ? "text-muted" : "text-danger"}`} role={message.kind === "ok" ? "status" : "alert"}>
+      {message.text}
+    </p>
+  );
 }
 
 export function NameForm({ name }: { name: string }) {
@@ -230,13 +234,14 @@ export function DeleteAccountForm({
   return (
     <section className="card space-y-3 border-danger p-5">
       <h2 className="title-section">Delete account</h2>
-      <p className="text-sm text-muted">
+      <p id="delete-warning" className="text-sm text-muted">
         This permanently deletes your account, decks, sessions and AI usage. It can&apos;t be undone.
       </p>
       <div>
         <label className="label" htmlFor="confirm-email">Type {email} to confirm</label>
         <input
           id="confirm-email"
+          aria-describedby="delete-warning"
           className="input"
           value={typed}
           maxLength={320}

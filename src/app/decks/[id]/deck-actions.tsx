@@ -11,7 +11,7 @@ export function DeckTitle({ deckId, name }: { deckId: string; name: string }) {
     return (
       <h1 className="title-page group flex items-center gap-2">
         {name}
-        <button className="text-xs font-normal text-faint opacity-0 group-hover:opacity-100 hover:text-foreground" onClick={() => setEditing(true)}>
+        <button className="text-xs font-normal text-muted opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 hover:text-foreground" onClick={() => setEditing(true)}>
           Rename
         </button>
       </h1>
