@@ -33,7 +33,7 @@ reports these at the end of a run.
 | [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | Done | Medium |
 | [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | Done | Medium |
 | [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | Done | Medium |
-| [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | To do | Medium |
+| [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | Done | Medium |
 | [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | To do | Low |
 | [CL-23](#cl-23-public-share-links) | Public share links | To do | Low |
 | [CL-24](#cl-24-deck-coach-chat) | Deck coach chat | To do | Low |
@@ -420,21 +420,21 @@ on curve.
 
 ## CL-20: Stream the AI deck analysis
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** "Analyze deck" shows nothing for up to a minute, then
 everything at once.
 
 **Acceptance criteria:**
-- [ ] The analysis streams: a route handler streams the model's structured
+- [x] The analysis streams: a route handler streams the model's structured
       output and the panel renders each section as soon as it's complete.
-- [ ] The stored analysis is saved only when the stream completes;
+- [x] The stored analysis is saved only when the stream completes;
       a failure leaves the previous analysis in place with an error.
-- [ ] The route handler checks the session and that the user owns the deck,
+- [x] The route handler checks the session and that the user owns the deck,
       accepts only POST, rejects requests whose `Origin` isn't the app's own
       (route handlers don't get server actions' built-in check), and counts
       the quota once per analysis, as now.
-- [ ] Tests for assembling partial output (mocked stream).
+- [x] Tests for assembling partial output (mocked stream).
 
 ## CL-22: Update a deck from a new list
 
@@ -559,6 +559,7 @@ third party.
 | CL-17 | Goldfish library tools and drag and drop | 2026-12-17 | cl-17-goldfish-tools / #22 |
 | CL-18 | Saved goldfish games and stats | 2026-12-17 | cl-18-goldfish-stats / #23 |
 | CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #24 |
+| CL-20 | Stream the AI deck analysis | 2026-12-17 | cl-20-stream-analysis / #TBD |
 
 ### CL-0: Foundation
 
