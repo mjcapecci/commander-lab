@@ -558,7 +558,7 @@ third party.
 | CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #21 |
 | CL-17 | Goldfish library tools and drag and drop | 2026-12-17 | cl-17-goldfish-tools / #22 |
 | CL-18 | Saved goldfish games and stats | 2026-12-17 | cl-18-goldfish-stats / #23 |
-| CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #TBD |
+| CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #24 |
 
 ### CL-0: Foundation
 
