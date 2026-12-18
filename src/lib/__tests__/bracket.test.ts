@@ -40,11 +40,17 @@ describe("detection", () => {
     expect(isMassLandDenial({ oracleText: "Each player sacrifices four lands of their choice." })).toBe(true);
     expect(isMassLandDenial({ oracleText: "Destroy target land." })).toBe(false);
     expect(isMassLandDenial({ oracleText: null })).toBe(false);
+    expect(isMassLandDenial({ oracleText: "Destroy all nonbasic lands." })).toBe(true);
+    expect(isMassLandDenial({ oracleText: "Destroy all Islands." })).toBe(true);
+    expect(isMassLandDenial({ oracleText: "Return all lands to their owners' hands." })).toBe(true);
+    expect(isMassLandDenial({ oracleText: "Lands you control don't untap during your untap step." })).toBe(true);
+    expect(isMassLandDenial({ oracleText: "Players can't untap more than one land during their untap steps." })).toBe(true);
   });
   it("finds extra-turn cards", () => {
     expect(isExtraTurn({ oracleText: "Take an extra turn after this one." })).toBe(true);
     expect(isExtraTurn({ oracleText: "Target player takes an extra turn after this one." })).toBe(true);
     expect(isExtraTurn({ oracleText: "Draw a card." })).toBe(false);
+    expect(isExtraTurn({ oracleText: "Your opponents can't take extra turns." })).toBe(false);
   });
 });
 
@@ -64,8 +70,14 @@ describe("estimateBracket", () => {
   it("puts 4 or more game changers in bracket 4", () => {
     expect(estimateBracket(gcs(4)).bracket).toBe(4);
   });
-  it("treats unknown game changer flags as false", () => {
-    expect(estimateBracket([entry({ gameChanger: null }), entry({})]).bracket).toBe(2);
+  it("surfaces unknown game changer flags instead of assuming false", () => {
+    const est = estimateBracket([
+      entry({ gameChanger: null, quantity: 2 }),
+      entry({}),
+      entry({ gameChanger: false }),
+    ]);
+    expect(est.unknownCount).toBe(3);
+    expect(estimateBracket([entry({ gameChanger: false })]).unknownCount).toBe(0);
   });
   it("puts mass land denial in bracket 4", () => {
     const est = estimateBracket([entry({ name: "Armageddon", oracleText: "Destroy all lands." })]);

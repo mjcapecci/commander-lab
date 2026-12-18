@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { Suspense } from "react";
 
 import { ColorBalanceChart, ManaCurveChart, OpeningHandChart } from "@/components/charts";
 import { ColorIdentity } from "@/components/mana";
 import { DeckPageSkeleton } from "@/components/skeletons";
 import { analyzeDeck, LAND_TARGET, ROLE_LABELS, ROLE_TARGETS } from "@/lib/analysis";
+import { refreshDeckCards } from "@/lib/card-refresh";
 import { getDeck } from "@/lib/decks";
 import { requireUser } from "@/lib/session";
 
@@ -41,6 +43,8 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
   const deck = await getDeck(user.id, id);
   if (!deck) notFound();
   const report = analyzeDeck(deck.entries);
+  // Refresh cards cached before the Game Changer flag existed, after the response is sent.
+  after(() => refreshDeckCards(deck.id, deck.entries));
   const commander = deck.entries.find((e) => e.isCommander);
 
   return (
@@ -102,6 +106,12 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
             <li key={r}>{r}</li>
           ))}
         </ul>
+        {report.bracket.unknownCount > 0 && (
+          <p className="mt-2 text-sm text-warning">
+            This estimate may be incomplete: {report.bracket.unknownCount} cards still need a data refresh, so the
+            bracket is a minimum. They refresh in the background; reload in a minute.
+          </p>
+        )}
         <p className="mt-3 text-xs text-muted">
           This is an estimate from card data only. It can&apos;t detect two-card combos, and the choice between brackets
           1 and 2 (or 4 and 5) depends on how you play. Decide with your table.

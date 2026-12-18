@@ -4,14 +4,20 @@ import type { DeckEntry } from "./deck-types";
 /**
  * Commander bracket thresholds. Single table, easy to update.
  *
- * Follows the official Commander Brackets (Commander Rules Committee / Wizards of the Coast;
- * the Game Changers list and Bracket 1-5 definitions, as revised October 2025):
+ * Follows the official Commander Brackets (Commander Rules Committee / Wizards of the Coast,
+ * the Game Changers list and Bracket 1-5 definitions). A person must verify against the
+ * current published version:
  *  - Bracket 1 Exhibition / 2 Core: no Game Changers, no mass land denial, no chained extra turns.
  *  - Bracket 3 Upgraded: up to three Game Changers, no mass land denial, no chained extra turns.
  *  - Bracket 4 Optimized: no restrictions beyond the banned list.
  *  - Bracket 5 cEDH is about intent and metagame, so it is never estimated here.
  * Each rule gives the lowest bracket a deck can be in once the count reaches `atLeast`.
  * Two-card combos and the 1 vs 2 distinction (theme and intent) can't be detected.
+ *
+ * Official: Game Changers (1-3 -> 3, 4+ -> 4) and mass land denial (-> 4).
+ * Judgment, NOT official, to be verified by a person: the extra-turn and tutor numbers
+ * (the definitions say "chained" extra turns and "few" tutors without counts) and the
+ * clamp to brackets 2-4 (MIN_ESTIMATED_BRACKET and the highest bracket any rule gives).
  */
 export const BRACKET_RULES = {
   gameChangers: [
@@ -19,16 +25,16 @@ export const BRACKET_RULES = {
     { atLeast: 4, bracket: 4 },
   ],
   massLandDenial: [{ atLeast: 1, bracket: 4 }],
-  // One extra-turn card is fine in lower brackets; several suggest chaining them.
+  // Judgment: one extra-turn card is fine in lower brackets; several suggest chaining them.
   extraTurns: [
     { atLeast: 2, bracket: 3 },
     { atLeast: 3, bracket: 4 },
   ],
-  // Tutors are discouraged in the lower brackets without a hard limit.
+  // Judgment: tutors are discouraged in the lower brackets without a hard limit.
   tutors: [{ atLeast: 4, bracket: 3 }],
 } as const;
 
-/** The lowest bracket an estimate reports; 1 vs 2 depends on intent. */
+/** Judgment: the lowest bracket an estimate reports; 1 vs 2 depends on intent. */
 export const MIN_ESTIMATED_BRACKET = 2;
 
 export const BRACKET_NAMES: Record<number, string> = {
@@ -39,11 +45,15 @@ export const BRACKET_NAMES: Record<number, string> = {
   5: "cEDH",
 };
 
+// Known gaps: symmetrical untap limits (Winter Orb, Stasis, Rising Waters) and Boil/Boom-style
+// single-type destruction ("all Islands") are only partly covered; check those by hand.
 const MASS_LAND_DENIAL = [
-  /(?:destroy|exile) all lands/,
-  /(?:destroy|exile) (?:each|every) land/,
+  /(?:destroy|exile) all (?:nonbasic )?lands/,
+  /(?:destroy|exile) (?:each|every) (?:nonbasic )?land/,
+  /destroy all (?:islands|forests|mountains|plains|swamps)/,
   /each player sacrifices (?:\w+ )?lands?/,
   /lands (?:you control )?don't untap/,
+  /players can't untap more than one land/,
   /return all lands/,
 ];
 const EXTRA_TURN = [/takes? (?:an|one|two|three|\w+) extra turns?/];
@@ -66,6 +76,8 @@ export type BracketEstimate = {
   name: string;
   counts: BracketCounts;
   reasons: string[];
+  /** Cards whose Game Changer flag isn't known yet; the bracket is a minimum while this is above 0. */
+  unknownCount: number;
 };
 
 type Rule = readonly { readonly atLeast: number; readonly bracket: number }[];
@@ -108,5 +120,6 @@ export function estimateBracket(entries: DeckEntry[]): BracketEstimate {
   if (!reasons.length) {
     reasons.push("No Game Changers, mass land denial, extra-turn chains or heavy tutoring found");
   }
-  return { bracket, name: BRACKET_NAMES[bracket], counts, reasons };
+  const unknownCount = entries.filter((e) => e.gameChanger == null).reduce((s, e) => s + e.quantity, 0);
+  return { bracket, name: BRACKET_NAMES[bracket], counts, reasons, unknownCount };
 }
