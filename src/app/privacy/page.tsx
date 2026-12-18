@@ -27,6 +27,11 @@ export default function Page() {
             analysis, not your name or email) until you press Stop sharing. Shared pages ask search engines not to
             index them.
           </li>
+          <li>
+            Deck coach chat: the messages you send the coach and its replies, saved per deck (up to the latest 200)
+            until you clear the history or delete the deck. They are sent to Anthropic, with your decklist, each time
+            you send a message.
+          </li>
           <li>Your saved goldfish games: the date, mulligans, turns, lands, spells cast and commander cast turn from each game you end.</li>
           <li>Usage counts used for limits, such as how many AI requests and imports you made each day.</li>
           <li>Short-lived counts of sign-in attempts by IP address, to slow down abuse.</li>

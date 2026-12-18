@@ -8,6 +8,8 @@ import { db } from "@/db";
 import { adviseTurn, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
 import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
 import { ROLES } from "@/lib/analysis";
+import { clearChat } from "@/lib/chat";
+import { sendCoachMessage } from "@/lib/coach-chat";
 import { GameSummarySchema } from "@/lib/goldfish/summary";
 import { deleteAllGoldfishGames, deleteGoldfishGame, saveGoldfishGame } from "@/lib/goldfish-games";
 import { importFromLink, parseDeckLink } from "@/lib/decklist/archidekt";
@@ -235,6 +237,19 @@ export async function deleteAllGoldfishGamesAction(input: z.infer<typeof Ids>) {
 }
 
 // --- AI ---------------------------------------------------------------------
+
+/** One deck coach chat message; returns the full reply (not streamed). */
+export async function sendChatMessageAction(input: { deckId: string; message: string }): Promise<Result<string>> {
+  const user = await requireUser();
+  return attempt(() => sendCoachMessage(user, input));
+}
+
+export async function clearChatAction(input: z.infer<typeof Ids>) {
+  const user = await requireUser();
+  const parsed = Ids.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  return attempt(() => clearChat(user.id, parsed.data.deckId));
+}
 
 export async function adviseTurnAction(deckId: string, state: AdviceRequest): Promise<Result<TurnAdvice>> {
   const user = await requireUser();

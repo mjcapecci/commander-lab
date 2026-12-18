@@ -7,9 +7,10 @@ import { z } from "zod";
 import { db } from "@/db";
 import type { DeckAnalysisAI } from "@/db/schema";
 
-import { AiError, assertPromptWithinBudget, consumeQuota } from "./ai-limits";
+import { AiError, assertPromptWithinBudget, consumeQuota, promptBudget } from "./ai-limits";
 import type { DeckReport } from "./analysis";
 import { assembleAnalysis, type AnalysisEvent } from "./analysis-stream";
+import { trimHistory, type ChatTurn } from "./chat";
 import type { DeckEntry } from "./deck-types";
 
 const MODEL = "claude-opus-5-5";
@@ -121,16 +122,9 @@ export function decklistForPrompt(entries: DeckEntry[]): string {
     .join("\n");
 }
 
-/**
- * Streams the analysis: yields each section as it completes, then `done` with the
- * validated whole. Throws an AiError on any failure; nothing is saved here.
- */
-export async function* streamDeckAnalysis(
-  entries: DeckEntry[],
-  report: DeckReport,
-  signal?: AbortSignal,
-): AsyncGenerator<AnalysisEvent> {
-  const stats = {
+/** The computed stats the AI sees alongside the decklist (shared by the analysis and the chat). */
+export function deckStats(report: DeckReport) {
+  return {
     totalCards: report.totalCards,
     lands: report.landCount,
     averageManaValue: Number(report.averageCmc.toFixed(2)),
@@ -140,6 +134,18 @@ export async function* streamDeckAnalysis(
     estimatedBracket: `${report.bracket.bracket} (${report.bracket.reasons.join("; ")})${report.bracket.unknownCount ? `; ${report.bracket.unknownCount} cards not yet checked for Game Changers, so this is a minimum` : ""}`,
     issues: report.issues.map((i) => i.message),
   };
+}
+
+/**
+ * Streams the analysis: yields each section as it completes, then `done` with the
+ * validated whole. Throws an AiError on any failure; nothing is saved here.
+ */
+export async function* streamDeckAnalysis(
+  entries: DeckEntry[],
+  report: DeckReport,
+  signal?: AbortSignal,
+): AsyncGenerator<AnalysisEvent> {
+  const stats = deckStats(report);
   if (!process.env.ANTHROPIC_API_KEY) throw new AiError("AI features are not configured (missing ANTHROPIC_API_KEY).");
   const system =
     "You are an expert Commander (EDH) deck coach helping a player learn to pilot their deck. Be specific to this list: reference actual cards in the deck, explain synergies, and give practical play advice. Assume a casual-to-focused multiplayer table unless the list is clearly cEDH. The heuristic stats provided may miscount roles; trust the decklist over the stats.";
@@ -248,4 +254,63 @@ export async function adviseTurn(input: {
       },
     ],
   });
+}
+
+// ---------------------------------------------------------------------------
+// 4) Deck coach chat
+// ---------------------------------------------------------------------------
+
+const CHAT_SYSTEM =
+  "You are an expert Commander (EDH) deck coach answering a player's follow-up questions about their own deck. Be specific to this list: name actual cards from it, and only suggest additions that fit the commander's color identity. Keep answers short and practical, in plain text without markdown headings. The heuristic stats may miscount roles; trust the decklist over the stats.";
+export const CHAT_MAX_TOKENS = 1500;
+
+/**
+ * Answers one chat message. The system prompt and the decklist/stats form the stable prefix and carry
+ * the cache breakpoint (a prefix under the model's minimum cacheable length, around 4,096 tokens for
+ * Opus models, is simply not cached, which small decklists may hit). The history comes after it,
+ * trimmed oldest-first so the whole request stays inside the prompt budget. Nothing is saved here.
+ */
+export async function chatWithCoach(input: {
+  entries: DeckEntry[];
+  report: DeckReport;
+  history: ChatTurn[];
+  message: string;
+}): Promise<string> {
+  if (!process.env.ANTHROPIC_API_KEY) throw new AiError("AI features are not configured (missing ANTHROPIC_API_KEY).");
+  const context = `Decklist (quantity name | mana cost | type):\n${decklistForPrompt(input.entries)}\n\nComputed stats:\n${JSON.stringify(deckStats(input.report), null, 2)}`;
+  const system: Anthropic.Beta.BetaTextBlockParam[] = [
+    { type: "text", text: CHAT_SYSTEM },
+    { type: "text", text: context, cache_control: { type: "ephemeral" } },
+  ];
+  const room = promptBudget() - CHAT_SYSTEM.length - context.length - input.message.length;
+  const history = trimHistory(input.history, Math.max(0, room));
+  const messages: Anthropic.Beta.BetaMessageParam[] = [...history, { role: "user", content: input.message }];
+  assertPromptWithinBudget({
+    system: CHAT_SYSTEM,
+    content: [{ type: "text", text: context }, ...messages.map((m) => ({ type: "text", text: m.content as string }))],
+  });
+  try {
+    const response = await anthropic().beta.messages.create({
+      model: MODEL,
+      max_tokens: CHAT_MAX_TOKENS,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      output_config: { effort: "medium" },
+      system,
+      messages,
+    });
+    if (response.stop_reason === "refusal") throw new AiError("The AI declined this request.");
+    const text = response.content
+      .flatMap((b) => (b.type === "text" ? [b.text] : []))
+      .join("")
+      .trim();
+    if (!text) throw new AiError("The AI returned an unexpected response. Try again.");
+    return text;
+  } catch (err) {
+    if (err instanceof AiError) throw err;
+    if (err instanceof Anthropic.RateLimitError) throw new AiError("The AI service is busy. Try again in a minute.");
+    if (err instanceof Anthropic.AuthenticationError) throw new AiError("AI is misconfigured (invalid API key).");
+    if (err instanceof Anthropic.APIError) throw new AiError(`AI request failed (${err.status ?? "network"}).`);
+    throw err;
+  }
 }

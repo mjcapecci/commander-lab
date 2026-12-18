@@ -14,6 +14,7 @@ import { requireUser } from "@/lib/session";
 
 import { AiPanel } from "./ai-panel";
 import { CardList } from "./card-list";
+import { Chat } from "./chat-section";
 import { DeckTitle, DeleteDeckButton } from "./deck-actions";
 import { ExportButtons } from "./export-buttons";
 import { GoldfishStats } from "./goldfish-stats";
@@ -74,6 +75,10 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
         stale={deck.aiStale}
         canAnalyze={!!commander}
       />
+
+      <Suspense fallback={<div className="card h-32 animate-pulse p-5" aria-hidden />}>
+        <Chat userId={user.id} deckId={deck.id} canChat={!!commander} />
+      </Suspense>
 
       <section className="card p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

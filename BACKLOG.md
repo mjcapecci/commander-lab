@@ -36,7 +36,7 @@ reports these at the end of a run.
 | [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | Done | Medium |
 | [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | Done | Low |
 | [CL-23](#cl-23-public-share-links) | Public share links | Done | Low |
-| [CL-24](#cl-24-deck-coach-chat) | Deck coach chat | To do | Low |
+| [CL-24](#cl-24-deck-coach-chat) | Deck coach chat | Done | Low |
 | [CL-25](#cl-25-mobile-layout) | Mobile layout | To do | Low |
 | [CL-26](#cl-26-accessibility-pass) | Accessibility pass | To do | Low |
 | [CL-27](#cl-27-error-monitoring) | Error monitoring | Blocked | Low |
@@ -472,19 +472,19 @@ is to import a second copy.
 
 ## CL-24: Deck coach chat
 
-**Status:** To do · **Priority:** Low · **Depends on:** CL-28
+**Status:** Done · **Priority:** Low · **Depends on:** CL-28
 
 **Problem:** The AI analysis is one-shot. Players have follow-up questions
 ("what should I cut for a board wipe?").
 
 **Acceptance criteria:**
-- [ ] A chat panel on the deck page, with the decklist and stats as context.
-- [ ] History is saved per deck (new table and migration) and can be cleared.
-- [ ] Each message counts against the AI quota. Messages are at most 2,000
+- [x] A chat panel on the deck page, with the decklist and stats as context.
+- [x] History is saved per deck (new table and migration) and can be cleared.
+- [x] Each message counts against the AI quota. Messages are at most 2,000
       characters; the history sent to the AI is capped (oldest dropped
       first) so a request stays within CL-28's size budget.
-- [ ] The stable context (system prompt and decklist) uses prompt caching.
-- [ ] Tests with a mocked Anthropic client.
+- [x] The stable context (system prompt and decklist) uses prompt caching.
+- [x] Tests with a mocked Anthropic client.
 
 ## CL-25: Mobile layout
 
@@ -562,6 +562,7 @@ third party.
 | CL-20 | Stream the AI deck analysis | 2026-12-17 | cl-20-stream-analysis / #25 |
 | CL-22 | Update a deck from a new list | 2026-12-17 | cl-22-update-from-list / #26 |
 | CL-23 | Public share links | 2026-12-17 | cl-23-share-links / #27 |
+| CL-24 | Deck coach chat | 2026-12-17 | cl-24-deck-coach-chat / #TBD |
 
 ### CL-0: Foundation
 

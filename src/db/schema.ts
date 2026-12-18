@@ -207,6 +207,27 @@ export const goldfishGame = pgTable(
   (t) => [index("goldfish_game_deck_idx").on(t.deckId, t.userId)],
 );
 
+// Deck coach chat history, one row per message, oldest first by `seq`.
+export const chatMessage = pgTable(
+  "chat_message",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    seq: integer("seq").notNull().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    deckId: text("deck_id")
+      .notNull()
+      .references(() => deck.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["user", "assistant"] }).notNull(),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("chat_message_deck_idx").on(t.deckId, t.userId, t.seq)],
+);
+
 // Per-user daily counter used to cap AI spend for public users.
 export const aiUsage = pgTable(
   "ai_usage",
