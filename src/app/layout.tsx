@@ -39,19 +39,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeInitScript />
         </Suspense>
         <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4">
-            <Link href="/" className="font-semibold tracking-tight">
+          <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:gap-6">
+            <Link href="/" className="font-semibold tracking-tight whitespace-nowrap">
               Commander Lab
             </Link>
             <nav className="flex gap-4 text-muted">
               <Link href="/decks" className="hover:text-foreground">
                 My decks
               </Link>
-              <Link href="/decks/new" className="hover:text-foreground">
+              <Link href="/decks/new" className="hidden hover:text-foreground sm:inline">
                 Import
               </Link>
             </nav>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-2 sm:gap-3">
               <ThemeToggle />
               <Suspense fallback={<HeaderUserSkeleton />}>
                 <UserMenu />

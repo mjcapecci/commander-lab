@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 
 import type { TurnAdvice } from "@/lib/ai";
@@ -28,6 +29,8 @@ import { summarizeGame } from "@/lib/goldfish/summary";
 
 import { AiUsageNote, refreshAiUsage } from "@/components/ai-usage-note";
 import { adviseTurnAction, saveGoldfishGameAction } from "../../actions";
+
+type SideTab = "zones" | "coach" | "log";
 
 type Ctx = {
   state: GameState;
@@ -269,6 +272,23 @@ function CardView({
   const zone = zoneOf(ctx.state, card.iid);
   const img = ctx.entry(card)?.imageNormal;
   const width = size === "sm" ? "w-[84px]" : size === "md" ? "w-[104px]" : "w-[128px]";
+  const menuItems = (
+    <>
+      {zone === "battlefield" && <CounterControls card={card} ctx={ctx} />}
+      {MOVE_TARGETS.filter((t) => (t.to !== zone || t.to === "library") && (t.to !== "command" || card.isCommander)).map((t) => (
+        <button
+          key={t.label}
+          className="block w-full px-3 py-1 text-left hover:bg-surface-2 max-md:py-2"
+          onClick={() => {
+            setMenu(false);
+            ctx.dispatch({ type: "move", iid: card.iid, to: t.to, position: t.position });
+          }}
+        >
+          {t.label}
+        </button>
+      ))}
+    </>
+  );
   return (
     <div
       className={`group relative shrink-0 transition-transform ${width} ${card.tapped ? "mx-5 rotate-90" : ""}`}
@@ -304,7 +324,7 @@ function CardView({
       <CounterBadges card={card} />
       {showMenu && (
         <button
-          className="absolute top-1 right-1 hidden rounded bg-black/70 px-1.5 text-xs leading-5 text-white group-hover:block"
+          className="absolute top-1 right-1 hidden rounded bg-black/70 px-1.5 text-xs leading-5 text-white group-hover:block max-md:block pointer-coarse:block max-md:px-2 max-md:leading-6"
           onClick={() => setMenu((m) => !m)}
           aria-label={`Move ${card.name}`}
         >
@@ -312,21 +332,27 @@ function CardView({
         </button>
       )}
       {showMenu && menu && (
-        <div className={`absolute top-7 right-1 z-30 w-40 rounded-md border border-border bg-surface py-1 text-sm shadow-xl ${card.tapped ? "-rotate-90" : ""}`}>
-          {zone === "battlefield" && <CounterControls card={card} ctx={ctx} />}
-          {MOVE_TARGETS.filter((t) => (t.to !== zone || t.to === "library") && (t.to !== "command" || card.isCommander)).map((t) => (
-            <button
-              key={t.label}
-              className="block w-full px-3 py-1 text-left hover:bg-surface-2"
-              onClick={() => {
-                setMenu(false);
-                ctx.dispatch({ type: "move", iid: card.iid, to: t.to, position: t.position });
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <>
+          <div className={`absolute top-7 right-1 z-30 w-40 rounded-md border border-border bg-surface py-1 text-sm shadow-xl max-md:hidden ${card.tapped ? "-rotate-90" : ""}`}>
+            {menuItems}
+          </div>
+          {/* On small screens the menu is a sheet at the bottom, outside the scrolling zones. */}
+          {createPortal(
+            <div className="fixed inset-0 z-50 flex items-end bg-black/60 p-2 md:hidden" onClick={() => setMenu(false)}>
+              <div
+                className="max-h-[70vh] w-full overflow-auto rounded-md border border-border bg-surface py-1 text-sm shadow-xl"
+                role="menu"
+                aria-label={card.name}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="px-3 py-1 font-semibold">{card.name}</div>
+                {menuItems}
+                <button className="block w-full px-3 py-2 text-left text-muted" onClick={() => setMenu(false)}>Close</button>
+              </div>
+            </div>,
+            document.body,
+          )}
+        </>
       )}
     </div>
   );
@@ -609,6 +635,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
   const [look, setLook] = useState<{ kind: "scry" | "surveil"; count: number } | null>(null);
   const [lookCount, setLookCount] = useState(1);
   const [tokenModal, setTokenModal] = useState(false);
+  const [tab, setTab] = useState<SideTab>("zones");
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, saveGame] = useTransition();
   const state = history.at(-1);
@@ -687,7 +714,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
   const topOf = (z: Zone) => cards(z).at(-1);
 
   return (
-    <div className="grid gap-4 p-4 xl:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-3">
         {/* Status bar */}
         <div className="card flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2 text-sm">
@@ -777,7 +804,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
         {/* Hand */}
         <DropZone zone="hand" ctx={ctx} className="card p-3">
           <h3 className="label">Hand ({state.zones.hand.length})</h3>
-          <div className="flex min-h-[180px] flex-wrap gap-2">
+          <div className="flex min-h-[180px] flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-2" data-testid="hand">
             {cards("hand").map((c) => (
               <CardView
                 key={c.iid}
@@ -798,7 +825,23 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
 
       {/* Sidebar */}
       <aside className="space-y-3">
-        <div className="card min-h-[180px] p-3">
+        <div role="tablist" aria-label="Table panels" className="flex gap-1.5 md:hidden">
+          {(["zones", "coach", "log"] as const)
+            .filter((t) => t !== "coach" || deckId)
+            .map((t) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={tab === t}
+                className={`btn btn-sm flex-1 ${tab === t ? "btn-primary" : ""}`}
+                onClick={() => setTab(t)}
+              >
+                {t === "zones" ? "Zones" : t === "coach" ? "Coach" : "Log"}
+              </button>
+            ))}
+        </div>
+        <div className={`space-y-3 ${tab === "zones" ? "" : "max-md:hidden"}`} role="tabpanel">
+        <div className="card min-h-[180px] p-3 max-md:hidden">
           {hoverEntry?.imageNormal ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={hoverEntry.imageNormal} alt={hoverEntry.name} className="mx-auto w-full max-w-[260px] rounded-[4.75%]" />
@@ -900,9 +943,15 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
           ))}
         </div>
         <ManaPoolView ctx={ctx} />
+        </div>
 
-        {deckId && <Coach deckId={deckId} state={state} />}
+        {deckId && (
+          <div className={tab === "coach" ? "" : "max-md:hidden"} role="tabpanel">
+            <Coach deckId={deckId} state={state} />
+          </div>
+        )}
 
+        <div className={`space-y-3 ${tab === "log" ? "" : "max-md:hidden"}`} role="tabpanel">
         <div className="card max-h-64 overflow-auto p-3 text-xs">
           <h3 className="label">Log</h3>
           <ol className="space-y-0.5">
@@ -915,6 +964,7 @@ export function GoldfishTable({ deckId, deckName, entries }: { deckId: string | 
           </ol>
         </div>
         <p className="text-xs text-faint">Shortcuts: N next turn · D draw · U undo · Esc close</p>
+        </div>
       </aside>
 
       {tokenModal && <TokenModal ctx={ctx} onClose={() => setTokenModal(false)} />}

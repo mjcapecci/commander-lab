@@ -17,6 +17,7 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
       state.map((e) => (e.oracleId === oracleId ? { ...e, isCommander } : e)),
   );
   const [, startTransition] = useTransition();
+  const [sheet, setSheet] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [editPending, startEdit] = useTransition();
@@ -82,16 +83,23 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
         ) : (
           <span className="w-5 text-right text-xs text-faint tabular-nums">{e.quantity}</span>
         )}
-        <span className="min-w-0 flex-1 truncate" title={roles.map((r) => ROLE_LABELS[r]).join(", ")}>
+        <button
+          className="min-w-0 flex-1 truncate text-left"
+          title={roles.map((r) => ROLE_LABELS[r]).join(", ")}
+          onClick={() => {
+            setPreview(e);
+            setSheet(true);
+          }}
+        >
           {e.name}
-        </span>
+        </button>
         {overridden && (
           <span className="text-xs text-accent" title="Roles set by you">
             Custom roles
           </span>
         )}
         <button
-          className={`text-xs hover:underline ${open || overridden ? "text-accent" : "hidden text-faint group-hover:inline"}`}
+          className={`text-xs hover:underline ${open || overridden ? "text-accent" : "text-faint max-md:inline pointer-coarse:inline md:hidden md:group-hover:inline"}`}
           aria-expanded={open}
           onClick={() => setRolesOpen(open ? null : e.oracleId)}
         >
@@ -114,7 +122,7 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
         )}
         {(canLead || e.isCommander) && (
           <button
-            className={`text-xs ${e.isCommander ? "text-accent" : "hidden text-faint group-hover:inline"} hover:underline`}
+            className={`text-xs ${e.isCommander ? "text-accent" : "text-faint max-md:inline pointer-coarse:inline md:hidden md:group-hover:inline"} hover:underline`}
             onClick={() => toggle(e)}
           >
             {e.isCommander ? "Unset commander" : "Make commander"}
@@ -188,6 +196,26 @@ export function CardList({ deckId, entries }: { deckId: string; entries: DeckEnt
         </div>
       </div>
     </div>
+    {sheet && preview && (
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 md:hidden" onClick={() => setSheet(false)}>
+        <div className="max-h-full w-full max-w-[300px] space-y-2 overflow-auto" role="dialog" aria-label={preview.name}>
+          {preview.imageNormal ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview.imageNormal} alt={preview.name} className="w-full rounded-[4.75%] shadow-lg" />
+          ) : (
+            <div className="card p-4 text-center text-sm">
+              <p className="font-semibold">{preview.name}</p>
+              <p className="text-muted">{preview.typeLine}</p>
+            </div>
+          )}
+          {preview.backImageNormal && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview.backImageNormal} alt={`${preview.name} (back)`} className="w-full rounded-[4.75%] shadow-lg" />
+          )}
+          <button className="btn btn-sm w-full" onClick={() => setSheet(false)}>Close</button>
+        </div>
+      </div>
+    )}
     </>
   );
 }
