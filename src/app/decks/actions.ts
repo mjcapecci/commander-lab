@@ -8,6 +8,8 @@ import { db } from "@/db";
 import { adviseTurn, analyzeDeckWithAI, consumeAiQuota, extractDecklistFromImages, type TurnAdvice } from "@/lib/ai";
 import { AdviceRequestSchema, ImagesSchema, assertNamesInDeck, type AdviceRequest } from "@/lib/ai-limits";
 import { analyzeDeck, ROLES } from "@/lib/analysis";
+import { GameSummarySchema } from "@/lib/goldfish/summary";
+import { deleteAllGoldfishGames, deleteGoldfishGame, saveGoldfishGame } from "@/lib/goldfish-games";
 import { importFromLink, parseDeckLink } from "@/lib/decklist/archidekt";
 import { formatDecklist } from "@/lib/decklist/parse";
 import * as decks from "@/lib/decks";
@@ -147,6 +149,38 @@ export async function removeCardAction(input: z.infer<typeof RemoveInput>) {
   const parsed = RemoveInput.safeParse(input);
   if (!parsed.success) return BAD_INPUT;
   const result = await attempt(() => decks.removeCard(user.id, parsed.data.deckId, parsed.data.oracleId));
+  if (result.ok) refresh();
+  return result;
+}
+
+// --- Goldfish games ---------------------------------------------------------
+
+const SaveGameInput = z.object({ deckId: z.string().min(1).max(100), summary: GameSummarySchema });
+const GameIdInput = Ids.extend({ gameId: z.string().min(1).max(100) });
+
+export async function saveGoldfishGameAction(input: z.infer<typeof SaveGameInput>) {
+  const user = await requireUser();
+  const parsed = SaveGameInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "That game couldn't be saved." } as const;
+  const result = await attempt(() => saveGoldfishGame(user.id, parsed.data.deckId, parsed.data.summary));
+  if (result.ok) refresh();
+  return result;
+}
+
+export async function deleteGoldfishGameAction(input: z.infer<typeof GameIdInput>) {
+  const user = await requireUser();
+  const parsed = GameIdInput.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const result = await attempt(() => deleteGoldfishGame(user.id, parsed.data.deckId, parsed.data.gameId));
+  if (result.ok) refresh();
+  return result;
+}
+
+export async function deleteAllGoldfishGamesAction(input: z.infer<typeof Ids>) {
+  const user = await requireUser();
+  const parsed = Ids.safeParse(input);
+  if (!parsed.success) return BAD_INPUT;
+  const result = await attempt(() => deleteAllGoldfishGames(user.id, parsed.data.deckId));
   if (result.ok) refresh();
   return result;
 }

@@ -43,6 +43,13 @@
       "when": 1797551736161,
       "tag": "0005_game-changer",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797553010347,
+      "tag": "0006_goldfish-games",
+      "breakpoints": true
     }
   ]
 }

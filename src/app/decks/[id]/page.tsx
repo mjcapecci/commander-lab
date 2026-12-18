@@ -16,6 +16,7 @@ import { AiPanel } from "./ai-panel";
 import { CardList } from "./card-list";
 import { DeckTitle, DeleteDeckButton } from "./deck-actions";
 import { ExportButtons } from "./export-buttons";
+import { GoldfishStats } from "./goldfish-stats";
 
 export const metadata: Metadata = { title: "Deck" };
 
@@ -146,6 +147,10 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
           })}
         </div>
       </section>
+
+      <Suspense fallback={<div className="card h-32 animate-pulse p-5" aria-hidden />}>
+        <GoldfishStats userId={user.id} deckId={deck.id} />
+      </Suspense>
 
       <AiPanel
         deckId={deck.id}

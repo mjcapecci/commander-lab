@@ -31,7 +31,7 @@ reports these at the end of a run.
 | [CL-15](#cl-15-custom-card-roles) | Custom card roles | Done | Medium |
 | [CL-16](#cl-16-commander-bracket-estimate) | Commander bracket estimate | Done | Medium |
 | [CL-17](#cl-17-goldfish-library-tools-and-drag-and-drop) | Goldfish library tools and drag and drop | Done | Medium |
-| [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | To do | Medium |
+| [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | Done | Medium |
 | [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | To do | Medium |
 | [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | To do | Medium |
 | [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | To do | Low |
@@ -381,22 +381,22 @@ cards can only move through the ⋯ menu.
 
 ## CL-18: Saved goldfish games and stats
 
-**Status:** To do · **Priority:** Medium
+**Status:** Done · **Priority:** Medium
 
 **Problem:** Each goldfish game disappears when you leave, so you can't see
 how a deck performs over many games.
 
 **Acceptance criteria:**
-- [ ] "End game" saves a summary: date, mulligans, turns played, lands on the
+- [x] "End game" saves a summary: date, mulligans, turns played, lands on the
       battlefield at the end of each turn, the turn each commander was first
       cast, and cards cast per turn (new table and migration).
-- [ ] The deck page shows goldfish stats: games played, average mulligans,
+- [x] The deck page shows goldfish stats: games played, average mulligans,
       average turn the commander was cast, and average lands by turn 1–8.
-- [ ] Saved games can be deleted individually or all at once.
-- [ ] The saved summary comes from the client, so it's validated with zod
+- [x] Saved games can be deleted individually or all at once.
+- [x] The saved summary comes from the client, so it's validated with zod
       and capped (at most 50 turns, numbers within sane ranges), and saved
       only for a deck the user owns. At most 500 saved games per deck.
-- [ ] Stats are computed by a tested function in `src/lib/`.
+- [x] Stats are computed by a tested function in `src/lib/`.
 
 ## CL-19: Mana development simulator
 
@@ -557,6 +557,7 @@ third party.
 | CL-15 | Custom card roles | 2026-12-17 | cl-15-card-roles / #20 |
 | CL-16 | Commander bracket estimate | 2026-12-17 | cl-16-bracket-estimate / #21 |
 | CL-17 | Goldfish library tools and drag and drop | 2026-12-17 | cl-17-goldfish-tools / #22 |
+| CL-18 | Saved goldfish games and stats | 2026-12-17 | cl-18-goldfish-stats / #23 |
 
 ### CL-0: Foundation
 
