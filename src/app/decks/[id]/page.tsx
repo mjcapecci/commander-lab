@@ -18,6 +18,7 @@ import { DeckTitle, DeleteDeckButton } from "./deck-actions";
 import { ExportButtons } from "./export-buttons";
 import { GoldfishStats } from "./goldfish-stats";
 import { ManaDevelopment } from "./mana-development";
+import { UpdateFromList } from "./update-from-list";
 
 export const metadata: Metadata = { title: "Deck" };
 
@@ -170,6 +171,9 @@ async function DeckView({ params }: { params: PageProps<"/decks/[id]">["params"]
             deckName={deck.name}
             cards={deck.entries.map((e) => ({ name: e.name, quantity: e.quantity, isCommander: e.isCommander }))}
           />
+        </div>
+        <div className="mb-4">
+          <UpdateFromList deckId={deck.id} />
         </div>
         <CardList deckId={deck.id} entries={deck.entries} />
       </section>

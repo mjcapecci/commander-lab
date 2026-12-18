@@ -34,7 +34,7 @@ reports these at the end of a run.
 | [CL-18](#cl-18-saved-goldfish-games-and-stats) | Saved goldfish games and stats | Done | Medium |
 | [CL-19](#cl-19-mana-development-simulator) | Mana development simulator | Done | Medium |
 | [CL-20](#cl-20-stream-the-ai-deck-analysis) | Stream the AI deck analysis | Done | Medium |
-| [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | To do | Low |
+| [CL-22](#cl-22-update-a-deck-from-a-new-list) | Update a deck from a new list | Done | Low |
 | [CL-23](#cl-23-public-share-links) | Public share links | To do | Low |
 | [CL-24](#cl-24-deck-coach-chat) | Deck coach chat | To do | Low |
 | [CL-25](#cl-25-mobile-layout) | Mobile layout | To do | Low |
@@ -438,19 +438,19 @@ everything at once.
 
 ## CL-22: Update a deck from a new list
 
-**Status:** To do · **Priority:** Low · **Depends on:** CL-14, CL-18
+**Status:** Done · **Priority:** Low · **Depends on:** CL-14, CL-18
 
 **Problem:** After changing a deck elsewhere, the only way to update it here
 is to import a second copy.
 
 **Acceptance criteria:**
-- [ ] "Update from list" on the deck page takes pasted text or an Archidekt
+- [x] "Update from list" on the deck page takes pasted text or an Archidekt
       URL.
-- [ ] Shows the differences (added, removed, quantity changes, commander
+- [x] Shows the differences (added, removed, quantity changes, commander
       changes) before applying.
-- [ ] Applying keeps the deck's id, name and saved goldfish games; the AI
+- [x] Applying keeps the deck's id, name and saved goldfish games; the AI
       analysis is marked as out of date.
-- [ ] Tests for the diff.
+- [x] Tests for the diff.
 
 ## CL-23: Public share links
 
@@ -560,6 +560,7 @@ third party.
 | CL-18 | Saved goldfish games and stats | 2026-12-17 | cl-18-goldfish-stats / #23 |
 | CL-19 | Mana development simulator | 2026-12-17 | cl-19-mana-simulator / #24 |
 | CL-20 | Stream the AI deck analysis | 2026-12-17 | cl-20-stream-analysis / #25 |
+| CL-22 | Update a deck from a new list | 2026-12-17 | cl-22-update-from-list / #26 |
 
 ### CL-0: Foundation
 

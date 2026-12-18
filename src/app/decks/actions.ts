@@ -64,6 +64,29 @@ export async function importFromLinkAction(input: z.infer<typeof LinkInput>) {
   });
 }
 
+const UpdateInput = z.object({
+  deckId: z.string().min(1).max(100),
+  text: ImportInput.shape.text,
+});
+
+/** Shows the differences between a deck and a new list. Counts against the import limit. */
+export async function previewDeckUpdateAction(input: z.infer<typeof UpdateInput>) {
+  const user = await requireUser();
+  const parsed = UpdateInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Paste a decklist first." } as const;
+  return attempt(() => decks.previewDeckUpdate(user.id, parsed.data.deckId, parsed.data.text));
+}
+
+/** Applies a new list to the deck in place. Counts against the import limit. */
+export async function applyDeckUpdateAction(input: z.infer<typeof UpdateInput> & { allowMissing: boolean }) {
+  const user = await requireUser();
+  const parsed = UpdateInput.extend({ allowMissing: z.boolean() }).safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Paste a decklist first." } as const;
+  const result = await attempt(() => decks.applyDeckUpdate({ userId: user.id, ...parsed.data }));
+  if (result.ok && result.data.applied) refresh();
+  return result;
+}
+
 export async function extractFromImagesAction(images: z.infer<typeof ImagesSchema>) {
   const user = await requireUser();
   const parsed = ImagesSchema.safeParse(images);
